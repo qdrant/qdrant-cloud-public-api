@@ -200,6 +200,17 @@ export declare type Event = Message<"qdrant.cloud.event.v1.Event"> & {
   viaGlobalGrant?: boolean | undefined;
 
   /**
+   * Whether the user confirmed the RPC through an MCP form elicitation.
+   * Set only for MCP tool calls of RPCs with a confirmation
+   * ((qdrant.cloud.facade.mcp.v1.mcp_tool).confirmation). Omitted otherwise
+   * (other handlers, RPCs without a confirmation), and on legacy events.
+   * A declined confirmation never invokes the RPC, so it produces no event.
+   *
+   * @generated from field: optional qdrant.cloud.event.v1.ConfirmationStatus confirmation_status = 19;
+   */
+  confirmationStatus?: ConfirmationStatus | undefined;
+
+  /**
    * The account ID associated with this event (if applicable, UUID).
    * This field will be set if the event is bound to a specific account.
    *
@@ -358,6 +369,17 @@ export declare type EventValid = Message<"qdrant.cloud.event.v1.Event"> & {
    * @generated from field: optional bool via_global_grant = 18;
    */
   viaGlobalGrant?: boolean | undefined;
+
+  /**
+   * Whether the user confirmed the RPC through an MCP form elicitation.
+   * Set only for MCP tool calls of RPCs with a confirmation
+   * ((qdrant.cloud.facade.mcp.v1.mcp_tool).confirmation). Omitted otherwise
+   * (other handlers, RPCs without a confirmation), and on legacy events.
+   * A declined confirmation never invokes the RPC, so it produces no event.
+   *
+   * @generated from field: optional qdrant.cloud.event.v1.ConfirmationStatus confirmation_status = 19;
+   */
+  confirmationStatus?: ConfirmationStatus | undefined;
 
   /**
    * The account ID associated with this event (if applicable, UUID).
@@ -556,6 +578,45 @@ export enum ResultStatus {
  * Describes the enum qdrant.cloud.event.v1.ResultStatus.
  */
 export declare const ResultStatusSchema: GenEnum<ResultStatus>;
+
+/**
+ * ConfirmationStatus records whether the user confirmed the RPC before it was
+ * invoked, for RPCs whose MCP tool asks for a confirmation through an MCP form
+ * elicitation (see qdrant.cloud.facade.mcp.v1.McpConfirmation).
+ *
+ * @generated from enum qdrant.cloud.event.v1.ConfirmationStatus
+ */
+export enum ConfirmationStatus {
+  /**
+   * Unspecified; not a valid confirmation status.
+   *
+   * @generated from enum value: CONFIRMATION_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The user confirmed the call: the MCP client returned an accepted, checked
+   * confirmation form for these arguments. The API gateway cannot verify that a
+   * person answered it, only that the client reported so.
+   *
+   * @generated from enum value: CONFIRMATION_STATUS_CONFIRMED = 1;
+   */
+  CONFIRMED = 1,
+
+  /**
+   * The tool has an optional confirmation, and the MCP client could not be
+   * asked (protocol before 2026-07-28 or no form elicitation), so the RPC was
+   * invoked without one. Tools with a required confirmation are refused instead.
+   *
+   * @generated from enum value: CONFIRMATION_STATUS_NOT_ASKED = 2;
+   */
+  NOT_ASKED = 2,
+}
+
+/**
+ * Describes the enum qdrant.cloud.event.v1.ConfirmationStatus.
+ */
+export declare const ConfirmationStatusSchema: GenEnum<ConfirmationStatus>;
 
 /**
  * EventSource identifies what produced the event.

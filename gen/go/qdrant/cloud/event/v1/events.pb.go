@@ -149,6 +149,65 @@ func (ResultStatus) EnumDescriptor() ([]byte, []int) {
 	return file_qdrant_cloud_event_v1_events_proto_rawDescGZIP(), []int{1}
 }
 
+// ConfirmationStatus records whether the user confirmed the RPC before it was
+// invoked, for RPCs whose MCP tool asks for a confirmation through an MCP form
+// elicitation (see qdrant.cloud.facade.mcp.v1.McpConfirmation).
+type ConfirmationStatus int32
+
+const (
+	// Unspecified; not a valid confirmation status.
+	ConfirmationStatus_CONFIRMATION_STATUS_UNSPECIFIED ConfirmationStatus = 0
+	// The user confirmed the call: the MCP client returned an accepted, checked
+	// confirmation form for these arguments. The API gateway cannot verify that a
+	// person answered it, only that the client reported so.
+	ConfirmationStatus_CONFIRMATION_STATUS_CONFIRMED ConfirmationStatus = 1
+	// The tool has an optional confirmation, and the MCP client could not be
+	// asked (protocol before 2026-07-28 or no form elicitation), so the RPC was
+	// invoked without one. Tools with a required confirmation are refused instead.
+	ConfirmationStatus_CONFIRMATION_STATUS_NOT_ASKED ConfirmationStatus = 2
+)
+
+// Enum value maps for ConfirmationStatus.
+var (
+	ConfirmationStatus_name = map[int32]string{
+		0: "CONFIRMATION_STATUS_UNSPECIFIED",
+		1: "CONFIRMATION_STATUS_CONFIRMED",
+		2: "CONFIRMATION_STATUS_NOT_ASKED",
+	}
+	ConfirmationStatus_value = map[string]int32{
+		"CONFIRMATION_STATUS_UNSPECIFIED": 0,
+		"CONFIRMATION_STATUS_CONFIRMED":   1,
+		"CONFIRMATION_STATUS_NOT_ASKED":   2,
+	}
+)
+
+func (x ConfirmationStatus) Enum() *ConfirmationStatus {
+	p := new(ConfirmationStatus)
+	*p = x
+	return p
+}
+
+func (x ConfirmationStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ConfirmationStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_qdrant_cloud_event_v1_events_proto_enumTypes[2].Descriptor()
+}
+
+func (ConfirmationStatus) Type() protoreflect.EnumType {
+	return &file_qdrant_cloud_event_v1_events_proto_enumTypes[2]
+}
+
+func (x ConfirmationStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ConfirmationStatus.Descriptor instead.
+func (ConfirmationStatus) EnumDescriptor() ([]byte, []int) {
+	return file_qdrant_cloud_event_v1_events_proto_rawDescGZIP(), []int{2}
+}
+
 // EventSource identifies what produced the event.
 type EventSource int32
 
@@ -190,11 +249,11 @@ func (x EventSource) String() string {
 }
 
 func (EventSource) Descriptor() protoreflect.EnumDescriptor {
-	return file_qdrant_cloud_event_v1_events_proto_enumTypes[2].Descriptor()
+	return file_qdrant_cloud_event_v1_events_proto_enumTypes[3].Descriptor()
 }
 
 func (EventSource) Type() protoreflect.EnumType {
-	return &file_qdrant_cloud_event_v1_events_proto_enumTypes[2]
+	return &file_qdrant_cloud_event_v1_events_proto_enumTypes[3]
 }
 
 func (x EventSource) Number() protoreflect.EnumNumber {
@@ -203,7 +262,7 @@ func (x EventSource) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use EventSource.Descriptor instead.
 func (EventSource) EnumDescriptor() ([]byte, []int) {
-	return file_qdrant_cloud_event_v1_events_proto_rawDescGZIP(), []int{2}
+	return file_qdrant_cloud_event_v1_events_proto_rawDescGZIP(), []int{3}
 }
 
 // EventOptions is a custom method option to indicate that an event should be
@@ -421,6 +480,12 @@ type Event struct {
 	// True when the caller acted on the account through a Qdrant global grant rather
 	// than a role on that account. Omitted otherwise, and on legacy events.
 	ViaGlobalGrant *bool `protobuf:"varint,18,opt,name=via_global_grant,json=viaGlobalGrant,proto3,oneof" json:"via_global_grant,omitempty"`
+	// Whether the user confirmed the RPC through an MCP form elicitation.
+	// Set only for MCP tool calls of RPCs with a confirmation
+	// ((qdrant.cloud.facade.mcp.v1.mcp_tool).confirmation). Omitted otherwise
+	// (other handlers, RPCs without a confirmation), and on legacy events.
+	// A declined confirmation never invokes the RPC, so it produces no event.
+	ConfirmationStatus *ConfirmationStatus `protobuf:"varint,19,opt,name=confirmation_status,json=confirmationStatus,proto3,enum=qdrant.cloud.event.v1.ConfirmationStatus,oneof" json:"confirmation_status,omitempty"`
 	// The account ID associated with this event (if applicable, UUID).
 	// This field will be set if the event is bound to a specific account.
 	AccountId *string `protobuf:"bytes,5,opt,name=account_id,json=accountId,proto3,oneof" json:"account_id,omitempty"`
@@ -539,6 +604,13 @@ func (x *Event) GetViaGlobalGrant() bool {
 		return *x.ViaGlobalGrant
 	}
 	return false
+}
+
+func (x *Event) GetConfirmationStatus() ConfirmationStatus {
+	if x != nil && x.ConfirmationStatus != nil {
+		return *x.ConfirmationStatus
+	}
+	return ConfirmationStatus_CONFIRMATION_STATUS_UNSPECIFIED
 }
 
 func (x *Event) GetAccountId() string {
@@ -678,7 +750,8 @@ const file_qdrant_cloud_event_v1_events_proto_rawDesc = "" +
 	"\ferror_reason\x18\x03 \x01(\tB\n" +
 	"\xbaH\ar\x05\x10\x01\x18\x80\bH\x01R\verrorReason\x88\x01\x01B\x0e\n" +
 	"\f_status_codeB\x0f\n" +
-	"\r_error_reason\"\xd7\t\n" +
+	"\r_error_reason\"\xdc\n" +
+	"\n" +
 	"\x05Event\x12\x18\n" +
 	"\x02id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x02id\x129\n" +
 	"\n" +
@@ -688,14 +761,16 @@ const file_qdrant_cloud_event_v1_events_proto_rawDesc = "" +
 	"ip_address\x18\b \x01(\tB\a\xbaH\x04r\x02x\x01H\x01R\tipAddress\x88\x01\x01\x12:\n" +
 	"\x06result\x18\t \x01(\v2\x1d.qdrant.cloud.event.v1.ResultH\x02R\x06result\x88\x01\x01\x12>\n" +
 	"\x06caller\x18\x03 \x01(\v2\x1e.qdrant.cloud.common.v1.CallerB\x06\xbaH\x03\xc8\x01\x01R\x06caller\x12-\n" +
-	"\x10via_global_grant\x18\x12 \x01(\bH\x03R\x0eviaGlobalGrant\x88\x01\x01\x12,\n" +
+	"\x10via_global_grant\x18\x12 \x01(\bH\x03R\x0eviaGlobalGrant\x88\x01\x01\x12k\n" +
+	"\x13confirmation_status\x18\x13 \x01(\x0e2).qdrant.cloud.event.v1.ConfirmationStatusB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00H\x04R\x12confirmationStatus\x88\x01\x01\x12,\n" +
 	"\n" +
-	"account_id\x18\x05 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01H\x04R\taccountId\x88\x01\x01\x12&\n" +
+	"account_id\x18\x05 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01H\x05R\taccountId\x88\x01\x01\x12&\n" +
 	"\n" +
 	"source_rpc\x18\x06 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\tsourceRpc\x12K\n" +
 	"\x06source\x18\x10 \x01(\x0e2\".qdrant.cloud.event.v1.EventSourceB\n" +
-	"\xbaH\a\x82\x01\x04\x10\x01 \x00H\x05R\x06source\x88\x01\x01\x12'\n" +
-	"\btrace_id\x18\x11 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\x06R\atraceId\x88\x01\x01\x12K\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00H\x06R\x06source\x88\x01\x01\x12'\n" +
+	"\btrace_id\x18\x11 \x01(\tB\a\xbaH\x04r\x02\x10\x01H\aR\atraceId\x88\x01\x01\x12K\n" +
 	"\n" +
 	"event_type\x18\n" +
 	" \x01(\x0e2 .qdrant.cloud.event.v1.EventTypeB\n" +
@@ -703,10 +778,10 @@ const file_qdrant_cloud_event_v1_events_proto_rawDesc = "" +
 	"\rresource_type\x18\v \x01(\tB\a\xbaH\x04r\x02\x10\x01R\fresourceType\x12\x1f\n" +
 	"\vstatus_only\x18\f \x01(\bR\n" +
 	"statusOnly\x12-\n" +
-	"\vresource_id\x18\r \x01(\tB\a\xbaH\x04r\x02\x10\x01H\aR\n" +
+	"\vresource_id\x18\r \x01(\tB\a\xbaH\x04r\x02\x10\x01H\bR\n" +
 	"resourceId\x88\x01\x01\x12*\n" +
 	"\fresource_url\x18\x0e \x01(\tB\a\xbaH\x04r\x02\x10\x01R\vresourceUrl\x12-\n" +
-	"\vaction_type\x18\x0f \x01(\tB\a\xbaH\x04r\x02\x10\x01H\bR\n" +
+	"\vaction_type\x18\x0f \x01(\tB\a\xbaH\x04r\x02\x10\x01H\tR\n" +
 	"actionType\x88\x01\x01\x12b\n" +
 	"\x12additional_context\x18\x14 \x03(\v23.qdrant.cloud.event.v1.Event.AdditionalContextEntryR\x11additionalContext\x12F\n" +
 	"\x12additional_payload\x18\x15 \x01(\v2\x17.google.protobuf.StructR\x11additionalPayload\x1aD\n" +
@@ -716,7 +791,8 @@ const file_qdrant_cloud_event_v1_events_proto_rawDesc = "" +
 	"\t_durationB\r\n" +
 	"\v_ip_addressB\t\n" +
 	"\a_resultB\x13\n" +
-	"\x11_via_global_grantB\r\n" +
+	"\x11_via_global_grantB\x16\n" +
+	"\x14_confirmation_statusB\r\n" +
 	"\v_account_idB\t\n" +
 	"\a_sourceB\v\n" +
 	"\t_trace_idB\x0e\n" +
@@ -733,7 +809,11 @@ const file_qdrant_cloud_event_v1_events_proto_rawDesc = "" +
 	"\x15RESULT_STATUS_SUCCESS\x10\x01\x12\x19\n" +
 	"\x15RESULT_STATUS_FAILURE\x10\x02\x12\x1a\n" +
 	"\x16RESULT_STATUS_REJECTED\x10\x03\x12\x18\n" +
-	"\x14RESULT_STATUS_DENIED\x10\x04*\x84\x01\n" +
+	"\x14RESULT_STATUS_DENIED\x10\x04*\x7f\n" +
+	"\x12ConfirmationStatus\x12#\n" +
+	"\x1fCONFIRMATION_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dCONFIRMATION_STATUS_CONFIRMED\x10\x01\x12!\n" +
+	"\x1dCONFIRMATION_STATUS_NOT_ASKED\x10\x02*\x84\x01\n" +
 	"\vEventSource\x12\x1c\n" +
 	"\x18EVENT_SOURCE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17EVENT_SOURCE_PUBLIC_API\x10\x01\x12\x1d\n" +
@@ -754,44 +834,46 @@ func file_qdrant_cloud_event_v1_events_proto_rawDescGZIP() []byte {
 	return file_qdrant_cloud_event_v1_events_proto_rawDescData
 }
 
-var file_qdrant_cloud_event_v1_events_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_qdrant_cloud_event_v1_events_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
 var file_qdrant_cloud_event_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_qdrant_cloud_event_v1_events_proto_goTypes = []any{
 	(EventType)(0),                     // 0: qdrant.cloud.event.v1.EventType
 	(ResultStatus)(0),                  // 1: qdrant.cloud.event.v1.ResultStatus
-	(EventSource)(0),                   // 2: qdrant.cloud.event.v1.EventSource
-	(*EventOptions)(nil),               // 3: qdrant.cloud.event.v1.EventOptions
-	(*Result)(nil),                     // 4: qdrant.cloud.event.v1.Result
-	(*Event)(nil),                      // 5: qdrant.cloud.event.v1.Event
-	nil,                                // 6: qdrant.cloud.event.v1.EventOptions.AdditionalContextFieldsEntry
-	nil,                                // 7: qdrant.cloud.event.v1.EventOptions.AdditionalPayloadFieldsEntry
-	nil,                                // 8: qdrant.cloud.event.v1.Event.AdditionalContextEntry
-	(*timestamppb.Timestamp)(nil),      // 9: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),        // 10: google.protobuf.Duration
-	(*v1.Caller)(nil),                  // 11: qdrant.cloud.common.v1.Caller
-	(*structpb.Struct)(nil),            // 12: google.protobuf.Struct
-	(*descriptorpb.MethodOptions)(nil), // 13: google.protobuf.MethodOptions
+	(ConfirmationStatus)(0),            // 2: qdrant.cloud.event.v1.ConfirmationStatus
+	(EventSource)(0),                   // 3: qdrant.cloud.event.v1.EventSource
+	(*EventOptions)(nil),               // 4: qdrant.cloud.event.v1.EventOptions
+	(*Result)(nil),                     // 5: qdrant.cloud.event.v1.Result
+	(*Event)(nil),                      // 6: qdrant.cloud.event.v1.Event
+	nil,                                // 7: qdrant.cloud.event.v1.EventOptions.AdditionalContextFieldsEntry
+	nil,                                // 8: qdrant.cloud.event.v1.EventOptions.AdditionalPayloadFieldsEntry
+	nil,                                // 9: qdrant.cloud.event.v1.Event.AdditionalContextEntry
+	(*timestamppb.Timestamp)(nil),      // 10: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),        // 11: google.protobuf.Duration
+	(*v1.Caller)(nil),                  // 12: qdrant.cloud.common.v1.Caller
+	(*structpb.Struct)(nil),            // 13: google.protobuf.Struct
+	(*descriptorpb.MethodOptions)(nil), // 14: google.protobuf.MethodOptions
 }
 var file_qdrant_cloud_event_v1_events_proto_depIdxs = []int32{
 	0,  // 0: qdrant.cloud.event.v1.EventOptions.event_type:type_name -> qdrant.cloud.event.v1.EventType
-	6,  // 1: qdrant.cloud.event.v1.EventOptions.additional_context_fields:type_name -> qdrant.cloud.event.v1.EventOptions.AdditionalContextFieldsEntry
-	7,  // 2: qdrant.cloud.event.v1.EventOptions.additional_payload_fields:type_name -> qdrant.cloud.event.v1.EventOptions.AdditionalPayloadFieldsEntry
+	7,  // 1: qdrant.cloud.event.v1.EventOptions.additional_context_fields:type_name -> qdrant.cloud.event.v1.EventOptions.AdditionalContextFieldsEntry
+	8,  // 2: qdrant.cloud.event.v1.EventOptions.additional_payload_fields:type_name -> qdrant.cloud.event.v1.EventOptions.AdditionalPayloadFieldsEntry
 	1,  // 3: qdrant.cloud.event.v1.Result.status:type_name -> qdrant.cloud.event.v1.ResultStatus
-	9,  // 4: qdrant.cloud.event.v1.Event.created_at:type_name -> google.protobuf.Timestamp
-	10, // 5: qdrant.cloud.event.v1.Event.duration:type_name -> google.protobuf.Duration
-	4,  // 6: qdrant.cloud.event.v1.Event.result:type_name -> qdrant.cloud.event.v1.Result
-	11, // 7: qdrant.cloud.event.v1.Event.caller:type_name -> qdrant.cloud.common.v1.Caller
-	2,  // 8: qdrant.cloud.event.v1.Event.source:type_name -> qdrant.cloud.event.v1.EventSource
-	0,  // 9: qdrant.cloud.event.v1.Event.event_type:type_name -> qdrant.cloud.event.v1.EventType
-	8,  // 10: qdrant.cloud.event.v1.Event.additional_context:type_name -> qdrant.cloud.event.v1.Event.AdditionalContextEntry
-	12, // 11: qdrant.cloud.event.v1.Event.additional_payload:type_name -> google.protobuf.Struct
-	13, // 12: qdrant.cloud.event.v1.event_options:extendee -> google.protobuf.MethodOptions
-	3,  // 13: qdrant.cloud.event.v1.event_options:type_name -> qdrant.cloud.event.v1.EventOptions
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	13, // [13:14] is the sub-list for extension type_name
-	12, // [12:13] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	10, // 4: qdrant.cloud.event.v1.Event.created_at:type_name -> google.protobuf.Timestamp
+	11, // 5: qdrant.cloud.event.v1.Event.duration:type_name -> google.protobuf.Duration
+	5,  // 6: qdrant.cloud.event.v1.Event.result:type_name -> qdrant.cloud.event.v1.Result
+	12, // 7: qdrant.cloud.event.v1.Event.caller:type_name -> qdrant.cloud.common.v1.Caller
+	2,  // 8: qdrant.cloud.event.v1.Event.confirmation_status:type_name -> qdrant.cloud.event.v1.ConfirmationStatus
+	3,  // 9: qdrant.cloud.event.v1.Event.source:type_name -> qdrant.cloud.event.v1.EventSource
+	0,  // 10: qdrant.cloud.event.v1.Event.event_type:type_name -> qdrant.cloud.event.v1.EventType
+	9,  // 11: qdrant.cloud.event.v1.Event.additional_context:type_name -> qdrant.cloud.event.v1.Event.AdditionalContextEntry
+	13, // 12: qdrant.cloud.event.v1.Event.additional_payload:type_name -> google.protobuf.Struct
+	14, // 13: qdrant.cloud.event.v1.event_options:extendee -> google.protobuf.MethodOptions
+	4,  // 14: qdrant.cloud.event.v1.event_options:type_name -> qdrant.cloud.event.v1.EventOptions
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	14, // [14:15] is the sub-list for extension type_name
+	13, // [13:14] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_qdrant_cloud_event_v1_events_proto_init() }
@@ -807,7 +889,7 @@ func file_qdrant_cloud_event_v1_events_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_qdrant_cloud_event_v1_events_proto_rawDesc), len(file_qdrant_cloud_event_v1_events_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      4,
 			NumMessages:   6,
 			NumExtensions: 1,
 			NumServices:   0,
