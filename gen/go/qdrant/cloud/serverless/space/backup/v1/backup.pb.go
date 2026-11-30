@@ -2439,7 +2439,7 @@ const file_qdrant_cloud_serverless_space_backup_v1_backup_proto_rawDesc = "" +
 	"\x1fBACKUP_RESTORE_STATUS_SUCCEEDED\x10\x03\x12(\n" +
 	"$BACKUP_RESTORE_STATUS_FAILED_TO_SYNC\x10\x04\x12#\n" +
 	"\x1fBACKUP_RESTORE_STATUS_NOT_FOUND\x10\x05\x12!\n" +
-	"\x1dBACKUP_RESTORE_STATUS_SKIPPED\x10\x062\xc7>\n" +
+	"\x1dBACKUP_RESTORE_STATUS_SKIPPED\x10\x062\xc9>\n" +
 	"\rBackupService\x12\xd3\x04\n" +
 	"\vListBackups\x12;.qdrant.cloud.serverless.space.backup.v1.ListBackupsRequest\x1a<.qdrant.cloud.serverless.space.backup.v1.ListBackupsResponse\"\xc8\x03\x8a\xb5\x18\x17read:serverless_backups\xba\xb5\x18\x14\n" +
 	"\bspace_id\x12\bspace_id\xba\xb5\x18(\n" +
@@ -2461,13 +2461,13 @@ const file_qdrant_cloud_serverless_space_backup_v1_backup_proto_rawDesc = "" +
 	"\bspace_id\x12\x0fbackup.space_id\xca\xf3\x18\xaa\x01\b\x01\x12\x11serverless-backup\"\x0eresp.backup.id*b/accounts/{req.backup.account_id}/serverless-spaces/{req.backup.space_id}/backups/{resp.backup.id}R\x1f\n" +
 	"\bspace_id\x12\x13req.backup.space_id\x8a\xb2\x19O\n" +
 	"<Creates a backup for the cluster identified by the given ID.\x12\rCreate backup8\x01\xaa\xb8\x19\x15\n" +
-	"\x13create_space_backup\x82\xd3\xe4\x93\x02C:\x01*\">/api/serverless/backup/v1/accounts/{backup.account_id}/backups\x12\xf1\x05\n" +
-	"\fDeleteBackup\x12<.qdrant.cloud.serverless.space.backup.v1.DeleteBackupRequest\x1a=.qdrant.cloud.serverless.space.backup.v1.DeleteBackupResponse\"\xe3\x04\x8a\xb5\x18\x19delete:serverless_backups\xba\xb5\x18\x16\n" +
+	"\x13create_space_backup\x82\xd3\xe4\x93\x02C:\x01*\">/api/serverless/backup/v1/accounts/{backup.account_id}/backups\x12\xf3\x05\n" +
+	"\fDeleteBackup\x12<.qdrant.cloud.serverless.space.backup.v1.DeleteBackupRequest\x1a=.qdrant.cloud.serverless.space.backup.v1.DeleteBackupResponse\"\xe5\x04\x8a\xb5\x18\x19delete:serverless_backups\xba\xb5\x18\x16\n" +
 	"\tbackup_id\x12\tbackup_id\xca\xf3\x18\xad\x01\b\x03\x12\x11serverless-backup\"\rreq.backup_id*`/accounts/{req.account_id}/serverless-spaces/{resp-md.qc-event-space-id}/backups/{req.backup_id}R%\n" +
 	"\bspace_id\x12\x19resp-md.qc-event-space-id\x8a\xb2\x19N\n" +
-	";Deletes a backup in the account identified by the given ID.\x12\rDelete backup8\x01\xaa\xb8\x19\xd8\x01\n" +
-	"\x13delete_space_backup\x1a\xc0\x01\n" +
-	"\x13Delete space backup\x12\x95\x01An AI agent wants to delete backup {resource.name} ({req.backup_id}) of space {resource.space_id} in account {req.account_id}. This cannot be undone.\x1a\tGetBackup\"\x06backup\x82\xd3\xe4\x93\x02E*C/api/serverless/backup/v1/accounts/{account_id}/backups/{backup_id}\x12\xf2\x04\n" +
+	";Deletes a backup in the account identified by the given ID.\x12\rDelete backup8\x01\xaa\xb8\x19\xda\x01\n" +
+	"\x13delete_space_backup\x1a\xc2\x01\n" +
+	"\x13Delete space backup\x12\x95\x01An AI agent wants to delete backup {resource.name} ({req.backup_id}) of space {resource.space_id} in account {req.account_id}. This cannot be undone.\x1a\tGetBackup\"\x06backup0\x01\x82\xd3\xe4\x93\x02E*C/api/serverless/backup/v1/accounts/{account_id}/backups/{backup_id}\x12\xf2\x04\n" +
 	"\x12ListBackupRestores\x12B.qdrant.cloud.serverless.space.backup.v1.ListBackupRestoresRequest\x1aC.qdrant.cloud.serverless.space.backup.v1.ListBackupRestoresResponse\"\xd2\x03\x8a\xb5\x18\x17read:serverless_backups\xba\xb5\x18\x14\n" +
 	"\bspace_id\x12\bspace_id\x8a\xb2\x19i\n" +
 	"KList serverless space backup restores with optional filters and pagination.\x12\x1aList space backup restores\xaa\xb8\x19\x1c\n" +

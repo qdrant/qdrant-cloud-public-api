@@ -262,6 +262,7 @@ service ClusterService {
           field: "force"
           text: "Force is set: for a hybrid cloud cluster, the cluster is removed from Qdrant Cloud without waiting for the cloud agent, and leftover Kubernetes resources must be cleaned up by hand."
         }
+        required: true
       }
     };
   }

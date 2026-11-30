@@ -2613,7 +2613,7 @@ const file_qdrant_cloud_cluster_backup_v1_backup_proto_rawDesc = "" +
 	"\x1fBACKUP_RESTORE_STATUS_SUCCEEDED\x10\x03\x12(\n" +
 	"$BACKUP_RESTORE_STATUS_FAILED_TO_SYNC\x10\x04\x12#\n" +
 	"\x1fBACKUP_RESTORE_STATUS_NOT_FOUND\x10\x05\x12!\n" +
-	"\x1dBACKUP_RESTORE_STATUS_SKIPPED\x10\x062\xff?\n" +
+	"\x1dBACKUP_RESTORE_STATUS_SKIPPED\x10\x062\x81@\n" +
 	"\rBackupService\x12\x97\x04\n" +
 	"\vListBackups\x122.qdrant.cloud.cluster.backup.v1.ListBackupsRequest\x1a3.qdrant.cloud.cluster.backup.v1.ListBackupsResponse\"\x9e\x03\x8a\xb5\x18\fread:backups\xba\xb5\x18\x18\n" +
 	"\n" +
@@ -2648,15 +2648,15 @@ const file_qdrant_cloud_cluster_backup_v1_backup_proto_rawDesc = "" +
 	"cluster_id\x12\x15req.backup.cluster_id\x8a\xb2\x19\xa4\x01\n" +
 	"\x90\x01Updates a backup in the account identified by the given ID. Only the display name can be changed; every other field is read-only and is ignored.\x12\rUpdate backup8\x01\xaa\xb8\x19\xb1\x01\n" +
 	"\rupdate_backup\x1a\x9f\x01\n" +
-	"\rUpdate backup\x12\x8d\x01An AI agent wants to update backup {req.backup.name} ({req.backup.id}) of cluster {req.backup.cluster_id} in account {req.backup.account_id}.\x82\xd3\xe4\x93\x02L:\x01*2G/api/cluster/backup/v1/accounts/{backup.account_id}/backups/{backup.id}\x12\x83\a\n" +
-	"\fDeleteBackup\x123.qdrant.cloud.cluster.backup.v1.DeleteBackupRequest\x1a4.qdrant.cloud.cluster.backup.v1.DeleteBackupResponse\"\x87\x06\x8a\xb5\x18\x0edelete:backups\xba\xb5\x18\x16\n" +
+	"\rUpdate backup\x12\x8d\x01An AI agent wants to update backup {req.backup.name} ({req.backup.id}) of cluster {req.backup.cluster_id} in account {req.backup.account_id}.\x82\xd3\xe4\x93\x02L:\x01*2G/api/cluster/backup/v1/accounts/{backup.account_id}/backups/{backup.id}\x12\x85\a\n" +
+	"\fDeleteBackup\x123.qdrant.cloud.cluster.backup.v1.DeleteBackupRequest\x1a4.qdrant.cloud.cluster.backup.v1.DeleteBackupResponse\"\x89\x06\x8a\xb5\x18\x0edelete:backups\xba\xb5\x18\x16\n" +
 	"\tbackup_id\x12\tbackup_id\xca\xf3\x18\x9f\x01\b\x03\x12\x06backup\"\rreq.backup_id*Y/accounts/{req.account_id}/clusters/{resp-md.qc-event-cluster-id}/backups/{req.backup_id}R)\n" +
 	"\n" +
 	"cluster_id\x12\x1bresp-md.qc-event-cluster-id\x8a\xb2\x19N\n" +
-	";Deletes a backup in the account identified by the given ID.\x12\rDelete backup8\x01\xaa\xb8\x19\x98\x03\n" +
-	"\rdelete_backup\x1a\x86\x03\n" +
+	";Deletes a backup in the account identified by the given ID.\x12\rDelete backup8\x01\xaa\xb8\x19\x9a\x03\n" +
+	"\rdelete_backup\x1a\x88\x03\n" +
 	"\rDelete backup\x12\x99\x01An AI agent wants to delete backup {resource.name} ({req.backup_id}) of cluster {resource.cluster_id} in account {req.account_id}. This cannot be undone.\x1a\tGetBackup\"\x06backup*\xc5\x01\n" +
-	"\x05force\x12\xbb\x01Force is set: for a hybrid cloud cluster, the backup is removed from Qdrant Cloud without waiting for the cloud agent, and leftover files in the object storage must be cleaned up by hand.\x82\xd3\xe4\x93\x02B*@/api/cluster/backup/v1/accounts/{account_id}/backups/{backup_id}\x12\xf8\x02\n" +
+	"\x05force\x12\xbb\x01Force is set: for a hybrid cloud cluster, the backup is removed from Qdrant Cloud without waiting for the cloud agent, and leftover files in the object storage must be cleaned up by hand.0\x01\x82\xd3\xe4\x93\x02B*@/api/cluster/backup/v1/accounts/{account_id}/backups/{backup_id}\x12\xf8\x02\n" +
 	"\x12ListBackupRestores\x129.qdrant.cloud.cluster.backup.v1.ListBackupRestoresRequest\x1a:.qdrant.cloud.cluster.backup.v1.ListBackupRestoresResponse\"\xea\x01\x8a\xb5\x18\fread:backups\xba\xb5\x18\x18\n" +
 	"\n" +
 	"cluster_id\x12\n" +

@@ -180,6 +180,7 @@ service HybridCloudService {
         message: "An AI agent wants to delete hybrid cloud environment {resource.name} ({req.hybrid_cloud_environment_id}) in account {req.account_id}. This cannot be undone."
         lookup_method: "GetHybridCloudEnvironment"
         lookup_field: "hybrid_cloud_environment"
+        required: true
       }
     };
   }

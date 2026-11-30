@@ -247,6 +247,7 @@ service SpaceService {
           field: "delete_backups"
           text: "The space's backups will be deleted as well."
         }
+        required: true
       }
     };
   }

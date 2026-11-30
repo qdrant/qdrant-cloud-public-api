@@ -208,6 +208,7 @@ service BackupService {
           field: "force"
           text: "Force is set: for a hybrid cloud cluster, the backup is removed from Qdrant Cloud without waiting for the cloud agent, and leftover files in the object storage must be cleaned up by hand."
         }
+        required: true
       }
     };
   }

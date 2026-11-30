@@ -161,6 +161,7 @@ service BackupService {
         message: "An AI agent wants to delete backup {resource.name} ({req.backup_id}) of space {resource.space_id} in account {req.account_id}. This cannot be undone."
         lookup_method: "GetBackup"
         lookup_field: "backup"
+        required: true
       }
     };
   }
