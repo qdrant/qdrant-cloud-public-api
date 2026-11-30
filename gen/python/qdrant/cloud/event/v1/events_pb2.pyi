@@ -31,6 +31,12 @@ class ResultStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     RESULT_STATUS_REJECTED: _ClassVar[ResultStatus]
     RESULT_STATUS_DENIED: _ClassVar[ResultStatus]
 
+class ConfirmationStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    CONFIRMATION_STATUS_UNSPECIFIED: _ClassVar[ConfirmationStatus]
+    CONFIRMATION_STATUS_CONFIRMED: _ClassVar[ConfirmationStatus]
+    CONFIRMATION_STATUS_NOT_ASKED: _ClassVar[ConfirmationStatus]
+
 class EventSource(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     EVENT_SOURCE_UNSPECIFIED: _ClassVar[EventSource]
@@ -47,6 +53,9 @@ RESULT_STATUS_SUCCESS: ResultStatus
 RESULT_STATUS_FAILURE: ResultStatus
 RESULT_STATUS_REJECTED: ResultStatus
 RESULT_STATUS_DENIED: ResultStatus
+CONFIRMATION_STATUS_UNSPECIFIED: ConfirmationStatus
+CONFIRMATION_STATUS_CONFIRMED: ConfirmationStatus
+CONFIRMATION_STATUS_NOT_ASKED: ConfirmationStatus
 EVENT_SOURCE_UNSPECIFIED: EventSource
 EVENT_SOURCE_PUBLIC_API: EventSource
 EVENT_SOURCE_INTERNAL_API: EventSource
@@ -99,7 +108,7 @@ class Result(_message.Message):
     def __init__(self, status: _Optional[_Union[ResultStatus, str]] = ..., status_code: _Optional[int] = ..., error_reason: _Optional[str] = ...) -> None: ...
 
 class Event(_message.Message):
-    __slots__ = ("id", "created_at", "duration", "ip_address", "result", "caller", "via_global_grant", "account_id", "source_rpc", "source", "trace_id", "event_type", "resource_type", "status_only", "resource_id", "resource_url", "action_type", "additional_context", "additional_payload")
+    __slots__ = ("id", "created_at", "duration", "ip_address", "result", "caller", "via_global_grant", "confirmation_status", "account_id", "source_rpc", "source", "trace_id", "event_type", "resource_type", "status_only", "resource_id", "resource_url", "action_type", "additional_context", "additional_payload")
     class AdditionalContextEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -114,6 +123,7 @@ class Event(_message.Message):
     RESULT_FIELD_NUMBER: _ClassVar[int]
     CALLER_FIELD_NUMBER: _ClassVar[int]
     VIA_GLOBAL_GRANT_FIELD_NUMBER: _ClassVar[int]
+    CONFIRMATION_STATUS_FIELD_NUMBER: _ClassVar[int]
     ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
     SOURCE_RPC_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
@@ -133,6 +143,7 @@ class Event(_message.Message):
     result: Result
     caller: _common_pb2.Caller
     via_global_grant: bool
+    confirmation_status: ConfirmationStatus
     account_id: str
     source_rpc: str
     source: EventSource
@@ -145,4 +156,4 @@ class Event(_message.Message):
     action_type: str
     additional_context: _containers.ScalarMap[str, str]
     additional_payload: _struct_pb2.Struct
-    def __init__(self, id: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., duration: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., ip_address: _Optional[str] = ..., result: _Optional[_Union[Result, _Mapping]] = ..., caller: _Optional[_Union[_common_pb2.Caller, _Mapping]] = ..., via_global_grant: _Optional[bool] = ..., account_id: _Optional[str] = ..., source_rpc: _Optional[str] = ..., source: _Optional[_Union[EventSource, str]] = ..., trace_id: _Optional[str] = ..., event_type: _Optional[_Union[EventType, str]] = ..., resource_type: _Optional[str] = ..., status_only: _Optional[bool] = ..., resource_id: _Optional[str] = ..., resource_url: _Optional[str] = ..., action_type: _Optional[str] = ..., additional_context: _Optional[_Mapping[str, str]] = ..., additional_payload: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
+    def __init__(self, id: _Optional[str] = ..., created_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., duration: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., ip_address: _Optional[str] = ..., result: _Optional[_Union[Result, _Mapping]] = ..., caller: _Optional[_Union[_common_pb2.Caller, _Mapping]] = ..., via_global_grant: _Optional[bool] = ..., confirmation_status: _Optional[_Union[ConfirmationStatus, str]] = ..., account_id: _Optional[str] = ..., source_rpc: _Optional[str] = ..., source: _Optional[_Union[EventSource, str]] = ..., trace_id: _Optional[str] = ..., event_type: _Optional[_Union[EventType, str]] = ..., resource_type: _Optional[str] = ..., status_only: _Optional[bool] = ..., resource_id: _Optional[str] = ..., resource_url: _Optional[str] = ..., action_type: _Optional[str] = ..., additional_context: _Optional[_Mapping[str, str]] = ..., additional_payload: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...

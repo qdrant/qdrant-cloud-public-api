@@ -102,6 +102,22 @@ enum ResultStatus {
   RESULT_STATUS_DENIED = 4;
 }
 
+// ConfirmationStatus records whether the user confirmed the RPC before it was
+// invoked, for RPCs whose MCP tool asks for a confirmation through an MCP form
+// elicitation (see qdrant.cloud.facade.mcp.v1.McpConfirmation).
+enum ConfirmationStatus {
+  // Unspecified; not a valid confirmation status.
+  CONFIRMATION_STATUS_UNSPECIFIED = 0;
+  // The user confirmed the call: the MCP client returned an accepted, checked
+  // confirmation form for these arguments. The API gateway cannot verify that a
+  // person answered it, only that the client reported so.
+  CONFIRMATION_STATUS_CONFIRMED = 1;
+  // The tool has an optional confirmation, and the MCP client could not be
+  // asked (protocol before 2026-07-28 or no form elicitation), so the RPC was
+  // invoked without one. Tools with a required confirmation are refused instead.
+  CONFIRMATION_STATUS_NOT_ASKED = 2;
+}
+
 // EventSource identifies what produced the event.
 enum EventSource {
   // Unspecified; not a valid event source.
@@ -154,6 +170,15 @@ message Event {
   // True when the caller acted on the account through a Qdrant global grant rather
   // than a role on that account. Omitted otherwise, and on legacy events.
   optional bool via_global_grant = 18;
+  // Whether the user confirmed the RPC through an MCP form elicitation.
+  // Set only for MCP tool calls of RPCs with a confirmation
+  // ((qdrant.cloud.facade.mcp.v1.mcp_tool).confirmation). Omitted otherwise
+  // (other handlers, RPCs without a confirmation), and on legacy events.
+  // A declined confirmation never invokes the RPC, so it produces no event.
+  optional ConfirmationStatus confirmation_status = 19 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
   // The account ID associated with this event (if applicable, UUID).
   // This field will be set if the event is bound to a specific account.
   optional string account_id = 5 [(buf.validate.field).string = {uuid: true}];
