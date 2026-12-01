@@ -1,6 +1,7 @@
 # This team will own the entire repository
 * @qdrant/cloud-unit-platform
 
-# The serverless team (co-)owns the serverless protos
+# The serverless team (co-)owns the serverless protos and OpenAPI specs
 /proto/qdrant/serverless/ @qdrant/cloud-unit-platform @qdrant/serverless
 /proto/qdrant/cloud/serverless/ @qdrant/cloud-unit-platform @qdrant/serverless
+/openapi/qdrant/serverless/ @qdrant/cloud-unit-platform @qdrant/serverless
