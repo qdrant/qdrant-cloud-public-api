@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Qdrant Serverless Collections API",
-    "description": "Collections API of a Qdrant serverless space.\n\nA serverless space exposes the regular Qdrant API for points and search. Collections, however, are managed through this\nsimplified API: instead of HNSW, quantization and storage parameters you describe *what* the collection holds (dense and\nsparse vectors, which payload fields you filter on, and how much precision you are willing to trade for cost). The\nserverless manager turns that into concrete Qdrant settings.\n\nEvery request names the collection by its tenant-facing name. The tenant (account and space) is derived from the API key\nand never appears in URLs or payloads.\n\n## Examples\n\n### Create a collection\n\n```\ncurl -X PUT 'https://<your-space-endpoint>/collections/documents' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>' \\\n  -H 'Content-Type: application/json' \\\n  --data-raw '{\n    \"vectors\": {\n      \"text\": { \"size\": 1024, \"distance\": \"Cosine\", \"precision\": \"medium\" }\n    },\n    \"sparse_vectors\": {\n      \"bm25\": { \"modifier\": \"idf\" }\n    },\n    \"payload_indexes\": {\n      \"user_id\": \"keyword\",\n      \"created_at\": \"datetime\",\n      \"title\": { \"type\": \"text\", \"tokenizer\": \"word\", \"stopwords\": \"english\" }\n    }\n  }'\n```\n\nExpected response:\n\n```\n{\n  \"result\": { \"name\": \"documents\", \"created\": true },\n  \"status\": \"ok\",\n  \"time\": 0.031\n}\n```\n\n### Inspect it\n\n```\ncurl 'https://<your-space-endpoint>/collections/documents' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>'\n```\n\nExpected response:\n\n```\n{\n  \"result\": {\n    \"name\": \"documents\",\n    \"config\": {\n      \"vectors\": {\n        \"text\": { \"size\": 1024, \"distance\": \"Cosine\", \"multivector\": false, \"precision\": \"medium\" }\n      },\n      \"sparse_vectors\": {\n        \"bm25\": { \"modifier\": \"idf\", \"precision\": \"high\" }\n      },\n      \"payload_indexes\": {\n        \"user_id\": { \"type\": \"keyword\", \"prefix\": false },\n        \"created_at\": { \"type\": \"datetime\" },\n        \"title\": { \"type\": \"text\", \"tokenizer\": \"word\", \"lowercase\": true, \"phrase_matching\": true, \"ascii_folding\": false, \"stopwords\": { \"languages\": [\"english\"] } }\n      }\n    },\n    \"points_count\": 0\n  },\n  \"status\": \"ok\",\n  \"time\": 0.004\n}\n```\n\n### List collections, page by page\n\n```\ncurl 'https://<your-space-endpoint>/collections?limit=2' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>'\n```\n\n```\n{\n  \"result\": {\n    \"collections\": [\n      { \"name\": \"documents\", \"points_count\": 12873 },\n      { \"name\": \"images\", \"points_count\": 4096 }\n    ],\n    \"next_page_offset\": \"eyJsYXN0IjoiaW1hZ2VzIn0\"\n  },\n  \"status\": \"ok\",\n  \"time\": 0.003\n}\n```\n\nThen `GET /collections?limit=2&offset=eyJsYXN0IjoiaW1hZ2VzIn0` for the next page; `next_page_offset` is `null` on the last one.\n\n### Delete it\n\n```\ncurl -X DELETE 'https://<your-space-endpoint>/collections/documents' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>'\n```\n\n```\n{ \"result\": true, \"status\": \"ok\", \"time\": 0.12 }\n```\n",
+    "description": "Collections API of a Qdrant serverless space.\n\nA serverless space exposes the regular Qdrant API for points and search. Collections, however, are managed through this\nsimplified API: instead of HNSW, quantization and storage parameters you describe *what* the collection holds (dense and\nsparse vectors, which payload fields you filter on, and how much precision you are willing to trade for cost). The\nserverless manager turns that into concrete Qdrant settings.\n\nEvery request names the collection by its tenant-facing name. The tenant (account and space) is derived from the API key\nand never appears in URLs or payloads.\n\n## Examples\n\n### Create a collection\n\n```\ncurl -X PUT 'https://<your-space-endpoint>/collections/documents' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>' \\\n  -H 'Content-Type: application/json' \\\n  --data-raw '{\n    \"vectors\": {\n      \"text\": { \"size\": 1024, \"distance\": \"Cosine\", \"precision\": \"medium\" }\n    },\n    \"sparse_vectors\": {\n      \"bm25\": { \"modifier\": \"idf\" }\n    },\n    \"payload_indexes\": {\n      \"user_id\": \"keyword\",\n      \"created_at\": \"datetime\",\n      \"title\": { \"type\": \"text\", \"tokenizer\": \"word\", \"stopwords\": \"english\" }\n    }\n  }'\n```\n\nExpected response:\n\n```\n{\n  \"result\": { \"name\": \"documents\", \"created\": true },\n  \"status\": \"ok\",\n  \"time\": 0.031\n}\n```\n\n### Inspect it\n\n```\ncurl 'https://<your-space-endpoint>/collections/documents' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>'\n```\n\nExpected response:\n\n```\n{\n  \"result\": {\n    \"name\": \"documents\",\n    \"config\": {\n      \"vectors\": {\n        \"text\": { \"size\": 1024, \"distance\": \"Cosine\", \"multivector\": false, \"precision\": \"medium\" }\n      },\n      \"sparse_vectors\": {\n        \"bm25\": { \"modifier\": \"idf\", \"precision\": \"high\" }\n      },\n      \"payload_indexes\": {\n        \"user_id\": { \"type\": \"keyword\", \"prefix\": false },\n        \"created_at\": { \"type\": \"datetime\" },\n        \"title\": { \"type\": \"text\", \"tokenizer\": \"word\", \"lowercase\": true, \"phrase_matching\": true, \"ascii_folding\": false, \"stopwords\": { \"languages\": [\"english\"] } }\n      }\n    },\n    \"points_count\": 0\n  },\n  \"status\": \"ok\",\n  \"time\": 0.004\n}\n```\n\n### List collections, page by page\n\n```\ncurl 'https://<your-space-endpoint>/collections?limit=2' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>'\n```\n\n```\n{\n  \"result\": {\n    \"collections\": [\n      { \"name\": \"documents\", \"points_count\": 12873 },\n      { \"name\": \"images\", \"points_count\": 4096 }\n    ],\n    \"next_page_offset\": \"eyJsYXN0IjoiaW1hZ2VzIn0\"\n  },\n  \"status\": \"ok\",\n  \"time\": 0.003\n}\n```\n\nThen `GET /collections?limit=2&offset=eyJsYXN0IjoiaW1hZ2VzIn0` for the next page; `next_page_offset` is `null` on the last one.\n\n### Add or remove a payload index\n\n```\ncurl -X PUT 'https://<your-space-endpoint>/collections/documents/index' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>' \\\n  -H 'Content-Type: application/json' \\\n  --data-raw '{ \"field_name\": \"category\", \"field_schema\": \"keyword\" }'\n```\n\n```\n{ \"result\": true, \"status\": \"ok\", \"time\": 0.008 }\n```\n\nThe index is built in the background: filters on `category` are refused until `GET /collections/documents` reports `updates.status: applied`. Remove it with `DELETE /collections/documents/index/category`.\n\n### Delete it\n\n```\ncurl -X DELETE 'https://<your-space-endpoint>/collections/documents' \\\n  -H 'api-key: <YOUR_SPACE_API_KEY>'\n```\n\n```\n{ \"result\": true, \"status\": \"ok\", \"time\": 0.12 }\n```\n",
     "version": "0.1.0",
     "contact": {
       "name": "Qdrant",
@@ -421,6 +421,173 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/collections/{collection_name}/index": {
+      "put": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Create payload index",
+        "description": "Indexes a payload field of an existing collection, replacing an index of another kind on the same field.\n\nThe request returns once it is accepted; the index is then built in the background. Filters on the field are refused until every segment has the index, and `GET /collections/{collection_name}` reports `updates.status: pending` until then.",
+        "operationId": "create_field_index",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CollectionName"
+          }
+        ],
+        "requestBody": {
+          "description": "The field to index and the kind of filter it supports.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFieldIndex"
+              },
+              "examples": {
+                "keyword": {
+                  "summary": "Keyword index",
+                  "description": "Exact match on a string field, given as the bare index type.",
+                  "value": {
+                    "field_name": "user_id",
+                    "field_schema": "keyword"
+                  }
+                },
+                "text": {
+                  "summary": "Full-text index with options",
+                  "description": "Full-text filtering on a nested field, given as an object with options.",
+                  "value": {
+                    "field_name": "meta.title",
+                    "field_schema": {
+                      "type": "text",
+                      "tokenizer": "word",
+                      "lowercase": true,
+                      "stopwords": "english"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "result",
+                    "status",
+                    "time"
+                  ],
+                  "properties": {
+                    "result": {
+                      "type": "boolean",
+                      "description": "`true` once the index creation is accepted. The index is built in the background.",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "time": {
+                      "type": "number",
+                      "format": "float",
+                      "description": "Time spent to process this request, in seconds.",
+                      "example": 0.002
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "default": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/collections/{collection_name}/index/{field_name}": {
+      "delete": {
+        "tags": [
+          "Collections"
+        ],
+        "summary": "Delete payload index",
+        "description": "Removes a payload field's index from an existing collection. The request returns once it is accepted.",
+        "operationId": "delete_field_index",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CollectionName"
+          },
+          {
+            "name": "field_name",
+            "in": "path",
+            "required": true,
+            "description": "The indexed payload field, as a JSON path, e.g. `user_id` or `meta.tags`.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "user_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "result",
+                    "status",
+                    "time"
+                  ],
+                  "properties": {
+                    "result": {
+                      "type": "boolean",
+                      "description": "`true` once the index removal is accepted.",
+                      "example": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "time": {
+                      "type": "number",
+                      "format": "float",
+                      "description": "Time spent to process this request, in seconds.",
+                      "example": 0.002
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "default": {
             "$ref": "#/components/responses/Error"
@@ -991,6 +1158,25 @@
             "$ref": "#/components/schemas/PayloadIndexParams"
           }
         ]
+      },
+      "CreateFieldIndex": {
+        "description": "A payload index to add to an existing collection. Field names follow the Qdrant server API.",
+        "type": "object",
+        "required": [
+          "field_name",
+          "field_schema"
+        ],
+        "properties": {
+          "field_name": {
+            "description": "The payload field to index, as a JSON path, e.g. `user_id` or `meta.tags`.",
+            "type": "string",
+            "minLength": 1,
+            "example": "user_id"
+          },
+          "field_schema": {
+            "$ref": "#/components/schemas/PayloadIndexConfig"
+          }
+        }
       },
       "CollectionStatus": {
         "description": "Collection status, as in the qdrant server API.\n\n- `green`: all segments are optimized.\n- `yellow`: optimization is pending or running; the collection stays searchable.",
