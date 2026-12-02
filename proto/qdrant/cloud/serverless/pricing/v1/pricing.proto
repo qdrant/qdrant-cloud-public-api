@@ -1,0 +1,137 @@
+syntax = "proto3";
+
+package qdrant.cloud.serverless.pricing.v1;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "qdrant/cloud/common/v1/common.proto";
+import "qdrant/cloud/facade/mcp/v1/mcp_options.proto";
+import "qdrant/cloud/facade/v1/facade_options.proto";
+
+// PricingService is the API used to query the prices of serverless usage.
+// Prices are the same in every region.
+service PricingService {
+  // The API version of this service.
+  option (qdrant.cloud.common.v1.api_version) = {
+    major: 1
+    minor: 0
+    patch: 0
+  };
+  // Lists the serverless prices of the account identified by the given ID, with its discounts applied.
+  // When the discounts of the account cannot be read, the list prices are returned.
+  // Required permissions:
+  // - None (authenticated only)
+  rpc ListServerlessPrices(ListServerlessPricesRequest) returns (ListServerlessPricesResponse) {
+    // permissions
+    option (common.v1.permissions) = "";
+    // gRPC Gateway REST call
+    option (google.api.http) = {get: "/api/serverless/pricing/v1/accounts/{account_id}/prices"};
+    option (qdrant.cloud.facade.v1.facade) = {
+      description: "Lists the serverless prices of the account identified by the given ID, with its discounts applied."
+      title: "List serverless prices"
+    };
+    option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {name: "list_serverless_prices"};
+  }
+  // buf:lint:ignore QDRANT_CLOUD_METHOD_OPTIONS
+  // Lists the serverless list prices (not account-specific, no discounts).
+  // Authentication is not required.
+  rpc ListGlobalServerlessPrices(ListGlobalServerlessPricesRequest) returns (ListGlobalServerlessPricesResponse) {
+    // authentication not required
+    option (qdrant.cloud.common.v1.requires_authentication) = false;
+    // gRPC Gateway REST call
+    option (google.api.http) = {get: "/api/serverless/pricing/v1/prices"};
+    option (qdrant.cloud.facade.v1.facade) = {
+      description: "Lists the serverless list prices (not account-specific, no discounts). Authentication is not required."
+      title: "List global serverless prices"
+    };
+    option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {name: "list_global_serverless_prices"};
+  }
+}
+
+// ListServerlessPricesRequest is the request for the ListServerlessPrices function.
+message ListServerlessPricesRequest {
+  // The identifier of the account (in GUID format).
+  // This is a required field.
+  string account_id = 1 [(buf.validate.field).string = {uuid: true}];
+}
+
+// ListServerlessPricesResponse is the response from the ListServerlessPrices function.
+message ListServerlessPricesResponse {
+  // The currency of the prices, a 3-letter ISO 4217 currency code (e.g., "USD").
+  string currency = 1 [(buf.validate.field).string = {pattern: "^[A-Z]{3}$"}];
+  // One price per priced usage type.
+  repeated ServerlessPrice items = 2;
+}
+
+// buf:lint:ignore QDRANT_CLOUD_REQUIRED_REQUEST_FIELDS
+// ListGlobalServerlessPricesRequest is the request for the ListGlobalServerlessPrices function.
+message ListGlobalServerlessPricesRequest {}
+
+// ListGlobalServerlessPricesResponse is the response from the ListGlobalServerlessPrices function.
+message ListGlobalServerlessPricesResponse {
+  // The currency of the prices, a 3-letter ISO 4217 currency code (e.g., "USD").
+  string currency = 1 [(buf.validate.field).string = {pattern: "^[A-Z]{3}$"}];
+  // One price per priced usage type. The discounted price equals the original price.
+  repeated ServerlessPrice items = 2;
+}
+
+// buf:lint:ignore QDRANT_CLOUD_REQUIRED_ENTITY_FIELDS
+// ServerlessPrice is the price of one usage type.
+message ServerlessPrice {
+  // The usage type the price applies to.
+  UsageType usage_type = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // The unit the prices are per.
+  PriceUnit unit = 2 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // The price per unit in millicents (1/1000 of a US cent), before any discounts,
+  // as a decimal string: a price can be a fraction of a millicent.
+  string original_price = 3 [(buf.validate.field).string = {pattern: "^[0-9]+(\\.[0-9]+)?$"}];
+  // The price per unit in millicents, after applying discounts, as a decimal string.
+  // If no discounts are applied, this will be the same as original_price.
+  string discounted_price = 4 [(buf.validate.field).string = {pattern: "^[0-9]+(\\.[0-9]+)?$"}];
+  // The percentage of discount applied (e.g., 10.0 for 10% discount).
+  // If no discounts are applied, this will be 0.0.
+  double discount_percentage = 5 [(buf.validate.field).double = {
+    gte: 0.0
+    lte: 100.0
+  }];
+}
+
+// UsageType is the kind of serverless usage that is priced.
+enum UsageType {
+  // Unspecified.
+  USAGE_TYPE_UNSPECIFIED = 0;
+  // Data stored in collections. Priced per GB-month.
+  USAGE_TYPE_STORAGE = 1;
+  // Data stored in backups. Priced per GB-month.
+  USAGE_TYPE_BACKUP = 2;
+  // Data written by updates. Priced per GB.
+  USAGE_TYPE_UPDATE_DATA = 3;
+  // Data indexed by updates. Priced per GB.
+  USAGE_TYPE_UPDATE_INDEXED_DATA = 4;
+  // Update requests. Priced per thousand requests.
+  USAGE_TYPE_UPDATE_REQUESTS = 5;
+  // Data read by searches from storage, not from cache. Priced per GB.
+  USAGE_TYPE_SEARCH_COLD_READ = 6;
+  // Data read by searches from cache. Priced per GB.
+  USAGE_TYPE_SEARCH_CACHED_READ = 7;
+  // Data returned in search responses. Priced per GB.
+  USAGE_TYPE_SEARCH_RESPONSE = 8;
+}
+
+// PriceUnit is the unit a price is per.
+enum PriceUnit {
+  // Unspecified.
+  PRICE_UNIT_UNSPECIFIED = 0;
+  // One GB (10^9 bytes) held for a month of 730 hours.
+  PRICE_UNIT_GB_MONTH = 1;
+  // One GB (10^9 bytes).
+  PRICE_UNIT_GB = 2;
+  // One thousand requests.
+  PRICE_UNIT_THOUSAND_REQUESTS = 3;
+}
