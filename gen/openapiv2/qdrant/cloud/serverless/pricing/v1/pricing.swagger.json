@@ -1,0 +1,195 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "qdrant/cloud/serverless/pricing/v1/pricing.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "PricingService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/serverless/pricing/v1/accounts/{accountId}/prices": {
+      "get": {
+        "summary": "Lists the serverless prices of the account identified by the given ID, with its discounts applied.\nWhen the discounts of the account cannot be read, the list prices are returned.\nRequired permissions:\n- None (authenticated only)",
+        "operationId": "PricingService_ListServerlessPrices",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListServerlessPricesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "accountId",
+            "description": "The identifier of the account (in GUID format).\nThis is a required field.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PricingService"
+        ]
+      }
+    },
+    "/api/serverless/pricing/v1/prices": {
+      "get": {
+        "summary": "Lists the serverless list prices (not account-specific, no discounts).\nAuthentication is not required.",
+        "operationId": "PricingService_ListGlobalServerlessPrices",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListGlobalServerlessPricesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "PricingService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1ListGlobalServerlessPricesResponse": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "description": "The currency of the prices, a 3-letter ISO 4217 currency code (e.g., \"USD\")."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ServerlessPrice"
+          },
+          "description": "One price per priced usage type. The discounted price equals the original price."
+        }
+      },
+      "description": "ListGlobalServerlessPricesResponse is the response from the ListGlobalServerlessPrices function."
+    },
+    "v1ListServerlessPricesResponse": {
+      "type": "object",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "description": "The currency of the prices, a 3-letter ISO 4217 currency code (e.g., \"USD\")."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ServerlessPrice"
+          },
+          "description": "One price per priced usage type."
+        }
+      },
+      "description": "ListServerlessPricesResponse is the response from the ListServerlessPrices function."
+    },
+    "v1PriceUnit": {
+      "type": "string",
+      "enum": [
+        "PRICE_UNIT_UNSPECIFIED",
+        "PRICE_UNIT_GB_MONTH",
+        "PRICE_UNIT_GB",
+        "PRICE_UNIT_THOUSAND_REQUESTS"
+      ],
+      "default": "PRICE_UNIT_UNSPECIFIED",
+      "description": "PriceUnit is the unit a price is per.\n\n - PRICE_UNIT_UNSPECIFIED: Unspecified.\n - PRICE_UNIT_GB_MONTH: One GB (10^9 bytes) held for a month of 730 hours.\n - PRICE_UNIT_GB: One GB (10^9 bytes).\n - PRICE_UNIT_THOUSAND_REQUESTS: One thousand requests."
+    },
+    "v1ServerlessPrice": {
+      "type": "object",
+      "properties": {
+        "usageType": {
+          "$ref": "#/definitions/v1UsageType",
+          "description": "The usage type the price applies to."
+        },
+        "unit": {
+          "$ref": "#/definitions/v1PriceUnit",
+          "description": "The unit the prices are per."
+        },
+        "originalPrice": {
+          "type": "string",
+          "description": "The price per unit in millicents (1/1000 of a US cent), before any discounts,\nas a decimal string: a price can be a fraction of a millicent."
+        },
+        "discountedPrice": {
+          "type": "string",
+          "description": "The price per unit in millicents, after applying discounts, as a decimal string.\nIf no discounts are applied, this will be the same as original_price."
+        },
+        "discountPercentage": {
+          "type": "number",
+          "format": "double",
+          "description": "The percentage of discount applied (e.g., 10.0 for 10% discount).\nIf no discounts are applied, this will be 0.0."
+        }
+      },
+      "description": "ServerlessPrice is the price of one usage type."
+    },
+    "v1UsageType": {
+      "type": "string",
+      "enum": [
+        "USAGE_TYPE_UNSPECIFIED",
+        "USAGE_TYPE_STORAGE",
+        "USAGE_TYPE_BACKUP",
+        "USAGE_TYPE_UPDATE_DATA",
+        "USAGE_TYPE_UPDATE_INDEXED_DATA",
+        "USAGE_TYPE_UPDATE_REQUESTS",
+        "USAGE_TYPE_SEARCH_COLD_READ",
+        "USAGE_TYPE_SEARCH_CACHED_READ",
+        "USAGE_TYPE_SEARCH_RESPONSE"
+      ],
+      "default": "USAGE_TYPE_UNSPECIFIED",
+      "description": "UsageType is the kind of serverless usage that is priced.\n\n - USAGE_TYPE_UNSPECIFIED: Unspecified.\n - USAGE_TYPE_STORAGE: Data stored in collections. Priced per GB-month.\n - USAGE_TYPE_BACKUP: Data stored in backups. Priced per GB-month.\n - USAGE_TYPE_UPDATE_DATA: Data written by updates. Priced per GB.\n - USAGE_TYPE_UPDATE_INDEXED_DATA: Data indexed by updates. Priced per GB.\n - USAGE_TYPE_UPDATE_REQUESTS: Update requests. Priced per thousand requests.\n - USAGE_TYPE_SEARCH_COLD_READ: Data read by searches from storage, not from cache. Priced per GB.\n - USAGE_TYPE_SEARCH_CACHED_READ: Data read by searches from cache. Priced per GB.\n - USAGE_TYPE_SEARCH_RESPONSE: Data returned in search responses. Priced per GB."
+    }
+  }
+}
