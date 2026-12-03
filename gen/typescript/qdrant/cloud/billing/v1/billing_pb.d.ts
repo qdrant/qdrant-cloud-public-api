@@ -4,7 +4,7 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import type { FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
 
 /**
  * Describes the file qdrant/cloud/billing/v1/billing.proto.
@@ -1060,6 +1060,291 @@ export declare type ListBillingAccountChildrenResponseValid = ListBillingAccount
 export declare const ListBillingAccountChildrenResponseSchema: GenMessage<ListBillingAccountChildrenResponse, {validType: ListBillingAccountChildrenResponseValid}>;
 
 /**
+ * GetBillingProfileRequest is the request for the GetBillingProfile RPC.
+ *
+ * @generated from message qdrant.cloud.billing.v1.GetBillingProfileRequest
+ */
+export declare type GetBillingProfileRequest = Message<"qdrant.cloud.billing.v1.GetBillingProfileRequest"> & {
+  /**
+   * The identifier of the billing account (in GUID format).
+   * This is a required field.
+   *
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+};
+
+export declare type GetBillingProfileRequestValid = GetBillingProfileRequest;
+
+/**
+ * Describes the message qdrant.cloud.billing.v1.GetBillingProfileRequest.
+ * Use `create(GetBillingProfileRequestSchema)` to create a new message.
+ */
+export declare const GetBillingProfileRequestSchema: GenMessage<GetBillingProfileRequest, {validType: GetBillingProfileRequestValid}>;
+
+/**
+ * GetBillingProfileResponse is the response from the GetBillingProfile RPC.
+ *
+ * @generated from message qdrant.cloud.billing.v1.GetBillingProfileResponse
+ */
+export declare type GetBillingProfileResponse = Message<"qdrant.cloud.billing.v1.GetBillingProfileResponse"> & {
+  /**
+   * The billing profile.
+   *
+   * @generated from field: qdrant.cloud.billing.v1.BillingProfile billing_profile = 1;
+   */
+  billingProfile?: BillingProfile | undefined;
+};
+
+/**
+ * GetBillingProfileResponse is the response from the GetBillingProfile RPC.
+ *
+ * @generated from message qdrant.cloud.billing.v1.GetBillingProfileResponse
+ */
+export declare type GetBillingProfileResponseValid = Message<"qdrant.cloud.billing.v1.GetBillingProfileResponse"> & {
+  /**
+   * The billing profile.
+   *
+   * @generated from field: qdrant.cloud.billing.v1.BillingProfile billing_profile = 1;
+   */
+  billingProfile: BillingProfileValid;
+};
+
+/**
+ * Describes the message qdrant.cloud.billing.v1.GetBillingProfileResponse.
+ * Use `create(GetBillingProfileResponseSchema)` to create a new message.
+ */
+export declare const GetBillingProfileResponseSchema: GenMessage<GetBillingProfileResponse, {validType: GetBillingProfileResponseValid}>;
+
+/**
+ * UpdateBillingProfileRequest is the request for the UpdateBillingProfile RPC.
+ *
+ * @generated from message qdrant.cloud.billing.v1.UpdateBillingProfileRequest
+ */
+export declare type UpdateBillingProfileRequest = Message<"qdrant.cloud.billing.v1.UpdateBillingProfileRequest"> & {
+  /**
+   * The billing profile to write.
+   * This is a required field.
+   *
+   * @generated from field: qdrant.cloud.billing.v1.BillingProfile billing_profile = 1;
+   */
+  billingProfile?: BillingProfile | undefined;
+
+  /**
+   * Optional mask of fields to update. When set, only the fields listed in
+   * the mask are updated; all other fields keep their current values on the
+   * server. The address is masked as a whole, with the path `address`.
+   * Field paths reference the resource (BillingProfile) message, not the
+   * request envelope.
+   * When unset or empty, the request is treated as a full-resource
+   * replacement.
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+};
+
+/**
+ * UpdateBillingProfileRequest is the request for the UpdateBillingProfile RPC.
+ *
+ * @generated from message qdrant.cloud.billing.v1.UpdateBillingProfileRequest
+ */
+export declare type UpdateBillingProfileRequestValid = Message<"qdrant.cloud.billing.v1.UpdateBillingProfileRequest"> & {
+  /**
+   * The billing profile to write.
+   * This is a required field.
+   *
+   * @generated from field: qdrant.cloud.billing.v1.BillingProfile billing_profile = 1;
+   */
+  billingProfile: BillingProfileValid;
+
+  /**
+   * Optional mask of fields to update. When set, only the fields listed in
+   * the mask are updated; all other fields keep their current values on the
+   * server. The address is masked as a whole, with the path `address`.
+   * Field paths reference the resource (BillingProfile) message, not the
+   * request envelope.
+   * When unset or empty, the request is treated as a full-resource
+   * replacement.
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+};
+
+/**
+ * Describes the message qdrant.cloud.billing.v1.UpdateBillingProfileRequest.
+ * Use `create(UpdateBillingProfileRequestSchema)` to create a new message.
+ */
+export declare const UpdateBillingProfileRequestSchema: GenMessage<UpdateBillingProfileRequest, {validType: UpdateBillingProfileRequestValid}>;
+
+/**
+ * UpdateBillingProfileResponse is the response from the UpdateBillingProfile RPC.
+ *
+ * @generated from message qdrant.cloud.billing.v1.UpdateBillingProfileResponse
+ */
+export declare type UpdateBillingProfileResponse = Message<"qdrant.cloud.billing.v1.UpdateBillingProfileResponse"> & {
+  /**
+   * The billing profile as written.
+   *
+   * @generated from field: qdrant.cloud.billing.v1.BillingProfile billing_profile = 1;
+   */
+  billingProfile?: BillingProfile | undefined;
+};
+
+/**
+ * UpdateBillingProfileResponse is the response from the UpdateBillingProfile RPC.
+ *
+ * @generated from message qdrant.cloud.billing.v1.UpdateBillingProfileResponse
+ */
+export declare type UpdateBillingProfileResponseValid = Message<"qdrant.cloud.billing.v1.UpdateBillingProfileResponse"> & {
+  /**
+   * The billing profile as written.
+   *
+   * @generated from field: qdrant.cloud.billing.v1.BillingProfile billing_profile = 1;
+   */
+  billingProfile: BillingProfileValid;
+};
+
+/**
+ * Describes the message qdrant.cloud.billing.v1.UpdateBillingProfileResponse.
+ * Use `create(UpdateBillingProfileResponseSchema)` to create a new message.
+ */
+export declare const UpdateBillingProfileResponseSchema: GenMessage<UpdateBillingProfileResponse, {validType: UpdateBillingProfileResponseValid}>;
+
+/**
+ * BillingProfile is who a billing account is billed as.
+ *
+ * @generated from message qdrant.cloud.billing.v1.BillingProfile
+ */
+export declare type BillingProfile = Message<"qdrant.cloud.billing.v1.BillingProfile"> & {
+  /**
+   * The identifier of the billing account (in GUID format).
+   *
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+
+  /**
+   * The legal name printed on invoices.
+   *
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * The billing email.
+   *
+   * @generated from field: string email = 3;
+   */
+  email: string;
+
+  /**
+   * The billing address. Written as a whole.
+   * Unset when the profile has no address.
+   *
+   * @generated from field: qdrant.cloud.billing.v1.BillingProfileAddress address = 4;
+   */
+  address?: BillingProfileAddress | undefined;
+
+  /**
+   * The Tax ID. Needs an address country with a known tax type.
+   *
+   * @generated from field: string tax_id = 5;
+   */
+  taxId: string;
+};
+
+export declare type BillingProfileValid = BillingProfile;
+
+/**
+ * Describes the message qdrant.cloud.billing.v1.BillingProfile.
+ * Use `create(BillingProfileSchema)` to create a new message.
+ */
+export declare const BillingProfileSchema: GenMessage<BillingProfile, {validType: BillingProfileValid}>;
+
+/**
+ * BillingProfileAddress is the postal address of a billing profile.
+ *
+ * @generated from message qdrant.cloud.billing.v1.BillingProfileAddress
+ */
+export declare type BillingProfileAddress = Message<"qdrant.cloud.billing.v1.BillingProfileAddress"> & {
+  /**
+   * The first line of the billing address.
+   * This is a required field.
+   *
+   * @generated from field: string line1 = 1;
+   */
+  line1: string;
+
+  /**
+   * The second line of the billing address.
+   * This is an optional field.
+   *
+   * @generated from field: optional string line2 = 2;
+   */
+  line2?: string | undefined;
+
+  /**
+   * The city of the billing address.
+   * This is an optional field.
+   *
+   * @generated from field: optional string city = 3;
+   */
+  city?: string | undefined;
+
+  /**
+   * The state or province of the billing address.
+   * This is an optional field.
+   *
+   * @generated from field: optional string state = 4;
+   */
+  state?: string | undefined;
+
+  /**
+   * The postal code of the billing address.
+   * This is an optional field.
+   *
+   * @generated from field: optional string postal_code = 5;
+   */
+  postalCode?: string | undefined;
+
+  /**
+   * The country of the billing address.
+   * The format should be a two-letter country code ISO 3166-1 alpha-2
+   * see https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2.
+   *
+   * @generated from field: string country = 6;
+   */
+  country: string;
+
+  /**
+   * Indicates if the country supports tax.
+   * This is an read-only field, and filled out by the system.
+   *
+   * @generated from field: optional bool tax_supported_country = 7;
+   */
+  taxSupportedCountry?: boolean | undefined;
+
+  /**
+   * The address formatted for display on a single line, in the order and
+   * format of its country, ending with the country name.
+   * This is an read-only field, and filled out by the system.
+   *
+   * @generated from field: optional string formatted_address = 8;
+   */
+  formattedAddress?: string | undefined;
+};
+
+export declare type BillingProfileAddressValid = BillingProfileAddress;
+
+/**
+ * Describes the message qdrant.cloud.billing.v1.BillingProfileAddress.
+ * Use `create(BillingProfileAddressSchema)` to create a new message.
+ */
+export declare const BillingProfileAddressSchema: GenMessage<BillingProfileAddress, {validType: BillingProfileAddressValid}>;
+
+/**
  * The possible status of an invoice.
  *
  * @generated from enum qdrant.cloud.billing.v1.InvoiceStatus
@@ -1193,6 +1478,31 @@ export declare const BillingService: GenService<{
     methodKind: "unary";
     input: typeof ListBillingAccountChildrenRequestSchema;
     output: typeof ListBillingAccountChildrenResponseSchema;
+  },
+  /**
+   * Returns the billing profile of the billing account identified by the given account ID. Child accounts are not accepted.
+   * Required permissions:
+   * - read:payment_information
+   *
+   * @generated from rpc qdrant.cloud.billing.v1.BillingService.GetBillingProfile
+   */
+  getBillingProfile: {
+    methodKind: "unary";
+    input: typeof GetBillingProfileRequestSchema;
+    output: typeof GetBillingProfileResponseSchema;
+  },
+  /**
+   * Updates the billing profile of the billing account identified by the given ID. With an update mask, only the masked
+   * fields change; the address is masked as a whole with the path `address`. Child accounts are not accepted.
+   * Required permissions:
+   * - write:payment_information
+   *
+   * @generated from rpc qdrant.cloud.billing.v1.BillingService.UpdateBillingProfile
+   */
+  updateBillingProfile: {
+    methodKind: "unary";
+    input: typeof UpdateBillingProfileRequestSchema;
+    output: typeof UpdateBillingProfileResponseSchema;
   },
 }>;
 

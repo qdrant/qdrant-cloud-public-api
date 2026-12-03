@@ -207,9 +207,113 @@
           "BillingService"
         ]
       }
+    },
+    "/api/billing/v1/accounts/{accountId}/profile": {
+      "get": {
+        "summary": "Returns the billing profile of the billing account identified by the given account ID. Child accounts are not accepted.\nRequired permissions:\n- read:payment_information",
+        "operationId": "BillingService_GetBillingProfile",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetBillingProfileResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "accountId",
+            "description": "The identifier of the billing account (in GUID format).\nThis is a required field.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "BillingService"
+        ]
+      }
+    },
+    "/api/billing/v1/accounts/{billingProfile.accountId}/profile": {
+      "put": {
+        "summary": "Updates the billing profile of the billing account identified by the given ID. With an update mask, only the masked\nfields change; the address is masked as a whole with the path `address`. Child accounts are not accepted.\nRequired permissions:\n- write:payment_information",
+        "operationId": "BillingService_UpdateBillingProfile",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateBillingProfileResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "billingProfile.accountId",
+            "description": "The identifier of the billing account (in GUID format).",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/BillingServiceUpdateBillingProfileBody"
+            }
+          }
+        ],
+        "tags": [
+          "BillingService"
+        ]
+      }
     }
   },
   "definitions": {
+    "BillingServiceUpdateBillingProfileBody": {
+      "type": "object",
+      "properties": {
+        "billingProfile": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "The legal name printed on invoices."
+            },
+            "email": {
+              "type": "string",
+              "description": "The billing email."
+            },
+            "address": {
+              "$ref": "#/definitions/v1BillingProfileAddress",
+              "description": "The billing address. Written as a whole.\nUnset when the profile has no address."
+            },
+            "taxId": {
+              "type": "string",
+              "description": "The Tax ID. Needs an address country with a known tax type."
+            }
+          },
+          "description": "The billing profile to write.\nThis is a required field."
+        },
+        "updateMask": {
+          "type": "string",
+          "description": "Optional mask of fields to update. When set, only the fields listed in\nthe mask are updated; all other fields keep their current values on the\nserver. The address is masked as a whole, with the path `address`.\nField paths reference the resource (BillingProfile) message, not the\nrequest envelope.\nWhen unset or empty, the request is treated as a full-resource\nreplacement."
+        }
+      },
+      "description": "UpdateBillingProfileRequest is the request for the UpdateBillingProfile RPC."
+    },
     "protobufAny": {
       "type": "object",
       "properties": {
@@ -237,6 +341,72 @@
           }
         }
       }
+    },
+    "v1BillingProfile": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string",
+          "description": "The identifier of the billing account (in GUID format)."
+        },
+        "name": {
+          "type": "string",
+          "description": "The legal name printed on invoices."
+        },
+        "email": {
+          "type": "string",
+          "description": "The billing email."
+        },
+        "address": {
+          "$ref": "#/definitions/v1BillingProfileAddress",
+          "description": "The billing address. Written as a whole.\nUnset when the profile has no address."
+        },
+        "taxId": {
+          "type": "string",
+          "description": "The Tax ID. Needs an address country with a known tax type."
+        }
+      },
+      "description": "BillingProfile is who a billing account is billed as."
+    },
+    "v1BillingProfileAddress": {
+      "type": "object",
+      "properties": {
+        "line1": {
+          "type": "string",
+          "description": "The first line of the billing address.\nThis is a required field."
+        },
+        "line2": {
+          "type": "string",
+          "description": "The second line of the billing address.\nThis is an optional field."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city of the billing address.\nThis is an optional field."
+        },
+        "state": {
+          "type": "string",
+          "description": "The state or province of the billing address.\nThis is an optional field."
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "The postal code of the billing address.\nThis is an optional field."
+        },
+        "country": {
+          "type": "string",
+          "description": "The country of the billing address.\nThe format should be a two-letter country code ISO 3166-1 alpha-2\nsee https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2."
+        },
+        "taxSupportedCountry": {
+          "type": "boolean",
+          "description": "Indicates if the country supports tax.\nThis is an read-only field, and filled out by the system.",
+          "readOnly": true
+        },
+        "formattedAddress": {
+          "type": "string",
+          "description": "The address formatted for display on a single line, in the order and\nformat of its country, ending with the country name.\nThis is an read-only field, and filled out by the system.",
+          "readOnly": true
+        }
+      },
+      "description": "BillingProfileAddress is the postal address of a billing profile."
     },
     "v1Commitment": {
       "type": "object",
@@ -405,6 +575,16 @@
         }
       },
       "description": "GetBillingAccountParentResponse contains the parent account for the requested account."
+    },
+    "v1GetBillingProfileResponse": {
+      "type": "object",
+      "properties": {
+        "billingProfile": {
+          "$ref": "#/definitions/v1BillingProfile",
+          "description": "The billing profile."
+        }
+      },
+      "description": "GetBillingProfileResponse is the response from the GetBillingProfile RPC."
     },
     "v1Invoice": {
       "type": "object",
@@ -576,6 +756,16 @@
         }
       },
       "description": "MonthlyCreditConsumption represents a month's consumed credits."
+    },
+    "v1UpdateBillingProfileResponse": {
+      "type": "object",
+      "properties": {
+        "billingProfile": {
+          "$ref": "#/definitions/v1BillingProfile",
+          "description": "The billing profile as written."
+        }
+      },
+      "description": "UpdateBillingProfileResponse is the response from the UpdateBillingProfile RPC."
     }
   }
 }
