@@ -4,8 +4,11 @@ package qdrant.cloud.billing.v1;
 
 import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
 import "qdrant/cloud/common/v1/common.proto";
+import "qdrant/cloud/event/v1/events.proto";
 import "qdrant/cloud/facade/mcp/v1/mcp_options.proto";
 import "qdrant/cloud/facade/v1/facade_options.proto";
 // BillingService is the API used to retrieve billing information, such as invoices.
@@ -102,6 +105,77 @@ service BillingService {
       title: "List billing account children"
     };
     option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {name: "list_billing_account_children"};
+  }
+  // Returns the billing profile of the billing account identified by the given account ID. Child accounts are not accepted.
+  // Required permissions:
+  // - read:payment_information
+  rpc GetBillingProfile(GetBillingProfileRequest) returns (GetBillingProfileResponse) {
+    // permissions
+    option (common.v1.permissions) = "read:payment_information";
+    // gRPC Gateway REST call
+    option (google.api.http) = {get: "/api/billing/v1/accounts/{account_id}/profile"};
+    // log fields
+    option (common.v1.log_fields) = {
+      name: "account_id"
+      field_expression: "account_id"
+    };
+    option (qdrant.cloud.facade.v1.facade) = {
+      description: "Returns the billing profile (name, email, address and tax ID) of the billing account identified by the given account ID. Child accounts are not accepted."
+      title: "Get billing profile"
+    };
+    option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {name: "get_billing_profile"};
+  }
+  // Updates the billing profile of the billing account identified by the given ID. With an update mask, only the masked
+  // fields change; the address is masked as a whole with the path `address`. Child accounts are not accepted.
+  // Required permissions:
+  // - write:payment_information
+  rpc UpdateBillingProfile(UpdateBillingProfileRequest) returns (UpdateBillingProfileResponse) {
+    // permissions
+    option (common.v1.permissions) = "write:payment_information";
+    // custom account-id expression
+    option (qdrant.cloud.common.v1.account_id_expression) = "billing_profile.account_id";
+    // gRPC Gateway REST call
+    option (google.api.http) = {
+      put: "/api/billing/v1/accounts/{billing_profile.account_id}/profile"
+      body: "*"
+    };
+    // events (identified by the account only: no field holding the name, email, address or tax ID)
+    option (qdrant.cloud.event.v1.event_options) = {
+      event_type: EVENT_TYPE_UPDATED
+      resource_type: "billing-profile"
+      resource_id_field: "req.billing_profile.account_id"
+      resource_url_template: "/accounts/{req.billing_profile.account_id}/billing-profile"
+    };
+    // log fields
+    option (common.v1.log_fields) = {
+      name: "account_id"
+      field_expression: "billing_profile.account_id"
+    };
+    option (qdrant.cloud.facade.v1.facade) = {
+      description: "Updates the billing profile (name, email, address and tax ID) of the billing account identified by the given account ID. Child accounts are not accepted."
+      title: "Update billing profile"
+      allow_mutation: true
+    };
+    option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {
+      name: "update_billing_profile"
+      confirmation: {
+        title: "Update billing profile"
+        message: "An AI agent wants to update the billing profile of account {req.billing_profile.account_id}. The name, email, address and tax ID are used on future invoices and for tax. Without an update mask, or with tax_id in it, sending no tax ID removes the current one."
+      }
+    };
+    // FieldMask-based partial updates. When the request has a non-empty
+    // update_mask the API gateway transparently rewrites the partial update
+    // into a full-resource replacement by fetching the current billing
+    // profile via GetBillingProfile and merging the masked fields on top.
+    option (qdrant.cloud.common.v1.patch_source) = {
+      get_method: "/qdrant.cloud.billing.v1.BillingService/GetBillingProfile"
+      field_mapping: {
+        key: "account_id"
+        value: "billing_profile.account_id"
+      }
+      response_resource_field: "billing_profile"
+      request_resource_field: "billing_profile"
+    };
   }
 }
 
@@ -338,6 +412,110 @@ message ListBillingAccountChildrenRequest {
 message ListBillingAccountChildrenResponse {
   // The identifiers of the child billing accounts.
   repeated string child_account_ids = 1 [(buf.validate.field).repeated.items.string = {uuid: true}];
+}
+
+// GetBillingProfileRequest is the request for the GetBillingProfile RPC.
+message GetBillingProfileRequest {
+  // The identifier of the billing account (in GUID format).
+  // This is a required field.
+  string account_id = 1 [(buf.validate.field).string = {uuid: true}];
+}
+
+// GetBillingProfileResponse is the response from the GetBillingProfile RPC.
+message GetBillingProfileResponse {
+  // The billing profile.
+  BillingProfile billing_profile = 1 [(buf.validate.field).required = true];
+}
+
+// UpdateBillingProfileRequest is the request for the UpdateBillingProfile RPC.
+message UpdateBillingProfileRequest {
+  // The billing profile to write.
+  // This is a required field.
+  BillingProfile billing_profile = 1 [(buf.validate.field).required = true];
+  // Optional mask of fields to update. When set, only the fields listed in
+  // the mask are updated; all other fields keep their current values on the
+  // server. The address is masked as a whole, with the path `address`.
+  // Field paths reference the resource (BillingProfile) message, not the
+  // request envelope.
+  // When unset or empty, the request is treated as a full-resource
+  // replacement.
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+// UpdateBillingProfileResponse is the response from the UpdateBillingProfile RPC.
+message UpdateBillingProfileResponse {
+  // The billing profile as written.
+  BillingProfile billing_profile = 1 [(buf.validate.field).required = true];
+}
+
+// buf:lint:ignore QDRANT_CLOUD_REQUIRED_ENTITY_FIELDS
+// BillingProfile is who a billing account is billed as.
+message BillingProfile {
+  // The identifier of the billing account (in GUID format).
+  string account_id = 1 [(buf.validate.field).string = {uuid: true}];
+  // The legal name printed on invoices.
+  string name = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+  // The billing email.
+  string email = 3 [(buf.validate.field).string = {
+    min_len: 1
+    email: true
+  }];
+  // The billing address. Written as a whole.
+  // Unset when the profile has no address.
+  BillingProfileAddress address = 4;
+  // The Tax ID. Needs an address country with a known tax type.
+  string tax_id = 5 [(buf.validate.field).string.max_len = 64];
+}
+
+// BillingProfileAddress is the postal address of a billing profile.
+message BillingProfileAddress {
+  // The first line of the billing address.
+  // This is a required field.
+  string line1 = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+  // The second line of the billing address.
+  // This is an optional field.
+  optional string line2 = 2 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 256
+  }];
+  // The city of the billing address.
+  // This is an optional field.
+  optional string city = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 128
+  }];
+  // The state or province of the billing address.
+  // This is an optional field.
+  optional string state = 4 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 128
+  }];
+  // The postal code of the billing address.
+  // This is an optional field.
+  optional string postal_code = 5 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 32
+  }];
+  // The country of the billing address.
+  // The format should be a two-letter country code ISO 3166-1 alpha-2
+  // see https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2.
+  string country = 6 [(buf.validate.field).string.pattern = "^[A-Z]{2}$"];
+  // Indicates if the country supports tax.
+  // This is an read-only field, and filled out by the system.
+  optional bool tax_supported_country = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // The address formatted for display on a single line, in the order and
+  // format of its country, ending with the country name.
+  // This is an read-only field, and filled out by the system.
+  optional string formatted_address = 8 [
+    (buf.validate.field).string = {min_len: 1},
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
 }
 
 // The possible status of an invoice.

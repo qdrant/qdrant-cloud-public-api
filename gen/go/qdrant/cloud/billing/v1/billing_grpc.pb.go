@@ -25,6 +25,8 @@ const (
 	BillingService_ListCommitments_FullMethodName            = "/qdrant.cloud.billing.v1.BillingService/ListCommitments"
 	BillingService_GetBillingAccountParent_FullMethodName    = "/qdrant.cloud.billing.v1.BillingService/GetBillingAccountParent"
 	BillingService_ListBillingAccountChildren_FullMethodName = "/qdrant.cloud.billing.v1.BillingService/ListBillingAccountChildren"
+	BillingService_GetBillingProfile_FullMethodName          = "/qdrant.cloud.billing.v1.BillingService/GetBillingProfile"
+	BillingService_UpdateBillingProfile_FullMethodName       = "/qdrant.cloud.billing.v1.BillingService/UpdateBillingProfile"
 )
 
 // BillingServiceClient is the client API for BillingService service.
@@ -60,6 +62,15 @@ type BillingServiceClient interface {
 	// Required permissions:
 	// - read:payment_information
 	ListBillingAccountChildren(ctx context.Context, in *ListBillingAccountChildrenRequest, opts ...grpc.CallOption) (*ListBillingAccountChildrenResponse, error)
+	// Returns the billing profile of the billing account identified by the given account ID. Child accounts are not accepted.
+	// Required permissions:
+	// - read:payment_information
+	GetBillingProfile(ctx context.Context, in *GetBillingProfileRequest, opts ...grpc.CallOption) (*GetBillingProfileResponse, error)
+	// Updates the billing profile of the billing account identified by the given ID. With an update mask, only the masked
+	// fields change; the address is masked as a whole with the path `address`. Child accounts are not accepted.
+	// Required permissions:
+	// - write:payment_information
+	UpdateBillingProfile(ctx context.Context, in *UpdateBillingProfileRequest, opts ...grpc.CallOption) (*UpdateBillingProfileResponse, error)
 }
 
 type billingServiceClient struct {
@@ -130,6 +141,26 @@ func (c *billingServiceClient) ListBillingAccountChildren(ctx context.Context, i
 	return out, nil
 }
 
+func (c *billingServiceClient) GetBillingProfile(ctx context.Context, in *GetBillingProfileRequest, opts ...grpc.CallOption) (*GetBillingProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetBillingProfileResponse)
+	err := c.cc.Invoke(ctx, BillingService_GetBillingProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *billingServiceClient) UpdateBillingProfile(ctx context.Context, in *UpdateBillingProfileRequest, opts ...grpc.CallOption) (*UpdateBillingProfileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateBillingProfileResponse)
+	err := c.cc.Invoke(ctx, BillingService_UpdateBillingProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // BillingServiceServer is the server API for BillingService service.
 // All implementations must embed UnimplementedBillingServiceServer
 // for forward compatibility.
@@ -163,6 +194,15 @@ type BillingServiceServer interface {
 	// Required permissions:
 	// - read:payment_information
 	ListBillingAccountChildren(context.Context, *ListBillingAccountChildrenRequest) (*ListBillingAccountChildrenResponse, error)
+	// Returns the billing profile of the billing account identified by the given account ID. Child accounts are not accepted.
+	// Required permissions:
+	// - read:payment_information
+	GetBillingProfile(context.Context, *GetBillingProfileRequest) (*GetBillingProfileResponse, error)
+	// Updates the billing profile of the billing account identified by the given ID. With an update mask, only the masked
+	// fields change; the address is masked as a whole with the path `address`. Child accounts are not accepted.
+	// Required permissions:
+	// - write:payment_information
+	UpdateBillingProfile(context.Context, *UpdateBillingProfileRequest) (*UpdateBillingProfileResponse, error)
 	mustEmbedUnimplementedBillingServiceServer()
 }
 
@@ -190,6 +230,12 @@ func (UnimplementedBillingServiceServer) GetBillingAccountParent(context.Context
 }
 func (UnimplementedBillingServiceServer) ListBillingAccountChildren(context.Context, *ListBillingAccountChildrenRequest) (*ListBillingAccountChildrenResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListBillingAccountChildren not implemented")
+}
+func (UnimplementedBillingServiceServer) GetBillingProfile(context.Context, *GetBillingProfileRequest) (*GetBillingProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetBillingProfile not implemented")
+}
+func (UnimplementedBillingServiceServer) UpdateBillingProfile(context.Context, *UpdateBillingProfileRequest) (*UpdateBillingProfileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateBillingProfile not implemented")
 }
 func (UnimplementedBillingServiceServer) mustEmbedUnimplementedBillingServiceServer() {}
 func (UnimplementedBillingServiceServer) testEmbeddedByValue()                        {}
@@ -320,6 +366,42 @@ func _BillingService_ListBillingAccountChildren_Handler(srv interface{}, ctx con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _BillingService_GetBillingProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetBillingProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BillingServiceServer).GetBillingProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BillingService_GetBillingProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BillingServiceServer).GetBillingProfile(ctx, req.(*GetBillingProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _BillingService_UpdateBillingProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateBillingProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BillingServiceServer).UpdateBillingProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: BillingService_UpdateBillingProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BillingServiceServer).UpdateBillingProfile(ctx, req.(*UpdateBillingProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // BillingService_ServiceDesc is the grpc.ServiceDesc for BillingService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -350,6 +432,14 @@ var BillingService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListBillingAccountChildren",
 			Handler:    _BillingService_ListBillingAccountChildren_Handler,
+		},
+		{
+			MethodName: "GetBillingProfile",
+			Handler:    _BillingService_GetBillingProfile_Handler,
+		},
+		{
+			MethodName: "UpdateBillingProfile",
+			Handler:    _BillingService_UpdateBillingProfile_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
