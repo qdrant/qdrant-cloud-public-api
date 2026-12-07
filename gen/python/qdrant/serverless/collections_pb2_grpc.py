@@ -87,16 +87,17 @@ class CollectionsServiceServicer(object):
 
     def CreatePayloadIndex(self, request, context):
         """Indexes a payload field of an existing collection, replacing an index of
-        another kind. Returns once the request is accepted: filters on the field are
-        refused until every segment has the index, and GetCollection reports the
-        progress in `updates`.
+        another kind. Without `wait`, returns once the request is accepted: filters
+        on the field are refused until every segment has the index, and
+        GetCollection reports the progress in `updates`.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def DeletePayloadIndex(self, request, context):
-        """Removes a payload field's index from an existing collection.
+        """Removes a payload field's index from an existing collection. Without
+        `wait`, returns once the request is accepted.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')

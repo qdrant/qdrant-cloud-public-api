@@ -49,6 +49,13 @@ class UpdatesStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     UPDATES_STATUS_UNSPECIFIED: _ClassVar[UpdatesStatus]
     APPLIED: _ClassVar[UpdatesStatus]
     PENDING: _ClassVar[UpdatesStatus]
+
+class PayloadIndexChangeStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED: _ClassVar[PayloadIndexChangeStatus]
+    ACKNOWLEDGED: _ClassVar[PayloadIndexChangeStatus]
+    COMPLETED: _ClassVar[PayloadIndexChangeStatus]
+    WAIT_TIMEOUT: _ClassVar[PayloadIndexChangeStatus]
 DISTANCE_UNSPECIFIED: Distance
 COSINE: Distance
 EUCLID: Distance
@@ -73,6 +80,10 @@ YELLOW: CollectionStatus
 UPDATES_STATUS_UNSPECIFIED: UpdatesStatus
 APPLIED: UpdatesStatus
 PENDING: UpdatesStatus
+PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED: PayloadIndexChangeStatus
+ACKNOWLEDGED: PayloadIndexChangeStatus
+COMPLETED: PayloadIndexChangeStatus
+WAIT_TIMEOUT: PayloadIndexChangeStatus
 
 class DenseVectorConfig(_message.Message):
     __slots__ = ("size", "distance", "multivector", "precision_tier")
@@ -346,31 +357,43 @@ class ListCollectionsResponse(_message.Message):
     def __init__(self, collections: _Optional[_Iterable[_Union[CollectionSummary, _Mapping]]] = ..., next_offset_token: _Optional[str] = ..., time: _Optional[float] = ...) -> None: ...
 
 class CreatePayloadIndexRequest(_message.Message):
-    __slots__ = ("collection_name", "field_name", "config")
+    __slots__ = ("collection_name", "field_name", "config", "wait", "timeout")
     COLLECTION_NAME_FIELD_NUMBER: _ClassVar[int]
     FIELD_NAME_FIELD_NUMBER: _ClassVar[int]
     CONFIG_FIELD_NUMBER: _ClassVar[int]
+    WAIT_FIELD_NUMBER: _ClassVar[int]
+    TIMEOUT_FIELD_NUMBER: _ClassVar[int]
     collection_name: str
     field_name: str
     config: PayloadIndexConfig
-    def __init__(self, collection_name: _Optional[str] = ..., field_name: _Optional[str] = ..., config: _Optional[_Union[PayloadIndexConfig, _Mapping]] = ...) -> None: ...
+    wait: bool
+    timeout: int
+    def __init__(self, collection_name: _Optional[str] = ..., field_name: _Optional[str] = ..., config: _Optional[_Union[PayloadIndexConfig, _Mapping]] = ..., wait: _Optional[bool] = ..., timeout: _Optional[int] = ...) -> None: ...
 
 class CreatePayloadIndexResponse(_message.Message):
-    __slots__ = ("time",)
+    __slots__ = ("time", "status")
     TIME_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
     time: float
-    def __init__(self, time: _Optional[float] = ...) -> None: ...
+    status: PayloadIndexChangeStatus
+    def __init__(self, time: _Optional[float] = ..., status: _Optional[_Union[PayloadIndexChangeStatus, str]] = ...) -> None: ...
 
 class DeletePayloadIndexRequest(_message.Message):
-    __slots__ = ("collection_name", "field_name")
+    __slots__ = ("collection_name", "field_name", "wait", "timeout")
     COLLECTION_NAME_FIELD_NUMBER: _ClassVar[int]
     FIELD_NAME_FIELD_NUMBER: _ClassVar[int]
+    WAIT_FIELD_NUMBER: _ClassVar[int]
+    TIMEOUT_FIELD_NUMBER: _ClassVar[int]
     collection_name: str
     field_name: str
-    def __init__(self, collection_name: _Optional[str] = ..., field_name: _Optional[str] = ...) -> None: ...
+    wait: bool
+    timeout: int
+    def __init__(self, collection_name: _Optional[str] = ..., field_name: _Optional[str] = ..., wait: _Optional[bool] = ..., timeout: _Optional[int] = ...) -> None: ...
 
 class DeletePayloadIndexResponse(_message.Message):
-    __slots__ = ("time",)
+    __slots__ = ("time", "status")
     TIME_FIELD_NUMBER: _ClassVar[int]
+    STATUS_FIELD_NUMBER: _ClassVar[int]
     time: float
-    def __init__(self, time: _Optional[float] = ...) -> None: ...
+    status: PayloadIndexChangeStatus
+    def __init__(self, time: _Optional[float] = ..., status: _Optional[_Union[PayloadIndexChangeStatus, str]] = ...) -> None: ...

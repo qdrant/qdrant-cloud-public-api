@@ -45,11 +45,12 @@ type CollectionsServiceClient interface {
 	// Lists the caller's collections.
 	ListCollections(ctx context.Context, in *ListCollectionsRequest, opts ...grpc.CallOption) (*ListCollectionsResponse, error)
 	// Indexes a payload field of an existing collection, replacing an index of
-	// another kind. Returns once the request is accepted: filters on the field are
-	// refused until every segment has the index, and GetCollection reports the
-	// progress in `updates`.
+	// another kind. Without `wait`, returns once the request is accepted: filters
+	// on the field are refused until every segment has the index, and
+	// GetCollection reports the progress in `updates`.
 	CreatePayloadIndex(ctx context.Context, in *CreatePayloadIndexRequest, opts ...grpc.CallOption) (*CreatePayloadIndexResponse, error)
-	// Removes a payload field's index from an existing collection.
+	// Removes a payload field's index from an existing collection. Without
+	// `wait`, returns once the request is accepted.
 	DeletePayloadIndex(ctx context.Context, in *DeletePayloadIndexRequest, opts ...grpc.CallOption) (*DeletePayloadIndexResponse, error)
 }
 
@@ -139,11 +140,12 @@ type CollectionsServiceServer interface {
 	// Lists the caller's collections.
 	ListCollections(context.Context, *ListCollectionsRequest) (*ListCollectionsResponse, error)
 	// Indexes a payload field of an existing collection, replacing an index of
-	// another kind. Returns once the request is accepted: filters on the field are
-	// refused until every segment has the index, and GetCollection reports the
-	// progress in `updates`.
+	// another kind. Without `wait`, returns once the request is accepted: filters
+	// on the field are refused until every segment has the index, and
+	// GetCollection reports the progress in `updates`.
 	CreatePayloadIndex(context.Context, *CreatePayloadIndexRequest) (*CreatePayloadIndexResponse, error)
-	// Removes a payload field's index from an existing collection.
+	// Removes a payload field's index from an existing collection. Without
+	// `wait`, returns once the request is accepted.
 	DeletePayloadIndex(context.Context, *DeletePayloadIndexRequest) (*DeletePayloadIndexResponse, error)
 	mustEmbedUnimplementedCollectionsServiceServer()
 }

@@ -368,6 +368,64 @@ func (UpdatesStatus) EnumDescriptor() ([]byte, []int) {
 	return file_qdrant_serverless_collections_proto_rawDescGZIP(), []int{5}
 }
 
+// How far a payload index change got before its response.
+type PayloadIndexChangeStatus int32
+
+const (
+	// Placeholder required by proto3; never sent.
+	PayloadIndexChangeStatus_PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED PayloadIndexChangeStatus = 0
+	// Accepted; the change is applied in the background.
+	PayloadIndexChangeStatus_ACKNOWLEDGED PayloadIndexChangeStatus = 1
+	// Applied to every segment and visible to search.
+	PayloadIndexChangeStatus_COMPLETED PayloadIndexChangeStatus = 2
+	// `wait` was set but the change was not visible to search within the
+	// timeout. It is still applied in the background.
+	PayloadIndexChangeStatus_WAIT_TIMEOUT PayloadIndexChangeStatus = 3
+)
+
+// Enum value maps for PayloadIndexChangeStatus.
+var (
+	PayloadIndexChangeStatus_name = map[int32]string{
+		0: "PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED",
+		1: "ACKNOWLEDGED",
+		2: "COMPLETED",
+		3: "WAIT_TIMEOUT",
+	}
+	PayloadIndexChangeStatus_value = map[string]int32{
+		"PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED": 0,
+		"ACKNOWLEDGED": 1,
+		"COMPLETED":    2,
+		"WAIT_TIMEOUT": 3,
+	}
+)
+
+func (x PayloadIndexChangeStatus) Enum() *PayloadIndexChangeStatus {
+	p := new(PayloadIndexChangeStatus)
+	*p = x
+	return p
+}
+
+func (x PayloadIndexChangeStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PayloadIndexChangeStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_qdrant_serverless_collections_proto_enumTypes[6].Descriptor()
+}
+
+func (PayloadIndexChangeStatus) Type() protoreflect.EnumType {
+	return &file_qdrant_serverless_collections_proto_enumTypes[6]
+}
+
+func (x PayloadIndexChangeStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PayloadIndexChangeStatus.Descriptor instead.
+func (PayloadIndexChangeStatus) EnumDescriptor() ([]byte, []int) {
+	return file_qdrant_serverless_collections_proto_rawDescGZIP(), []int{6}
+}
+
 // Configuration of a single dense (embedding) vector.
 type DenseVectorConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2185,7 +2243,12 @@ type CreatePayloadIndexRequest struct {
 	// The payload field to index, as a JSON path, e.g. `user_id` or `meta.tags`.
 	FieldName string `protobuf:"bytes,2,opt,name=field_name,json=fieldName,proto3" json:"field_name,omitempty"`
 	// The kind of filter the field supports.
-	Config        *PayloadIndexConfig `protobuf:"bytes,3,opt,name=config,proto3" json:"config,omitempty"`
+	Config *PayloadIndexConfig `protobuf:"bytes,3,opt,name=config,proto3" json:"config,omitempty"`
+	// Return only once the change is applied to every segment and visible to
+	// search, or `timeout` has passed. Default: return once accepted.
+	Wait *bool `protobuf:"varint,4,opt,name=wait,proto3,oneof" json:"wait,omitempty"`
+	// With `wait`, how many seconds to wait at most. The server caps it.
+	Timeout       *uint64 `protobuf:"varint,5,opt,name=timeout,proto3,oneof" json:"timeout,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2241,11 +2304,27 @@ func (x *CreatePayloadIndexRequest) GetConfig() *PayloadIndexConfig {
 	return nil
 }
 
-// Result of an accepted index creation.
+func (x *CreatePayloadIndexRequest) GetWait() bool {
+	if x != nil && x.Wait != nil {
+		return *x.Wait
+	}
+	return false
+}
+
+func (x *CreatePayloadIndexRequest) GetTimeout() uint64 {
+	if x != nil && x.Timeout != nil {
+		return *x.Timeout
+	}
+	return 0
+}
+
+// Result of an index creation.
 type CreatePayloadIndexResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Time spent to process
-	Time          float64 `protobuf:"fixed64,1,opt,name=time,proto3" json:"time,omitempty"`
+	Time float64 `protobuf:"fixed64,1,opt,name=time,proto3" json:"time,omitempty"`
+	// How far the change got before the response.
+	Status        PayloadIndexChangeStatus `protobuf:"varint,2,opt,name=status,proto3,enum=qdrant.serverless.PayloadIndexChangeStatus" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2287,13 +2366,25 @@ func (x *CreatePayloadIndexResponse) GetTime() float64 {
 	return 0
 }
 
+func (x *CreatePayloadIndexResponse) GetStatus() PayloadIndexChangeStatus {
+	if x != nil {
+		return x.Status
+	}
+	return PayloadIndexChangeStatus_PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED
+}
+
 // Names the field whose index to remove.
 type DeletePayloadIndexRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Tenant-facing name of the collection.
 	CollectionName string `protobuf:"bytes,1,opt,name=collection_name,json=collectionName,proto3" json:"collection_name,omitempty"`
 	// The indexed payload field, as a JSON path.
-	FieldName     string `protobuf:"bytes,2,opt,name=field_name,json=fieldName,proto3" json:"field_name,omitempty"`
+	FieldName string `protobuf:"bytes,2,opt,name=field_name,json=fieldName,proto3" json:"field_name,omitempty"`
+	// Return only once the change is applied to every segment and visible to
+	// search, or `timeout` has passed. Default: return once accepted.
+	Wait *bool `protobuf:"varint,3,opt,name=wait,proto3,oneof" json:"wait,omitempty"`
+	// With `wait`, how many seconds to wait at most. The server caps it.
+	Timeout       *uint64 `protobuf:"varint,4,opt,name=timeout,proto3,oneof" json:"timeout,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2342,11 +2433,27 @@ func (x *DeletePayloadIndexRequest) GetFieldName() string {
 	return ""
 }
 
-// Result of an accepted index removal.
+func (x *DeletePayloadIndexRequest) GetWait() bool {
+	if x != nil && x.Wait != nil {
+		return *x.Wait
+	}
+	return false
+}
+
+func (x *DeletePayloadIndexRequest) GetTimeout() uint64 {
+	if x != nil && x.Timeout != nil {
+		return *x.Timeout
+	}
+	return 0
+}
+
+// Result of an index removal.
 type DeletePayloadIndexResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Time spent to process
-	Time          float64 `protobuf:"fixed64,1,opt,name=time,proto3" json:"time,omitempty"`
+	Time float64 `protobuf:"fixed64,1,opt,name=time,proto3" json:"time,omitempty"`
+	// How far the change got before the response.
+	Status        PayloadIndexChangeStatus `protobuf:"varint,2,opt,name=status,proto3,enum=qdrant.serverless.PayloadIndexChangeStatus" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2386,6 +2493,13 @@ func (x *DeletePayloadIndexResponse) GetTime() float64 {
 		return x.Time
 	}
 	return 0
+}
+
+func (x *DeletePayloadIndexResponse) GetStatus() PayloadIndexChangeStatus {
+	if x != nil {
+		return x.Status
+	}
+	return PayloadIndexChangeStatus_PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED
 }
 
 var File_qdrant_serverless_collections_proto protoreflect.FileDescriptor
@@ -2546,20 +2660,32 @@ const file_qdrant_serverless_collections_proto_rawDesc = "" +
 	"\vcollections\x18\x01 \x03(\v2$.qdrant.serverless.CollectionSummaryR\vcollections\x12/\n" +
 	"\x11next_offset_token\x18\x02 \x01(\tH\x00R\x0fnextOffsetToken\x88\x01\x01\x12\x12\n" +
 	"\x04time\x18\x03 \x01(\x01R\x04timeB\x14\n" +
-	"\x12_next_offset_token\"\xb3\x01\n" +
+	"\x12_next_offset_token\"\x80\x02\n" +
 	"\x19CreatePayloadIndexRequest\x12'\n" +
 	"\x0fcollection_name\x18\x01 \x01(\tR\x0ecollectionName\x12&\n" +
 	"\n" +
 	"field_name\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\tfieldName\x12E\n" +
-	"\x06config\x18\x03 \x01(\v2%.qdrant.serverless.PayloadIndexConfigB\x06\xbaH\x03\xc8\x01\x01R\x06config\"0\n" +
+	"\x06config\x18\x03 \x01(\v2%.qdrant.serverless.PayloadIndexConfigB\x06\xbaH\x03\xc8\x01\x01R\x06config\x12\x17\n" +
+	"\x04wait\x18\x04 \x01(\bH\x00R\x04wait\x88\x01\x01\x12\x1d\n" +
+	"\atimeout\x18\x05 \x01(\x04H\x01R\atimeout\x88\x01\x01B\a\n" +
+	"\x05_waitB\n" +
+	"\n" +
+	"\b_timeout\"u\n" +
 	"\x1aCreatePayloadIndexResponse\x12\x12\n" +
-	"\x04time\x18\x01 \x01(\x01R\x04time\"l\n" +
+	"\x04time\x18\x01 \x01(\x01R\x04time\x12C\n" +
+	"\x06status\x18\x02 \x01(\x0e2+.qdrant.serverless.PayloadIndexChangeStatusR\x06status\"\xb9\x01\n" +
 	"\x19DeletePayloadIndexRequest\x12'\n" +
 	"\x0fcollection_name\x18\x01 \x01(\tR\x0ecollectionName\x12&\n" +
 	"\n" +
-	"field_name\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\tfieldName\"0\n" +
+	"field_name\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\tfieldName\x12\x17\n" +
+	"\x04wait\x18\x03 \x01(\bH\x00R\x04wait\x88\x01\x01\x12\x1d\n" +
+	"\atimeout\x18\x04 \x01(\x04H\x01R\atimeout\x88\x01\x01B\a\n" +
+	"\x05_waitB\n" +
+	"\n" +
+	"\b_timeout\"u\n" +
 	"\x1aDeletePayloadIndexResponse\x12\x12\n" +
-	"\x04time\x18\x01 \x01(\x01R\x04time*T\n" +
+	"\x04time\x18\x01 \x01(\x01R\x04time\x12C\n" +
+	"\x06status\x18\x02 \x01(\x0e2+.qdrant.serverless.PayloadIndexChangeStatusR\x06status*T\n" +
 	"\bDistance\x12\x18\n" +
 	"\x14DISTANCE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
@@ -2595,7 +2721,12 @@ const file_qdrant_serverless_collections_proto_rawDesc = "" +
 	"\rUpdatesStatus\x12\x1e\n" +
 	"\x1aUPDATES_STATUS_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aAPPLIED\x10\x01\x12\v\n" +
-	"\aPENDING\x10\x022\xa2\x05\n" +
+	"\aPENDING\x10\x02*z\n" +
+	"\x18PayloadIndexChangeStatus\x12+\n" +
+	"'PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED\x10\x00\x12\x10\n" +
+	"\fACKNOWLEDGED\x10\x01\x12\r\n" +
+	"\tCOMPLETED\x10\x02\x12\x10\n" +
+	"\fWAIT_TIMEOUT\x10\x032\xa2\x05\n" +
 	"\x12CollectionsService\x12k\n" +
 	"\x10CreateCollection\x12*.qdrant.serverless.CreateCollectionRequest\x1a+.qdrant.serverless.CreateCollectionResponse\x12k\n" +
 	"\x10DeleteCollection\x12*.qdrant.serverless.DeleteCollectionRequest\x1a+.qdrant.serverless.DeleteCollectionResponse\x12b\n" +
@@ -2617,7 +2748,7 @@ func file_qdrant_serverless_collections_proto_rawDescGZIP() []byte {
 	return file_qdrant_serverless_collections_proto_rawDescData
 }
 
-var file_qdrant_serverless_collections_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_qdrant_serverless_collections_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
 var file_qdrant_serverless_collections_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_qdrant_serverless_collections_proto_goTypes = []any{
 	(Distance)(0),                      // 0: qdrant.serverless.Distance
@@ -2626,92 +2757,95 @@ var file_qdrant_serverless_collections_proto_goTypes = []any{
 	(TextScoringType)(0),               // 3: qdrant.serverless.TextScoringType
 	(CollectionStatus)(0),              // 4: qdrant.serverless.CollectionStatus
 	(UpdatesStatus)(0),                 // 5: qdrant.serverless.UpdatesStatus
-	(*DenseVectorConfig)(nil),          // 6: qdrant.serverless.DenseVectorConfig
-	(*SparseVectorConfig)(nil),         // 7: qdrant.serverless.SparseVectorConfig
-	(*KeywordIndex)(nil),               // 8: qdrant.serverless.KeywordIndex
-	(*KeywordPrefixParams)(nil),        // 9: qdrant.serverless.KeywordPrefixParams
-	(*IntegerIndex)(nil),               // 10: qdrant.serverless.IntegerIndex
-	(*FloatIndex)(nil),                 // 11: qdrant.serverless.FloatIndex
-	(*UuidIndex)(nil),                  // 12: qdrant.serverless.UuidIndex
-	(*DatetimeIndex)(nil),              // 13: qdrant.serverless.DatetimeIndex
-	(*StopwordsSet)(nil),               // 14: qdrant.serverless.StopwordsSet
-	(*SnowballParams)(nil),             // 15: qdrant.serverless.SnowballParams
-	(*DisabledStemmer)(nil),            // 16: qdrant.serverless.DisabledStemmer
-	(*StemmingAlgorithm)(nil),          // 17: qdrant.serverless.StemmingAlgorithm
-	(*TextScoringParams)(nil),          // 18: qdrant.serverless.TextScoringParams
-	(*TextIndex)(nil),                  // 19: qdrant.serverless.TextIndex
-	(*GeoIndex)(nil),                   // 20: qdrant.serverless.GeoIndex
-	(*BoolIndex)(nil),                  // 21: qdrant.serverless.BoolIndex
-	(*PayloadIndexConfig)(nil),         // 22: qdrant.serverless.PayloadIndexConfig
-	(*CollectionConfig)(nil),           // 23: qdrant.serverless.CollectionConfig
-	(*CreateCollectionRequest)(nil),    // 24: qdrant.serverless.CreateCollectionRequest
-	(*CreateCollectionResponse)(nil),   // 25: qdrant.serverless.CreateCollectionResponse
-	(*DeleteCollectionRequest)(nil),    // 26: qdrant.serverless.DeleteCollectionRequest
-	(*DeleteCollectionResponse)(nil),   // 27: qdrant.serverless.DeleteCollectionResponse
-	(*UpdatesInfo)(nil),                // 28: qdrant.serverless.UpdatesInfo
-	(*GetCollectionRequest)(nil),       // 29: qdrant.serverless.GetCollectionRequest
-	(*GetCollectionResponse)(nil),      // 30: qdrant.serverless.GetCollectionResponse
-	(*ListCollectionsRequest)(nil),     // 31: qdrant.serverless.ListCollectionsRequest
-	(*CollectionSummary)(nil),          // 32: qdrant.serverless.CollectionSummary
-	(*ListCollectionsResponse)(nil),    // 33: qdrant.serverless.ListCollectionsResponse
-	(*CreatePayloadIndexRequest)(nil),  // 34: qdrant.serverless.CreatePayloadIndexRequest
-	(*CreatePayloadIndexResponse)(nil), // 35: qdrant.serverless.CreatePayloadIndexResponse
-	(*DeletePayloadIndexRequest)(nil),  // 36: qdrant.serverless.DeletePayloadIndexRequest
-	(*DeletePayloadIndexResponse)(nil), // 37: qdrant.serverless.DeletePayloadIndexResponse
-	nil,                                // 38: qdrant.serverless.CollectionConfig.DenseVectorsEntry
-	nil,                                // 39: qdrant.serverless.CollectionConfig.SparseVectorsEntry
-	nil,                                // 40: qdrant.serverless.CollectionConfig.PayloadIndexesEntry
+	(PayloadIndexChangeStatus)(0),      // 6: qdrant.serverless.PayloadIndexChangeStatus
+	(*DenseVectorConfig)(nil),          // 7: qdrant.serverless.DenseVectorConfig
+	(*SparseVectorConfig)(nil),         // 8: qdrant.serverless.SparseVectorConfig
+	(*KeywordIndex)(nil),               // 9: qdrant.serverless.KeywordIndex
+	(*KeywordPrefixParams)(nil),        // 10: qdrant.serverless.KeywordPrefixParams
+	(*IntegerIndex)(nil),               // 11: qdrant.serverless.IntegerIndex
+	(*FloatIndex)(nil),                 // 12: qdrant.serverless.FloatIndex
+	(*UuidIndex)(nil),                  // 13: qdrant.serverless.UuidIndex
+	(*DatetimeIndex)(nil),              // 14: qdrant.serverless.DatetimeIndex
+	(*StopwordsSet)(nil),               // 15: qdrant.serverless.StopwordsSet
+	(*SnowballParams)(nil),             // 16: qdrant.serverless.SnowballParams
+	(*DisabledStemmer)(nil),            // 17: qdrant.serverless.DisabledStemmer
+	(*StemmingAlgorithm)(nil),          // 18: qdrant.serverless.StemmingAlgorithm
+	(*TextScoringParams)(nil),          // 19: qdrant.serverless.TextScoringParams
+	(*TextIndex)(nil),                  // 20: qdrant.serverless.TextIndex
+	(*GeoIndex)(nil),                   // 21: qdrant.serverless.GeoIndex
+	(*BoolIndex)(nil),                  // 22: qdrant.serverless.BoolIndex
+	(*PayloadIndexConfig)(nil),         // 23: qdrant.serverless.PayloadIndexConfig
+	(*CollectionConfig)(nil),           // 24: qdrant.serverless.CollectionConfig
+	(*CreateCollectionRequest)(nil),    // 25: qdrant.serverless.CreateCollectionRequest
+	(*CreateCollectionResponse)(nil),   // 26: qdrant.serverless.CreateCollectionResponse
+	(*DeleteCollectionRequest)(nil),    // 27: qdrant.serverless.DeleteCollectionRequest
+	(*DeleteCollectionResponse)(nil),   // 28: qdrant.serverless.DeleteCollectionResponse
+	(*UpdatesInfo)(nil),                // 29: qdrant.serverless.UpdatesInfo
+	(*GetCollectionRequest)(nil),       // 30: qdrant.serverless.GetCollectionRequest
+	(*GetCollectionResponse)(nil),      // 31: qdrant.serverless.GetCollectionResponse
+	(*ListCollectionsRequest)(nil),     // 32: qdrant.serverless.ListCollectionsRequest
+	(*CollectionSummary)(nil),          // 33: qdrant.serverless.CollectionSummary
+	(*ListCollectionsResponse)(nil),    // 34: qdrant.serverless.ListCollectionsResponse
+	(*CreatePayloadIndexRequest)(nil),  // 35: qdrant.serverless.CreatePayloadIndexRequest
+	(*CreatePayloadIndexResponse)(nil), // 36: qdrant.serverless.CreatePayloadIndexResponse
+	(*DeletePayloadIndexRequest)(nil),  // 37: qdrant.serverless.DeletePayloadIndexRequest
+	(*DeletePayloadIndexResponse)(nil), // 38: qdrant.serverless.DeletePayloadIndexResponse
+	nil,                                // 39: qdrant.serverless.CollectionConfig.DenseVectorsEntry
+	nil,                                // 40: qdrant.serverless.CollectionConfig.SparseVectorsEntry
+	nil,                                // 41: qdrant.serverless.CollectionConfig.PayloadIndexesEntry
 }
 var file_qdrant_serverless_collections_proto_depIdxs = []int32{
 	0,  // 0: qdrant.serverless.DenseVectorConfig.distance:type_name -> qdrant.serverless.Distance
 	1,  // 1: qdrant.serverless.DenseVectorConfig.precision_tier:type_name -> qdrant.serverless.PrecisionTier
 	1,  // 2: qdrant.serverless.SparseVectorConfig.precision_tier:type_name -> qdrant.serverless.PrecisionTier
-	9,  // 3: qdrant.serverless.KeywordIndex.prefix:type_name -> qdrant.serverless.KeywordPrefixParams
-	15, // 4: qdrant.serverless.StemmingAlgorithm.snowball:type_name -> qdrant.serverless.SnowballParams
-	16, // 5: qdrant.serverless.StemmingAlgorithm.disabled:type_name -> qdrant.serverless.DisabledStemmer
+	10, // 3: qdrant.serverless.KeywordIndex.prefix:type_name -> qdrant.serverless.KeywordPrefixParams
+	16, // 4: qdrant.serverless.StemmingAlgorithm.snowball:type_name -> qdrant.serverless.SnowballParams
+	17, // 5: qdrant.serverless.StemmingAlgorithm.disabled:type_name -> qdrant.serverless.DisabledStemmer
 	3,  // 6: qdrant.serverless.TextScoringParams.type:type_name -> qdrant.serverless.TextScoringType
 	2,  // 7: qdrant.serverless.TextIndex.tokenizer:type_name -> qdrant.serverless.Tokenizer
-	14, // 8: qdrant.serverless.TextIndex.stopwords:type_name -> qdrant.serverless.StopwordsSet
-	17, // 9: qdrant.serverless.TextIndex.stemmer:type_name -> qdrant.serverless.StemmingAlgorithm
-	18, // 10: qdrant.serverless.TextIndex.scoring:type_name -> qdrant.serverless.TextScoringParams
-	8,  // 11: qdrant.serverless.PayloadIndexConfig.keyword:type_name -> qdrant.serverless.KeywordIndex
-	10, // 12: qdrant.serverless.PayloadIndexConfig.integer:type_name -> qdrant.serverless.IntegerIndex
-	11, // 13: qdrant.serverless.PayloadIndexConfig.float:type_name -> qdrant.serverless.FloatIndex
-	12, // 14: qdrant.serverless.PayloadIndexConfig.uuid:type_name -> qdrant.serverless.UuidIndex
-	13, // 15: qdrant.serverless.PayloadIndexConfig.datetime:type_name -> qdrant.serverless.DatetimeIndex
-	19, // 16: qdrant.serverless.PayloadIndexConfig.text:type_name -> qdrant.serverless.TextIndex
-	20, // 17: qdrant.serverless.PayloadIndexConfig.geo:type_name -> qdrant.serverless.GeoIndex
-	21, // 18: qdrant.serverless.PayloadIndexConfig.bool:type_name -> qdrant.serverless.BoolIndex
-	38, // 19: qdrant.serverless.CollectionConfig.dense_vectors:type_name -> qdrant.serverless.CollectionConfig.DenseVectorsEntry
-	39, // 20: qdrant.serverless.CollectionConfig.sparse_vectors:type_name -> qdrant.serverless.CollectionConfig.SparseVectorsEntry
-	40, // 21: qdrant.serverless.CollectionConfig.payload_indexes:type_name -> qdrant.serverless.CollectionConfig.PayloadIndexesEntry
-	23, // 22: qdrant.serverless.CreateCollectionRequest.config:type_name -> qdrant.serverless.CollectionConfig
+	15, // 8: qdrant.serverless.TextIndex.stopwords:type_name -> qdrant.serverless.StopwordsSet
+	18, // 9: qdrant.serverless.TextIndex.stemmer:type_name -> qdrant.serverless.StemmingAlgorithm
+	19, // 10: qdrant.serverless.TextIndex.scoring:type_name -> qdrant.serverless.TextScoringParams
+	9,  // 11: qdrant.serverless.PayloadIndexConfig.keyword:type_name -> qdrant.serverless.KeywordIndex
+	11, // 12: qdrant.serverless.PayloadIndexConfig.integer:type_name -> qdrant.serverless.IntegerIndex
+	12, // 13: qdrant.serverless.PayloadIndexConfig.float:type_name -> qdrant.serverless.FloatIndex
+	13, // 14: qdrant.serverless.PayloadIndexConfig.uuid:type_name -> qdrant.serverless.UuidIndex
+	14, // 15: qdrant.serverless.PayloadIndexConfig.datetime:type_name -> qdrant.serverless.DatetimeIndex
+	20, // 16: qdrant.serverless.PayloadIndexConfig.text:type_name -> qdrant.serverless.TextIndex
+	21, // 17: qdrant.serverless.PayloadIndexConfig.geo:type_name -> qdrant.serverless.GeoIndex
+	22, // 18: qdrant.serverless.PayloadIndexConfig.bool:type_name -> qdrant.serverless.BoolIndex
+	39, // 19: qdrant.serverless.CollectionConfig.dense_vectors:type_name -> qdrant.serverless.CollectionConfig.DenseVectorsEntry
+	40, // 20: qdrant.serverless.CollectionConfig.sparse_vectors:type_name -> qdrant.serverless.CollectionConfig.SparseVectorsEntry
+	41, // 21: qdrant.serverless.CollectionConfig.payload_indexes:type_name -> qdrant.serverless.CollectionConfig.PayloadIndexesEntry
+	24, // 22: qdrant.serverless.CreateCollectionRequest.config:type_name -> qdrant.serverless.CollectionConfig
 	5,  // 23: qdrant.serverless.UpdatesInfo.status:type_name -> qdrant.serverless.UpdatesStatus
-	23, // 24: qdrant.serverless.GetCollectionResponse.config:type_name -> qdrant.serverless.CollectionConfig
+	24, // 24: qdrant.serverless.GetCollectionResponse.config:type_name -> qdrant.serverless.CollectionConfig
 	4,  // 25: qdrant.serverless.GetCollectionResponse.status:type_name -> qdrant.serverless.CollectionStatus
-	28, // 26: qdrant.serverless.GetCollectionResponse.updates:type_name -> qdrant.serverless.UpdatesInfo
-	32, // 27: qdrant.serverless.ListCollectionsResponse.collections:type_name -> qdrant.serverless.CollectionSummary
-	22, // 28: qdrant.serverless.CreatePayloadIndexRequest.config:type_name -> qdrant.serverless.PayloadIndexConfig
-	6,  // 29: qdrant.serverless.CollectionConfig.DenseVectorsEntry.value:type_name -> qdrant.serverless.DenseVectorConfig
-	7,  // 30: qdrant.serverless.CollectionConfig.SparseVectorsEntry.value:type_name -> qdrant.serverless.SparseVectorConfig
-	22, // 31: qdrant.serverless.CollectionConfig.PayloadIndexesEntry.value:type_name -> qdrant.serverless.PayloadIndexConfig
-	24, // 32: qdrant.serverless.CollectionsService.CreateCollection:input_type -> qdrant.serverless.CreateCollectionRequest
-	26, // 33: qdrant.serverless.CollectionsService.DeleteCollection:input_type -> qdrant.serverless.DeleteCollectionRequest
-	29, // 34: qdrant.serverless.CollectionsService.GetCollection:input_type -> qdrant.serverless.GetCollectionRequest
-	31, // 35: qdrant.serverless.CollectionsService.ListCollections:input_type -> qdrant.serverless.ListCollectionsRequest
-	34, // 36: qdrant.serverless.CollectionsService.CreatePayloadIndex:input_type -> qdrant.serverless.CreatePayloadIndexRequest
-	36, // 37: qdrant.serverless.CollectionsService.DeletePayloadIndex:input_type -> qdrant.serverless.DeletePayloadIndexRequest
-	25, // 38: qdrant.serverless.CollectionsService.CreateCollection:output_type -> qdrant.serverless.CreateCollectionResponse
-	27, // 39: qdrant.serverless.CollectionsService.DeleteCollection:output_type -> qdrant.serverless.DeleteCollectionResponse
-	30, // 40: qdrant.serverless.CollectionsService.GetCollection:output_type -> qdrant.serverless.GetCollectionResponse
-	33, // 41: qdrant.serverless.CollectionsService.ListCollections:output_type -> qdrant.serverless.ListCollectionsResponse
-	35, // 42: qdrant.serverless.CollectionsService.CreatePayloadIndex:output_type -> qdrant.serverless.CreatePayloadIndexResponse
-	37, // 43: qdrant.serverless.CollectionsService.DeletePayloadIndex:output_type -> qdrant.serverless.DeletePayloadIndexResponse
-	38, // [38:44] is the sub-list for method output_type
-	32, // [32:38] is the sub-list for method input_type
-	32, // [32:32] is the sub-list for extension type_name
-	32, // [32:32] is the sub-list for extension extendee
-	0,  // [0:32] is the sub-list for field type_name
+	29, // 26: qdrant.serverless.GetCollectionResponse.updates:type_name -> qdrant.serverless.UpdatesInfo
+	33, // 27: qdrant.serverless.ListCollectionsResponse.collections:type_name -> qdrant.serverless.CollectionSummary
+	23, // 28: qdrant.serverless.CreatePayloadIndexRequest.config:type_name -> qdrant.serverless.PayloadIndexConfig
+	6,  // 29: qdrant.serverless.CreatePayloadIndexResponse.status:type_name -> qdrant.serverless.PayloadIndexChangeStatus
+	6,  // 30: qdrant.serverless.DeletePayloadIndexResponse.status:type_name -> qdrant.serverless.PayloadIndexChangeStatus
+	7,  // 31: qdrant.serverless.CollectionConfig.DenseVectorsEntry.value:type_name -> qdrant.serverless.DenseVectorConfig
+	8,  // 32: qdrant.serverless.CollectionConfig.SparseVectorsEntry.value:type_name -> qdrant.serverless.SparseVectorConfig
+	23, // 33: qdrant.serverless.CollectionConfig.PayloadIndexesEntry.value:type_name -> qdrant.serverless.PayloadIndexConfig
+	25, // 34: qdrant.serverless.CollectionsService.CreateCollection:input_type -> qdrant.serverless.CreateCollectionRequest
+	27, // 35: qdrant.serverless.CollectionsService.DeleteCollection:input_type -> qdrant.serverless.DeleteCollectionRequest
+	30, // 36: qdrant.serverless.CollectionsService.GetCollection:input_type -> qdrant.serverless.GetCollectionRequest
+	32, // 37: qdrant.serverless.CollectionsService.ListCollections:input_type -> qdrant.serverless.ListCollectionsRequest
+	35, // 38: qdrant.serverless.CollectionsService.CreatePayloadIndex:input_type -> qdrant.serverless.CreatePayloadIndexRequest
+	37, // 39: qdrant.serverless.CollectionsService.DeletePayloadIndex:input_type -> qdrant.serverless.DeletePayloadIndexRequest
+	26, // 40: qdrant.serverless.CollectionsService.CreateCollection:output_type -> qdrant.serverless.CreateCollectionResponse
+	28, // 41: qdrant.serverless.CollectionsService.DeleteCollection:output_type -> qdrant.serverless.DeleteCollectionResponse
+	31, // 42: qdrant.serverless.CollectionsService.GetCollection:output_type -> qdrant.serverless.GetCollectionResponse
+	34, // 43: qdrant.serverless.CollectionsService.ListCollections:output_type -> qdrant.serverless.ListCollectionsResponse
+	36, // 44: qdrant.serverless.CollectionsService.CreatePayloadIndex:output_type -> qdrant.serverless.CreatePayloadIndexResponse
+	38, // 45: qdrant.serverless.CollectionsService.DeletePayloadIndex:output_type -> qdrant.serverless.DeletePayloadIndexResponse
+	40, // [40:46] is the sub-list for method output_type
+	34, // [34:40] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_qdrant_serverless_collections_proto_init() }
@@ -2748,12 +2882,14 @@ func file_qdrant_serverless_collections_proto_init() {
 	file_qdrant_serverless_collections_proto_msgTypes[25].OneofWrappers = []any{}
 	file_qdrant_serverless_collections_proto_msgTypes[26].OneofWrappers = []any{}
 	file_qdrant_serverless_collections_proto_msgTypes[27].OneofWrappers = []any{}
+	file_qdrant_serverless_collections_proto_msgTypes[28].OneofWrappers = []any{}
+	file_qdrant_serverless_collections_proto_msgTypes[30].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_qdrant_serverless_collections_proto_rawDesc), len(file_qdrant_serverless_collections_proto_rawDesc)),
-			NumEnums:      6,
+			NumEnums:      7,
 			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   1,
