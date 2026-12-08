@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	AuthService_ListManagementKeys_FullMethodName  = "/qdrant.cloud.auth.v1.AuthService/ListManagementKeys"
 	AuthService_CreateManagementKey_FullMethodName = "/qdrant.cloud.auth.v1.AuthService/CreateManagementKey"
+	AuthService_RotateManagementKey_FullMethodName = "/qdrant.cloud.auth.v1.AuthService/RotateManagementKey"
 	AuthService_DeleteManagementKey_FullMethodName = "/qdrant.cloud.auth.v1.AuthService/DeleteManagementKey"
 )
 
@@ -38,6 +39,12 @@ type AuthServiceClient interface {
 	// Required permissions:
 	// - write:management_keys
 	CreateManagementKey(ctx context.Context, in *CreateManagementKeyRequest, opts ...grpc.CallOption) (*CreateManagementKeyResponse, error)
+	// Rotates a management key: creates a new key with the same role and shortens the lifetime of the
+	// old key, so both work during a grace period and the integration can switch without downtime.
+	// The new key is returned once, like on creation.
+	// Required permissions:
+	// - write:management_keys
+	RotateManagementKey(ctx context.Context, in *RotateManagementKeyRequest, opts ...grpc.CallOption) (*RotateManagementKeyResponse, error)
 	// Deletes a management key in the account identified by the given ID.
 	// Required permissions:
 	// - delete:management_keys
@@ -72,6 +79,16 @@ func (c *authServiceClient) CreateManagementKey(ctx context.Context, in *CreateM
 	return out, nil
 }
 
+func (c *authServiceClient) RotateManagementKey(ctx context.Context, in *RotateManagementKeyRequest, opts ...grpc.CallOption) (*RotateManagementKeyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RotateManagementKeyResponse)
+	err := c.cc.Invoke(ctx, AuthService_RotateManagementKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *authServiceClient) DeleteManagementKey(ctx context.Context, in *DeleteManagementKeyRequest, opts ...grpc.CallOption) (*DeleteManagementKeyResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteManagementKeyResponse)
@@ -96,6 +113,12 @@ type AuthServiceServer interface {
 	// Required permissions:
 	// - write:management_keys
 	CreateManagementKey(context.Context, *CreateManagementKeyRequest) (*CreateManagementKeyResponse, error)
+	// Rotates a management key: creates a new key with the same role and shortens the lifetime of the
+	// old key, so both work during a grace period and the integration can switch without downtime.
+	// The new key is returned once, like on creation.
+	// Required permissions:
+	// - write:management_keys
+	RotateManagementKey(context.Context, *RotateManagementKeyRequest) (*RotateManagementKeyResponse, error)
 	// Deletes a management key in the account identified by the given ID.
 	// Required permissions:
 	// - delete:management_keys
@@ -115,6 +138,9 @@ func (UnimplementedAuthServiceServer) ListManagementKeys(context.Context, *ListM
 }
 func (UnimplementedAuthServiceServer) CreateManagementKey(context.Context, *CreateManagementKeyRequest) (*CreateManagementKeyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateManagementKey not implemented")
+}
+func (UnimplementedAuthServiceServer) RotateManagementKey(context.Context, *RotateManagementKeyRequest) (*RotateManagementKeyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RotateManagementKey not implemented")
 }
 func (UnimplementedAuthServiceServer) DeleteManagementKey(context.Context, *DeleteManagementKeyRequest) (*DeleteManagementKeyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteManagementKey not implemented")
@@ -176,6 +202,24 @@ func _AuthService_CreateManagementKey_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_RotateManagementKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RotateManagementKeyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).RotateManagementKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_RotateManagementKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).RotateManagementKey(ctx, req.(*RotateManagementKeyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _AuthService_DeleteManagementKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DeleteManagementKeyRequest)
 	if err := dec(in); err != nil {
@@ -208,6 +252,10 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateManagementKey",
 			Handler:    _AuthService_CreateManagementKey_Handler,
+		},
+		{
+			MethodName: "RotateManagementKey",
+			Handler:    _AuthService_RotateManagementKey_Handler,
 		},
 		{
 			MethodName: "DeleteManagementKey",

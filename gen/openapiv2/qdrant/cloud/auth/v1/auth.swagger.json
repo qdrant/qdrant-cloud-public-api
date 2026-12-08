@@ -87,6 +87,53 @@
         ]
       }
     },
+    "/api/auth/v1/accounts/{accountId}/management-keys/{managementKeyId}:rotate": {
+      "post": {
+        "summary": "Rotates a management key: creates a new key with the same role and shortens the lifetime of the\nold key, so both work during a grace period and the integration can switch without downtime.\nThe new key is returned once, like on creation.\nRequired permissions:\n- write:management_keys",
+        "operationId": "AuthService_RotateManagementKey",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RotateManagementKeyResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "accountId",
+            "description": "The identifier of the account (in GUID format).\nThis is a required field.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "managementKeyId",
+            "description": "The identifier of the management key to rotate (in GUID format).\nThis is a required field.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/AuthServiceRotateManagementKeyBody"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
     "/api/auth/v1/accounts/{managementKey.accountId}/management-keys": {
       "post": {
         "summary": "Creates a management key in the account identified by the given ID.\nRequired permissions:\n- write:management_keys",
@@ -165,13 +212,51 @@
               "$ref": "#/definitions/v1ActorType",
               "description": "How the management key was created, either directly by a user or by another management key.\nThis is a read-only field.",
               "readOnly": true
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When the management key expires. Unset if the key does not expire.\nThis is a read-only field.",
+              "readOnly": true
+            },
+            "lastUsedAt": {
+              "type": "string",
+              "format": "date-time",
+              "description": "When the management key last authenticated a request. It is updated at most once an hour and\nis unset until the first use is recorded. This is a read-only field.",
+              "readOnly": true
             }
           },
           "description": "The actual management key.",
           "title": "The actual management key."
+        },
+        "expiresIn": {
+          "type": "string",
+          "description": "The key expires this long after it is created. Must be positive."
+        },
+        "neverExpires": {
+          "type": "boolean",
+          "description": "The key never expires."
         }
       },
       "title": "CreateManagementKeyRequest is the request for the CreateManagementKey function"
+    },
+    "AuthServiceRotateManagementKeyBody": {
+      "type": "object",
+      "properties": {
+        "expiresIn": {
+          "type": "string",
+          "description": "The new key expires this long after it is created. Must be positive."
+        },
+        "neverExpires": {
+          "type": "boolean",
+          "description": "The new key never expires."
+        },
+        "gracePeriod": {
+          "type": "string",
+          "description": "How long the old key keeps working after the rotation. Defaults to 7 days. The old key\nnever outlives its current expiry."
+        }
+      },
+      "title": "RotateManagementKeyRequest is the request for the RotateManagementKey function"
     },
     "protobufAny": {
       "type": "object",
@@ -278,9 +363,37 @@
           "$ref": "#/definitions/v1ActorType",
           "description": "How the management key was created, either directly by a user or by another management key.\nThis is a read-only field.",
           "readOnly": true
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the management key expires. Unset if the key does not expire.\nThis is a read-only field.",
+          "readOnly": true
+        },
+        "lastUsedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the management key last authenticated a request. It is updated at most once an hour and\nis unset until the first use is recorded. This is a read-only field.",
+          "readOnly": true
         }
       },
       "description": "A ManagementKey represents a management key of a Qdrant Cloud account.\nThis management key grants access to the Qdrant Cloud API."
+    },
+    "v1RotateManagementKeyResponse": {
+      "type": "object",
+      "properties": {
+        "managementKey": {
+          "$ref": "#/definitions/v1ManagementKey",
+          "description": "The new management key. Its key value is available only in this response."
+        },
+        "previousKeyExpiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the old key stops working.",
+          "readOnly": true
+        }
+      },
+      "title": "RotateManagementKeyResponse is the response from the RotateManagementKey function"
     }
   }
 }

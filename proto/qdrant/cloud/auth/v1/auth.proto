@@ -5,6 +5,7 @@ package qdrant.cloud.auth.v1;
 import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "qdrant/cloud/common/v1/common.proto";
 import "qdrant/cloud/event/v1/events.proto";
@@ -15,7 +16,7 @@ service AuthService {
   // The API version of this service.
   option (qdrant.cloud.common.v1.api_version) = {
     major: 1
-    minor: 2
+    minor: 3
     patch: 0
   };
   // Lists all management keys in the account identified by the given ID.
@@ -54,6 +55,34 @@ service AuthService {
       resource_type: "management-key"
       resource_id_field: "resp.management_key.id"
       resource_url_template: "/accounts/{req.management_key.account_id}/management-keys/{resp.management_key.id}"
+    };
+  }
+  // Rotates a management key: creates a new key with the same role and shortens the lifetime of the
+  // old key, so both work during a grace period and the integration can switch without downtime.
+  // The new key is returned once, like on creation.
+  // Required permissions:
+  // - write:management_keys
+  rpc RotateManagementKey(RotateManagementKeyRequest) returns (RotateManagementKeyResponse) {
+    // permissions
+    option (common.v1.permissions) = "write:management_keys";
+    // interactive only (session credential; not personal API keys or OAuth-delegated tokens)
+    option (common.v1.interactive_only) = true;
+    // gRPC Gateway REST call
+    option (google.api.http) = {
+      post: "/api/auth/v1/accounts/{account_id}/management-keys/{management_key_id}:rotate"
+      body: "*"
+    };
+    // events
+    option (qdrant.cloud.event.v1.event_options) = {
+      event_type: EVENT_TYPE_UPDATED
+      resource_type: "management-key"
+      resource_id_field: "req.management_key_id"
+      resource_url_template: "/accounts/{req.account_id}/management-keys/{req.management_key_id}"
+    };
+    // log fields
+    option (common.v1.log_fields) = {
+      name: "management_key_id"
+      field_expression: "management_key_id"
     };
   }
   // Deletes a management key in the account identified by the given ID.
@@ -103,12 +132,47 @@ message ListManagementKeysResponse {
 message CreateManagementKeyRequest {
   // The actual management key.
   ManagementKey management_key = 1 [(buf.validate.field).required = true];
+  // How long the key stays valid. If neither field is set, the service default applies.
+  oneof expiration {
+    // The key expires this long after it is created. Must be positive.
+    google.protobuf.Duration expires_in = 2 [(buf.validate.field).duration = {gt: {}}];
+    // The key never expires.
+    bool never_expires = 3 [(buf.validate.field).bool = {const: true}];
+  }
 }
 
 // CreateManagementKeyResponse is the response from the CreateManagementKey function
 message CreateManagementKeyResponse {
   // The actual management key.
   ManagementKey management_key = 1 [(buf.validate.field).required = true];
+}
+
+// RotateManagementKeyRequest is the request for the RotateManagementKey function
+message RotateManagementKeyRequest {
+  // The identifier of the account (in GUID format).
+  // This is a required field.
+  string account_id = 1 [(buf.validate.field).string = {uuid: true}];
+  // The identifier of the management key to rotate (in GUID format).
+  // This is a required field.
+  string management_key_id = 2 [(buf.validate.field).string = {uuid: true}];
+  // How long the new key stays valid. If neither field is set, the service default applies.
+  oneof expiration {
+    // The new key expires this long after it is created. Must be positive.
+    google.protobuf.Duration expires_in = 3 [(buf.validate.field).duration = {gt: {}}];
+    // The new key never expires.
+    bool never_expires = 4 [(buf.validate.field).bool = {const: true}];
+  }
+  // How long the old key keeps working after the rotation. Defaults to 7 days. The old key
+  // never outlives its current expiry.
+  optional google.protobuf.Duration grace_period = 5 [(buf.validate.field).duration = {gt: {}}];
+}
+
+// RotateManagementKeyResponse is the response from the RotateManagementKey function
+message RotateManagementKeyResponse {
+  // The new management key. Its key value is available only in this response.
+  ManagementKey management_key = 1 [(buf.validate.field).required = true];
+  // When the old key stops working.
+  google.protobuf.Timestamp previous_key_expires_at = 2 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 // DeleteManagementKeyRequest is the request for the DeleteManagementKey function
@@ -171,4 +235,10 @@ message ManagementKey {
   // How the management key was created, either directly by a user or by another management key.
   // This is a read-only field.
   common.v1.ActorType created_by_actor_type = 7 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the management key expires. Unset if the key does not expire.
+  // This is a read-only field.
+  google.protobuf.Timestamp expires_at = 8 [(google.api.field_behavior) = OUTPUT_ONLY];
+  // When the management key last authenticated a request. It is updated at most once an hour and
+  // is unset until the first use is recorded. This is a read-only field.
+  google.protobuf.Timestamp last_used_at = 9 [(google.api.field_behavior) = OUTPUT_ONLY];
 }

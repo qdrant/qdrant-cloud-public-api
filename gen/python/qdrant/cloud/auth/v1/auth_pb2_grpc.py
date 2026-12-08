@@ -25,6 +25,11 @@ class AuthServiceStub(object):
                 request_serializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.CreateManagementKeyRequest.SerializeToString,
                 response_deserializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.CreateManagementKeyResponse.FromString,
                 _registered_method=True)
+        self.RotateManagementKey = channel.unary_unary(
+                '/qdrant.cloud.auth.v1.AuthService/RotateManagementKey',
+                request_serializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.RotateManagementKeyRequest.SerializeToString,
+                response_deserializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.RotateManagementKeyResponse.FromString,
+                _registered_method=True)
         self.DeleteManagementKey = channel.unary_unary(
                 '/qdrant.cloud.auth.v1.AuthService/DeleteManagementKey',
                 request_serializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.DeleteManagementKeyRequest.SerializeToString,
@@ -54,6 +59,17 @@ class AuthServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def RotateManagementKey(self, request, context):
+        """Rotates a management key: creates a new key with the same role and shortens the lifetime of the
+        old key, so both work during a grace period and the integration can switch without downtime.
+        The new key is returned once, like on creation.
+        Required permissions:
+        - write:management_keys
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def DeleteManagementKey(self, request, context):
         """Deletes a management key in the account identified by the given ID.
         Required permissions:
@@ -75,6 +91,11 @@ def add_AuthServiceServicer_to_server(servicer, server):
                     servicer.CreateManagementKey,
                     request_deserializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.CreateManagementKeyRequest.FromString,
                     response_serializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.CreateManagementKeyResponse.SerializeToString,
+            ),
+            'RotateManagementKey': grpc.unary_unary_rpc_method_handler(
+                    servicer.RotateManagementKey,
+                    request_deserializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.RotateManagementKeyRequest.FromString,
+                    response_serializer=qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.RotateManagementKeyResponse.SerializeToString,
             ),
             'DeleteManagementKey': grpc.unary_unary_rpc_method_handler(
                     servicer.DeleteManagementKey,
@@ -137,6 +158,33 @@ class AuthService(object):
             '/qdrant.cloud.auth.v1.AuthService/CreateManagementKey',
             qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.CreateManagementKeyRequest.SerializeToString,
             qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.CreateManagementKeyResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RotateManagementKey(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/qdrant.cloud.auth.v1.AuthService/RotateManagementKey',
+            qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.RotateManagementKeyRequest.SerializeToString,
+            qdrant_dot_cloud_dot_auth_dot_v1_dot_auth__pb2.RotateManagementKeyResponse.FromString,
             options,
             channel_credentials,
             insecure,
