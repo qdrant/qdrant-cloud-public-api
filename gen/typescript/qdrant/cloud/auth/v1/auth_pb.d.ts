@@ -4,7 +4,7 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import type { Duration, Timestamp } from "@bufbuild/protobuf/wkt";
 import type { ActorType } from "../../common/v1/common_pb.js";
 
 /**
@@ -69,6 +69,29 @@ export declare type CreateManagementKeyRequest = Message<"qdrant.cloud.auth.v1.C
    * @generated from field: qdrant.cloud.auth.v1.ManagementKey management_key = 1;
    */
   managementKey?: ManagementKey | undefined;
+
+  /**
+   * How long the key stays valid. If neither field is set, the service default applies.
+   *
+   * @generated from oneof qdrant.cloud.auth.v1.CreateManagementKeyRequest.expiration
+   */
+  expiration: {
+    /**
+     * The key expires this long after it is created. Must be positive.
+     *
+     * @generated from field: google.protobuf.Duration expires_in = 2;
+     */
+    value: Duration;
+    case: "expiresIn";
+  } | {
+    /**
+     * The key never expires.
+     *
+     * @generated from field: bool never_expires = 3;
+     */
+    value: boolean;
+    case: "neverExpires";
+  } | { case: undefined; value?: undefined };
 };
 
 /**
@@ -83,6 +106,29 @@ export declare type CreateManagementKeyRequestValid = Message<"qdrant.cloud.auth
    * @generated from field: qdrant.cloud.auth.v1.ManagementKey management_key = 1;
    */
   managementKey: ManagementKeyValid;
+
+  /**
+   * How long the key stays valid. If neither field is set, the service default applies.
+   *
+   * @generated from oneof qdrant.cloud.auth.v1.CreateManagementKeyRequest.expiration
+   */
+  expiration: {
+    /**
+     * The key expires this long after it is created. Must be positive.
+     *
+     * @generated from field: google.protobuf.Duration expires_in = 2;
+     */
+    value: Duration;
+    case: "expiresIn";
+  } | {
+    /**
+     * The key never expires.
+     *
+     * @generated from field: bool never_expires = 3;
+     */
+    value: boolean;
+    case: "neverExpires";
+  } | { case: undefined; value?: undefined };
 };
 
 /**
@@ -124,6 +170,116 @@ export declare type CreateManagementKeyResponseValid = Message<"qdrant.cloud.aut
  * Use `create(CreateManagementKeyResponseSchema)` to create a new message.
  */
 export declare const CreateManagementKeyResponseSchema: GenMessage<CreateManagementKeyResponse, {validType: CreateManagementKeyResponseValid}>;
+
+/**
+ * RotateManagementKeyRequest is the request for the RotateManagementKey function
+ *
+ * @generated from message qdrant.cloud.auth.v1.RotateManagementKeyRequest
+ */
+export declare type RotateManagementKeyRequest = Message<"qdrant.cloud.auth.v1.RotateManagementKeyRequest"> & {
+  /**
+   * The identifier of the account (in GUID format).
+   * This is a required field.
+   *
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+
+  /**
+   * The identifier of the management key to rotate (in GUID format).
+   * This is a required field.
+   *
+   * @generated from field: string management_key_id = 2;
+   */
+  managementKeyId: string;
+
+  /**
+   * How long the new key stays valid. If neither field is set, the service default applies.
+   *
+   * @generated from oneof qdrant.cloud.auth.v1.RotateManagementKeyRequest.expiration
+   */
+  expiration: {
+    /**
+     * The new key expires this long after it is created. Must be positive.
+     *
+     * @generated from field: google.protobuf.Duration expires_in = 3;
+     */
+    value: Duration;
+    case: "expiresIn";
+  } | {
+    /**
+     * The new key never expires.
+     *
+     * @generated from field: bool never_expires = 4;
+     */
+    value: boolean;
+    case: "neverExpires";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * How long the old key keeps working after the rotation. Defaults to 7 days. The old key
+   * never outlives its current expiry.
+   *
+   * @generated from field: optional google.protobuf.Duration grace_period = 5;
+   */
+  gracePeriod?: Duration | undefined;
+};
+
+export declare type RotateManagementKeyRequestValid = RotateManagementKeyRequest;
+
+/**
+ * Describes the message qdrant.cloud.auth.v1.RotateManagementKeyRequest.
+ * Use `create(RotateManagementKeyRequestSchema)` to create a new message.
+ */
+export declare const RotateManagementKeyRequestSchema: GenMessage<RotateManagementKeyRequest, {validType: RotateManagementKeyRequestValid}>;
+
+/**
+ * RotateManagementKeyResponse is the response from the RotateManagementKey function
+ *
+ * @generated from message qdrant.cloud.auth.v1.RotateManagementKeyResponse
+ */
+export declare type RotateManagementKeyResponse = Message<"qdrant.cloud.auth.v1.RotateManagementKeyResponse"> & {
+  /**
+   * The new management key. Its key value is available only in this response.
+   *
+   * @generated from field: qdrant.cloud.auth.v1.ManagementKey management_key = 1;
+   */
+  managementKey?: ManagementKey | undefined;
+
+  /**
+   * When the old key stops working.
+   *
+   * @generated from field: google.protobuf.Timestamp previous_key_expires_at = 2;
+   */
+  previousKeyExpiresAt?: Timestamp | undefined;
+};
+
+/**
+ * RotateManagementKeyResponse is the response from the RotateManagementKey function
+ *
+ * @generated from message qdrant.cloud.auth.v1.RotateManagementKeyResponse
+ */
+export declare type RotateManagementKeyResponseValid = Message<"qdrant.cloud.auth.v1.RotateManagementKeyResponse"> & {
+  /**
+   * The new management key. Its key value is available only in this response.
+   *
+   * @generated from field: qdrant.cloud.auth.v1.ManagementKey management_key = 1;
+   */
+  managementKey: ManagementKeyValid;
+
+  /**
+   * When the old key stops working.
+   *
+   * @generated from field: google.protobuf.Timestamp previous_key_expires_at = 2;
+   */
+  previousKeyExpiresAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message qdrant.cloud.auth.v1.RotateManagementKeyResponse.
+ * Use `create(RotateManagementKeyResponseSchema)` to create a new message.
+ */
+export declare const RotateManagementKeyResponseSchema: GenMessage<RotateManagementKeyResponse, {validType: RotateManagementKeyResponseValid}>;
 
 /**
  * DeleteManagementKeyRequest is the request for the DeleteManagementKey function
@@ -239,6 +395,22 @@ export declare type ManagementKey = Message<"qdrant.cloud.auth.v1.ManagementKey"
    * @generated from field: qdrant.cloud.common.v1.ActorType created_by_actor_type = 7;
    */
   createdByActorType: ActorType;
+
+  /**
+   * When the management key expires. Unset if the key does not expire.
+   * This is a read-only field.
+   *
+   * @generated from field: google.protobuf.Timestamp expires_at = 8;
+   */
+  expiresAt?: Timestamp | undefined;
+
+  /**
+   * When the management key last authenticated a request. It is updated at most once an hour and
+   * is unset until the first use is recorded. This is a read-only field.
+   *
+   * @generated from field: google.protobuf.Timestamp last_used_at = 9;
+   */
+  lastUsedAt?: Timestamp | undefined;
 };
 
 export declare type ManagementKeyValid = ManagementKey;
@@ -278,6 +450,20 @@ export declare const AuthService: GenService<{
     methodKind: "unary";
     input: typeof CreateManagementKeyRequestSchema;
     output: typeof CreateManagementKeyResponseSchema;
+  },
+  /**
+   * Rotates a management key: creates a new key with the same role and shortens the lifetime of the
+   * old key, so both work during a grace period and the integration can switch without downtime.
+   * The new key is returned once, like on creation.
+   * Required permissions:
+   * - write:management_keys
+   *
+   * @generated from rpc qdrant.cloud.auth.v1.AuthService.RotateManagementKey
+   */
+  rotateManagementKey: {
+    methodKind: "unary";
+    input: typeof RotateManagementKeyRequestSchema;
+    output: typeof RotateManagementKeyResponseSchema;
   },
   /**
    * Deletes a management key in the account identified by the given ID.

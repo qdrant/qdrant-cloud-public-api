@@ -21,6 +21,16 @@ export const listManagementKeys: typeof AuthService["method"]["listManagementKey
  */
 export const createManagementKey: typeof AuthService["method"]["createManagementKey"];
 /**
+ * Rotates a management key: creates a new key with the same role and shortens the lifetime of the
+ * old key, so both work during a grace period and the integration can switch without downtime.
+ * The new key is returned once, like on creation.
+ * Required permissions:
+ * - write:management_keys
+ *
+ * @generated from rpc qdrant.cloud.auth.v1.AuthService.RotateManagementKey
+ */
+export const rotateManagementKey: typeof AuthService["method"]["rotateManagementKey"];
+/**
  * Deletes a management key in the account identified by the given ID.
  * Required permissions:
  * - delete:management_keys

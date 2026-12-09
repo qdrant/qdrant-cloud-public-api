@@ -15,6 +15,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -126,6 +127,13 @@ type CreateManagementKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The actual management key.
 	ManagementKey *ManagementKey `protobuf:"bytes,1,opt,name=management_key,json=managementKey,proto3" json:"management_key,omitempty"`
+	// How long the key stays valid. If neither field is set, the service default applies.
+	//
+	// Types that are valid to be assigned to Expiration:
+	//
+	//	*CreateManagementKeyRequest_ExpiresIn
+	//	*CreateManagementKeyRequest_NeverExpires
+	Expiration    isCreateManagementKeyRequest_Expiration `protobuf_oneof:"expiration"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -166,6 +174,49 @@ func (x *CreateManagementKeyRequest) GetManagementKey() *ManagementKey {
 	}
 	return nil
 }
+
+func (x *CreateManagementKeyRequest) GetExpiration() isCreateManagementKeyRequest_Expiration {
+	if x != nil {
+		return x.Expiration
+	}
+	return nil
+}
+
+func (x *CreateManagementKeyRequest) GetExpiresIn() *durationpb.Duration {
+	if x != nil {
+		if x, ok := x.Expiration.(*CreateManagementKeyRequest_ExpiresIn); ok {
+			return x.ExpiresIn
+		}
+	}
+	return nil
+}
+
+func (x *CreateManagementKeyRequest) GetNeverExpires() bool {
+	if x != nil {
+		if x, ok := x.Expiration.(*CreateManagementKeyRequest_NeverExpires); ok {
+			return x.NeverExpires
+		}
+	}
+	return false
+}
+
+type isCreateManagementKeyRequest_Expiration interface {
+	isCreateManagementKeyRequest_Expiration()
+}
+
+type CreateManagementKeyRequest_ExpiresIn struct {
+	// The key expires this long after it is created. Must be positive.
+	ExpiresIn *durationpb.Duration `protobuf:"bytes,2,opt,name=expires_in,json=expiresIn,proto3,oneof"`
+}
+
+type CreateManagementKeyRequest_NeverExpires struct {
+	// The key never expires.
+	NeverExpires bool `protobuf:"varint,3,opt,name=never_expires,json=neverExpires,proto3,oneof"`
+}
+
+func (*CreateManagementKeyRequest_ExpiresIn) isCreateManagementKeyRequest_Expiration() {}
+
+func (*CreateManagementKeyRequest_NeverExpires) isCreateManagementKeyRequest_Expiration() {}
 
 // CreateManagementKeyResponse is the response from the CreateManagementKey function
 type CreateManagementKeyResponse struct {
@@ -213,6 +264,178 @@ func (x *CreateManagementKeyResponse) GetManagementKey() *ManagementKey {
 	return nil
 }
 
+// RotateManagementKeyRequest is the request for the RotateManagementKey function
+type RotateManagementKeyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The identifier of the account (in GUID format).
+	// This is a required field.
+	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// The identifier of the management key to rotate (in GUID format).
+	// This is a required field.
+	ManagementKeyId string `protobuf:"bytes,2,opt,name=management_key_id,json=managementKeyId,proto3" json:"management_key_id,omitempty"`
+	// How long the new key stays valid. If neither field is set, the service default applies.
+	//
+	// Types that are valid to be assigned to Expiration:
+	//
+	//	*RotateManagementKeyRequest_ExpiresIn
+	//	*RotateManagementKeyRequest_NeverExpires
+	Expiration isRotateManagementKeyRequest_Expiration `protobuf_oneof:"expiration"`
+	// How long the old key keeps working after the rotation. Defaults to 7 days. The old key
+	// never outlives its current expiry.
+	GracePeriod   *durationpb.Duration `protobuf:"bytes,5,opt,name=grace_period,json=gracePeriod,proto3,oneof" json:"grace_period,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RotateManagementKeyRequest) Reset() {
+	*x = RotateManagementKeyRequest{}
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateManagementKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateManagementKeyRequest) ProtoMessage() {}
+
+func (x *RotateManagementKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RotateManagementKeyRequest.ProtoReflect.Descriptor instead.
+func (*RotateManagementKeyRequest) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *RotateManagementKeyRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *RotateManagementKeyRequest) GetManagementKeyId() string {
+	if x != nil {
+		return x.ManagementKeyId
+	}
+	return ""
+}
+
+func (x *RotateManagementKeyRequest) GetExpiration() isRotateManagementKeyRequest_Expiration {
+	if x != nil {
+		return x.Expiration
+	}
+	return nil
+}
+
+func (x *RotateManagementKeyRequest) GetExpiresIn() *durationpb.Duration {
+	if x != nil {
+		if x, ok := x.Expiration.(*RotateManagementKeyRequest_ExpiresIn); ok {
+			return x.ExpiresIn
+		}
+	}
+	return nil
+}
+
+func (x *RotateManagementKeyRequest) GetNeverExpires() bool {
+	if x != nil {
+		if x, ok := x.Expiration.(*RotateManagementKeyRequest_NeverExpires); ok {
+			return x.NeverExpires
+		}
+	}
+	return false
+}
+
+func (x *RotateManagementKeyRequest) GetGracePeriod() *durationpb.Duration {
+	if x != nil {
+		return x.GracePeriod
+	}
+	return nil
+}
+
+type isRotateManagementKeyRequest_Expiration interface {
+	isRotateManagementKeyRequest_Expiration()
+}
+
+type RotateManagementKeyRequest_ExpiresIn struct {
+	// The new key expires this long after it is created. Must be positive.
+	ExpiresIn *durationpb.Duration `protobuf:"bytes,3,opt,name=expires_in,json=expiresIn,proto3,oneof"`
+}
+
+type RotateManagementKeyRequest_NeverExpires struct {
+	// The new key never expires.
+	NeverExpires bool `protobuf:"varint,4,opt,name=never_expires,json=neverExpires,proto3,oneof"`
+}
+
+func (*RotateManagementKeyRequest_ExpiresIn) isRotateManagementKeyRequest_Expiration() {}
+
+func (*RotateManagementKeyRequest_NeverExpires) isRotateManagementKeyRequest_Expiration() {}
+
+// RotateManagementKeyResponse is the response from the RotateManagementKey function
+type RotateManagementKeyResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The new management key. Its key value is available only in this response.
+	ManagementKey *ManagementKey `protobuf:"bytes,1,opt,name=management_key,json=managementKey,proto3" json:"management_key,omitempty"`
+	// When the old key stops working.
+	PreviousKeyExpiresAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=previous_key_expires_at,json=previousKeyExpiresAt,proto3" json:"previous_key_expires_at,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *RotateManagementKeyResponse) Reset() {
+	*x = RotateManagementKeyResponse{}
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateManagementKeyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateManagementKeyResponse) ProtoMessage() {}
+
+func (x *RotateManagementKeyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RotateManagementKeyResponse.ProtoReflect.Descriptor instead.
+func (*RotateManagementKeyResponse) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *RotateManagementKeyResponse) GetManagementKey() *ManagementKey {
+	if x != nil {
+		return x.ManagementKey
+	}
+	return nil
+}
+
+func (x *RotateManagementKeyResponse) GetPreviousKeyExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PreviousKeyExpiresAt
+	}
+	return nil
+}
+
 // DeleteManagementKeyRequest is the request for the DeleteManagementKey function
 type DeleteManagementKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -228,7 +451,7 @@ type DeleteManagementKeyRequest struct {
 
 func (x *DeleteManagementKeyRequest) Reset() {
 	*x = DeleteManagementKeyRequest{}
-	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[4]
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -240,7 +463,7 @@ func (x *DeleteManagementKeyRequest) String() string {
 func (*DeleteManagementKeyRequest) ProtoMessage() {}
 
 func (x *DeleteManagementKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[4]
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -253,7 +476,7 @@ func (x *DeleteManagementKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteManagementKeyRequest.ProtoReflect.Descriptor instead.
 func (*DeleteManagementKeyRequest) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP(), []int{4}
+	return file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DeleteManagementKeyRequest) GetAccountId() string {
@@ -279,7 +502,7 @@ type DeleteManagementKeyResponse struct {
 
 func (x *DeleteManagementKeyResponse) Reset() {
 	*x = DeleteManagementKeyResponse{}
-	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[5]
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -291,7 +514,7 @@ func (x *DeleteManagementKeyResponse) String() string {
 func (*DeleteManagementKeyResponse) ProtoMessage() {}
 
 func (x *DeleteManagementKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[5]
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -304,7 +527,7 @@ func (x *DeleteManagementKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteManagementKeyResponse.ProtoReflect.Descriptor instead.
 func (*DeleteManagementKeyResponse) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP(), []int{5}
+	return file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP(), []int{7}
 }
 
 // A ManagementKey represents a management key of a Qdrant Cloud account.
@@ -335,13 +558,19 @@ type ManagementKey struct {
 	// How the management key was created, either directly by a user or by another management key.
 	// This is a read-only field.
 	CreatedByActorType v1.ActorType `protobuf:"varint,7,opt,name=created_by_actor_type,json=createdByActorType,proto3,enum=qdrant.cloud.common.v1.ActorType" json:"created_by_actor_type,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// When the management key expires. Unset if the key does not expire.
+	// This is a read-only field.
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// When the management key last authenticated a request. It is updated at most once an hour and
+	// is unset until the first use is recorded. This is a read-only field.
+	LastUsedAt    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=last_used_at,json=lastUsedAt,proto3" json:"last_used_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ManagementKey) Reset() {
 	*x = ManagementKey{}
-	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -353,7 +582,7 @@ func (x *ManagementKey) String() string {
 func (*ManagementKey) ProtoMessage() {}
 
 func (x *ManagementKey) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[6]
+	mi := &file_qdrant_cloud_auth_v1_auth_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -366,7 +595,7 @@ func (x *ManagementKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ManagementKey.ProtoReflect.Descriptor instead.
 func (*ManagementKey) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP(), []int{6}
+	return file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ManagementKey) GetId() string {
@@ -418,25 +647,58 @@ func (x *ManagementKey) GetCreatedByActorType() v1.ActorType {
 	return v1.ActorType(0)
 }
 
+func (x *ManagementKey) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *ManagementKey) GetLastUsedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastUsedAt
+	}
+	return nil
+}
+
 var File_qdrant_cloud_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_qdrant_cloud_auth_v1_auth_proto_rawDesc = "" +
 	"\n" +
-	"\x1fqdrant/cloud/auth/v1/auth.proto\x12\x14qdrant.cloud.auth.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#qdrant/cloud/common/v1/common.proto\x1a\"qdrant/cloud/event/v1/events.proto\x1a,qdrant/cloud/facade/mcp/v1/mcp_options.proto\x1a+qdrant/cloud/facade/v1/facade_options.proto\"D\n" +
+	"\x1fqdrant/cloud/auth/v1/auth.proto\x12\x14qdrant.cloud.auth.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#qdrant/cloud/common/v1/common.proto\x1a\"qdrant/cloud/event/v1/events.proto\x1a,qdrant/cloud/facade/mcp/v1/mcp_options.proto\x1a+qdrant/cloud/facade/v1/facade_options.proto\"D\n" +
 	"\x19ListManagementKeysRequest\x12'\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\"W\n" +
 	"\x1aListManagementKeysResponse\x129\n" +
-	"\x05items\x18\x01 \x03(\v2#.qdrant.cloud.auth.v1.ManagementKeyR\x05items\"p\n" +
+	"\x05items\x18\x01 \x03(\v2#.qdrant.cloud.auth.v1.ManagementKeyR\x05items\"\xf4\x01\n" +
 	"\x1aCreateManagementKeyRequest\x12R\n" +
-	"\x0emanagement_key\x18\x01 \x01(\v2#.qdrant.cloud.auth.v1.ManagementKeyB\x06\xbaH\x03\xc8\x01\x01R\rmanagementKey\"q\n" +
+	"\x0emanagement_key\x18\x01 \x01(\v2#.qdrant.cloud.auth.v1.ManagementKeyB\x06\xbaH\x03\xc8\x01\x01R\rmanagementKey\x12D\n" +
+	"\n" +
+	"expires_in\x18\x02 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00H\x00R\texpiresIn\x12.\n" +
+	"\rnever_expires\x18\x03 \x01(\bB\a\xbaH\x04j\x02\b\x01H\x00R\fneverExpiresB\f\n" +
+	"\n" +
+	"expiration\"q\n" +
 	"\x1bCreateManagementKeyResponse\x12R\n" +
-	"\x0emanagement_key\x18\x01 \x01(\v2#.qdrant.cloud.auth.v1.ManagementKeyB\x06\xbaH\x03\xc8\x01\x01R\rmanagementKey\"{\n" +
+	"\x0emanagement_key\x18\x01 \x01(\v2#.qdrant.cloud.auth.v1.ManagementKeyB\x06\xbaH\x03\xc8\x01\x01R\rmanagementKey\"\xdd\x02\n" +
+	"\x1aRotateManagementKeyRequest\x12'\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x124\n" +
+	"\x11management_key_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x0fmanagementKeyId\x12D\n" +
+	"\n" +
+	"expires_in\x18\x03 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00H\x00R\texpiresIn\x12.\n" +
+	"\rnever_expires\x18\x04 \x01(\bB\a\xbaH\x04j\x02\b\x01H\x00R\fneverExpires\x12K\n" +
+	"\fgrace_period\x18\x05 \x01(\v2\x19.google.protobuf.DurationB\b\xbaH\x05\xaa\x01\x02*\x00H\x01R\vgracePeriod\x88\x01\x01B\f\n" +
+	"\n" +
+	"expirationB\x0f\n" +
+	"\r_grace_period\"\xca\x01\n" +
+	"\x1bRotateManagementKeyResponse\x12R\n" +
+	"\x0emanagement_key\x18\x01 \x01(\v2#.qdrant.cloud.auth.v1.ManagementKeyB\x06\xbaH\x03\xc8\x01\x01R\rmanagementKey\x12W\n" +
+	"\x17previous_key_expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\x14previousKeyExpiresAt\"{\n" +
 	"\x1aDeleteManagementKeyRequest\x12'\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x124\n" +
 	"\x11management_key_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x0fmanagementKeyId\"\x1d\n" +
-	"\x1bDeleteManagementKeyResponse\"\x90\x06\n" +
+	"\x1bDeleteManagementKeyResponse\"\x95\a\n" +
 	"\rManagementKey\x12\x14\n" +
 	"\x02id\x18\x01 \x01(\tB\x04\xe2A\x01\x03R\x02id\x12'\n" +
 	"\n" +
@@ -447,18 +709,24 @@ const file_qdrant_cloud_auth_v1_auth_proto_rawDesc = "" +
 	"\x03key\x18\x05 \x01(\tB\x04\xe2A\x01\x03R\x03key\x12\xd4\x01\n" +
 	"\x10created_by_email\x18\x06 \x01(\tB\xa9\x01\xe2A\x01\x03\xbaH\xa1\x01\xba\x01\x9d\x01\n" +
 	"\x1fmanagement_key.created_by_email\x126if set, created_by_email must be a valid email address\x1aBthis.size() == 0 || this.matches('^[^@\\\\s]+@[^@\\\\s]+\\\\.[^@\\\\s]+$')R\x0ecreatedByEmail\x12Z\n" +
-	"\x15created_by_actor_type\x18\a \x01(\x0e2!.qdrant.cloud.common.v1.ActorTypeB\x04\xe2A\x01\x03R\x12createdByActorType:\x95\x02\xbaH\x91\x02\x1a\xaa\x01\n" +
+	"\x15created_by_actor_type\x18\a \x01(\x0e2!.qdrant.cloud.common.v1.ActorTypeB\x04\xe2A\x01\x03R\x12createdByActorType\x12?\n" +
+	"\n" +
+	"expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\texpiresAt\x12B\n" +
+	"\flast_used_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x04\xe2A\x01\x03R\n" +
+	"lastUsedAt:\x95\x02\xbaH\x91\x02\x1a\xaa\x01\n" +
 	"\x11management_key.id\x12\x1avalue must be a valid UUID\x1aythis.id.matches('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') || !has(this.created_at)\x1ab\n" +
-	"\x15management_key.prefix\x12\x18prefix must not be empty\x1a/this.prefix.size() > 0 || !has(this.created_at)2\xec\t\n" +
+	"\x15management_key.prefix\x12\x18prefix must not be empty\x1a/this.prefix.size() > 0 || !has(this.created_at)2\xfc\f\n" +
 	"\vAuthService\x12\xc8\x02\n" +
 	"\x12ListManagementKeys\x12/.qdrant.cloud.auth.v1.ListManagementKeysRequest\x1a0.qdrant.cloud.auth.v1.ListManagementKeysResponse\"\xce\x01\x8a\xb5\x18\x14read:management_keys\x8a\xb2\x19^\n" +
 	"DLists all management keys in the account identified by the given ID.\x12\x14List management keys\x18\x01\xaa\xb8\x19\x16\n" +
 	"\x14list_management_keys\x82\xd3\xe4\x93\x024\x122/api/auth/v1/accounts/{account_id}/management-keys\x12\x85\x03\n" +
-	"\x13CreateManagementKey\x120.qdrant.cloud.auth.v1.CreateManagementKeyRequest\x1a1.qdrant.cloud.auth.v1.CreateManagementKeyResponse\"\x88\x02\x8a\xb5\x18\x15write:management_keys\x92\xb5\x18\x19management_key.account_id\xe0\xb5\x18\x01\xca\xf3\x18~\b\x01\x12\x0emanagement-key\"\x16resp.management_key.id*R/accounts/{req.management_key.account_id}/management-keys/{resp.management_key.id}\x82\xd3\xe4\x93\x02F:\x01*\"A/api/auth/v1/accounts/{management_key.account_id}/management-keys\x12\xff\x03\n" +
+	"\x13CreateManagementKey\x120.qdrant.cloud.auth.v1.CreateManagementKeyRequest\x1a1.qdrant.cloud.auth.v1.CreateManagementKeyResponse\"\x88\x02\x8a\xb5\x18\x15write:management_keys\x92\xb5\x18\x19management_key.account_id\xe0\xb5\x18\x01\xca\xf3\x18~\b\x01\x12\x0emanagement-key\"\x16resp.management_key.id*R/accounts/{req.management_key.account_id}/management-keys/{resp.management_key.id}\x82\xd3\xe4\x93\x02F:\x01*\"A/api/auth/v1/accounts/{management_key.account_id}/management-keys\x12\x8d\x03\n" +
+	"\x13RotateManagementKey\x120.qdrant.cloud.auth.v1.RotateManagementKeyRequest\x1a1.qdrant.cloud.auth.v1.RotateManagementKeyResponse\"\x90\x02\x8a\xb5\x18\x15write:management_keys\xba\xb5\x18&\n" +
+	"\x11management_key_id\x12\x11management_key_id\xe0\xb5\x18\x01\xca\xf3\x18m\b\x02\x12\x0emanagement-key\"\x15req.management_key_id*B/accounts/{req.account_id}/management-keys/{req.management_key_id}\x82\xd3\xe4\x93\x02R:\x01*\"M/api/auth/v1/accounts/{account_id}/management-keys/{management_key_id}:rotate\x12\xff\x03\n" +
 	"\x13DeleteManagementKey\x120.qdrant.cloud.auth.v1.DeleteManagementKeyRequest\x1a1.qdrant.cloud.auth.v1.DeleteManagementKeyResponse\"\x82\x03\x8a\xb5\x18\x16delete:management_keys\xba\xb5\x18&\n" +
 	"\x11management_key_id\x12\x11management_key_id\xca\xf3\x18m\b\x03\x12\x0emanagement-key\"\x15req.management_key_id*B/accounts/{req.account_id}/management-keys/{req.management_key_id}\x8a\xb2\x19`\n" +
 	"CDeletes a management key in the account identified by the given ID.\x12\x15Delete management key\x18\x018\x01\xaa\xb8\x19\x17\n" +
-	"\x15delete_management_key\x82\xd3\xe4\x93\x02H*F/api/auth/v1/accounts/{account_id}/management-keys/{management_key_id}\x1a\bµ\x18\x04\b\x01\x10\x02B\xe6\x01\n" +
+	"\x15delete_management_key\x82\xd3\xe4\x93\x02H*F/api/auth/v1/accounts/{account_id}/management-keys/{management_key_id}\x1a\bµ\x18\x04\b\x01\x10\x03B\xe6\x01\n" +
 	"\x18com.qdrant.cloud.auth.v1B\tAuthProtoP\x01ZLgithub.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/auth/v1;authv1\xa2\x02\x03QCA\xaa\x02\x14Qdrant.Cloud.Auth.V1\xca\x02\x14Qdrant\\Cloud\\Auth\\V1\xe2\x02 Qdrant\\Cloud\\Auth\\V1\\GPBMetadata\xea\x02\x17Qdrant::Cloud::Auth::V1b\x06proto3"
 
 var (
@@ -473,35 +741,47 @@ func file_qdrant_cloud_auth_v1_auth_proto_rawDescGZIP() []byte {
 	return file_qdrant_cloud_auth_v1_auth_proto_rawDescData
 }
 
-var file_qdrant_cloud_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_qdrant_cloud_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_qdrant_cloud_auth_v1_auth_proto_goTypes = []any{
 	(*ListManagementKeysRequest)(nil),   // 0: qdrant.cloud.auth.v1.ListManagementKeysRequest
 	(*ListManagementKeysResponse)(nil),  // 1: qdrant.cloud.auth.v1.ListManagementKeysResponse
 	(*CreateManagementKeyRequest)(nil),  // 2: qdrant.cloud.auth.v1.CreateManagementKeyRequest
 	(*CreateManagementKeyResponse)(nil), // 3: qdrant.cloud.auth.v1.CreateManagementKeyResponse
-	(*DeleteManagementKeyRequest)(nil),  // 4: qdrant.cloud.auth.v1.DeleteManagementKeyRequest
-	(*DeleteManagementKeyResponse)(nil), // 5: qdrant.cloud.auth.v1.DeleteManagementKeyResponse
-	(*ManagementKey)(nil),               // 6: qdrant.cloud.auth.v1.ManagementKey
-	(*timestamppb.Timestamp)(nil),       // 7: google.protobuf.Timestamp
-	(v1.ActorType)(0),                   // 8: qdrant.cloud.common.v1.ActorType
+	(*RotateManagementKeyRequest)(nil),  // 4: qdrant.cloud.auth.v1.RotateManagementKeyRequest
+	(*RotateManagementKeyResponse)(nil), // 5: qdrant.cloud.auth.v1.RotateManagementKeyResponse
+	(*DeleteManagementKeyRequest)(nil),  // 6: qdrant.cloud.auth.v1.DeleteManagementKeyRequest
+	(*DeleteManagementKeyResponse)(nil), // 7: qdrant.cloud.auth.v1.DeleteManagementKeyResponse
+	(*ManagementKey)(nil),               // 8: qdrant.cloud.auth.v1.ManagementKey
+	(*durationpb.Duration)(nil),         // 9: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),       // 10: google.protobuf.Timestamp
+	(v1.ActorType)(0),                   // 11: qdrant.cloud.common.v1.ActorType
 }
 var file_qdrant_cloud_auth_v1_auth_proto_depIdxs = []int32{
-	6, // 0: qdrant.cloud.auth.v1.ListManagementKeysResponse.items:type_name -> qdrant.cloud.auth.v1.ManagementKey
-	6, // 1: qdrant.cloud.auth.v1.CreateManagementKeyRequest.management_key:type_name -> qdrant.cloud.auth.v1.ManagementKey
-	6, // 2: qdrant.cloud.auth.v1.CreateManagementKeyResponse.management_key:type_name -> qdrant.cloud.auth.v1.ManagementKey
-	7, // 3: qdrant.cloud.auth.v1.ManagementKey.created_at:type_name -> google.protobuf.Timestamp
-	8, // 4: qdrant.cloud.auth.v1.ManagementKey.created_by_actor_type:type_name -> qdrant.cloud.common.v1.ActorType
-	0, // 5: qdrant.cloud.auth.v1.AuthService.ListManagementKeys:input_type -> qdrant.cloud.auth.v1.ListManagementKeysRequest
-	2, // 6: qdrant.cloud.auth.v1.AuthService.CreateManagementKey:input_type -> qdrant.cloud.auth.v1.CreateManagementKeyRequest
-	4, // 7: qdrant.cloud.auth.v1.AuthService.DeleteManagementKey:input_type -> qdrant.cloud.auth.v1.DeleteManagementKeyRequest
-	1, // 8: qdrant.cloud.auth.v1.AuthService.ListManagementKeys:output_type -> qdrant.cloud.auth.v1.ListManagementKeysResponse
-	3, // 9: qdrant.cloud.auth.v1.AuthService.CreateManagementKey:output_type -> qdrant.cloud.auth.v1.CreateManagementKeyResponse
-	5, // 10: qdrant.cloud.auth.v1.AuthService.DeleteManagementKey:output_type -> qdrant.cloud.auth.v1.DeleteManagementKeyResponse
-	8, // [8:11] is the sub-list for method output_type
-	5, // [5:8] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	8,  // 0: qdrant.cloud.auth.v1.ListManagementKeysResponse.items:type_name -> qdrant.cloud.auth.v1.ManagementKey
+	8,  // 1: qdrant.cloud.auth.v1.CreateManagementKeyRequest.management_key:type_name -> qdrant.cloud.auth.v1.ManagementKey
+	9,  // 2: qdrant.cloud.auth.v1.CreateManagementKeyRequest.expires_in:type_name -> google.protobuf.Duration
+	8,  // 3: qdrant.cloud.auth.v1.CreateManagementKeyResponse.management_key:type_name -> qdrant.cloud.auth.v1.ManagementKey
+	9,  // 4: qdrant.cloud.auth.v1.RotateManagementKeyRequest.expires_in:type_name -> google.protobuf.Duration
+	9,  // 5: qdrant.cloud.auth.v1.RotateManagementKeyRequest.grace_period:type_name -> google.protobuf.Duration
+	8,  // 6: qdrant.cloud.auth.v1.RotateManagementKeyResponse.management_key:type_name -> qdrant.cloud.auth.v1.ManagementKey
+	10, // 7: qdrant.cloud.auth.v1.RotateManagementKeyResponse.previous_key_expires_at:type_name -> google.protobuf.Timestamp
+	10, // 8: qdrant.cloud.auth.v1.ManagementKey.created_at:type_name -> google.protobuf.Timestamp
+	11, // 9: qdrant.cloud.auth.v1.ManagementKey.created_by_actor_type:type_name -> qdrant.cloud.common.v1.ActorType
+	10, // 10: qdrant.cloud.auth.v1.ManagementKey.expires_at:type_name -> google.protobuf.Timestamp
+	10, // 11: qdrant.cloud.auth.v1.ManagementKey.last_used_at:type_name -> google.protobuf.Timestamp
+	0,  // 12: qdrant.cloud.auth.v1.AuthService.ListManagementKeys:input_type -> qdrant.cloud.auth.v1.ListManagementKeysRequest
+	2,  // 13: qdrant.cloud.auth.v1.AuthService.CreateManagementKey:input_type -> qdrant.cloud.auth.v1.CreateManagementKeyRequest
+	4,  // 14: qdrant.cloud.auth.v1.AuthService.RotateManagementKey:input_type -> qdrant.cloud.auth.v1.RotateManagementKeyRequest
+	6,  // 15: qdrant.cloud.auth.v1.AuthService.DeleteManagementKey:input_type -> qdrant.cloud.auth.v1.DeleteManagementKeyRequest
+	1,  // 16: qdrant.cloud.auth.v1.AuthService.ListManagementKeys:output_type -> qdrant.cloud.auth.v1.ListManagementKeysResponse
+	3,  // 17: qdrant.cloud.auth.v1.AuthService.CreateManagementKey:output_type -> qdrant.cloud.auth.v1.CreateManagementKeyResponse
+	5,  // 18: qdrant.cloud.auth.v1.AuthService.RotateManagementKey:output_type -> qdrant.cloud.auth.v1.RotateManagementKeyResponse
+	7,  // 19: qdrant.cloud.auth.v1.AuthService.DeleteManagementKey:output_type -> qdrant.cloud.auth.v1.DeleteManagementKeyResponse
+	16, // [16:20] is the sub-list for method output_type
+	12, // [12:16] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_qdrant_cloud_auth_v1_auth_proto_init() }
@@ -509,13 +789,21 @@ func file_qdrant_cloud_auth_v1_auth_proto_init() {
 	if File_qdrant_cloud_auth_v1_auth_proto != nil {
 		return
 	}
+	file_qdrant_cloud_auth_v1_auth_proto_msgTypes[2].OneofWrappers = []any{
+		(*CreateManagementKeyRequest_ExpiresIn)(nil),
+		(*CreateManagementKeyRequest_NeverExpires)(nil),
+	}
+	file_qdrant_cloud_auth_v1_auth_proto_msgTypes[4].OneofWrappers = []any{
+		(*RotateManagementKeyRequest_ExpiresIn)(nil),
+		(*RotateManagementKeyRequest_NeverExpires)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_qdrant_cloud_auth_v1_auth_proto_rawDesc), len(file_qdrant_cloud_auth_v1_auth_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
