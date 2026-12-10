@@ -119,6 +119,8 @@ PATCH_SOURCE_FIELD_NUMBER: _ClassVar[int]
 patch_source: _descriptor.FieldDescriptor
 INTERACTIVE_ONLY_FIELD_NUMBER: _ClassVar[int]
 interactive_only: _descriptor.FieldDescriptor
+ATOMIC_UPDATE_FIELD_NUMBER: _ClassVar[int]
+atomic_update: _descriptor.FieldDescriptor
 UNIT_FIELD_NUMBER: _ClassVar[int]
 unit: _descriptor.FieldDescriptor
 
