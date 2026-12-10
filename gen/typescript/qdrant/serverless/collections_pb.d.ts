@@ -1005,6 +1005,21 @@ export declare type CreatePayloadIndexRequest = Message<"qdrant.serverless.Creat
    * @generated from field: qdrant.serverless.PayloadIndexConfig config = 3;
    */
   config?: PayloadIndexConfig | undefined;
+
+  /**
+   * Return only once the change is applied to every segment and visible to
+   * search, or `timeout` has passed. Default: return once accepted.
+   *
+   * @generated from field: optional bool wait = 4;
+   */
+  wait?: boolean | undefined;
+
+  /**
+   * With `wait`, how many seconds to wait at most. The server caps it.
+   *
+   * @generated from field: optional uint64 timeout = 5;
+   */
+  timeout?: bigint | undefined;
 };
 
 /**
@@ -1033,6 +1048,21 @@ export declare type CreatePayloadIndexRequestValid = Message<"qdrant.serverless.
    * @generated from field: qdrant.serverless.PayloadIndexConfig config = 3;
    */
   config: PayloadIndexConfigValid;
+
+  /**
+   * Return only once the change is applied to every segment and visible to
+   * search, or `timeout` has passed. Default: return once accepted.
+   *
+   * @generated from field: optional bool wait = 4;
+   */
+  wait?: boolean | undefined;
+
+  /**
+   * With `wait`, how many seconds to wait at most. The server caps it.
+   *
+   * @generated from field: optional uint64 timeout = 5;
+   */
+  timeout?: bigint | undefined;
 };
 
 /**
@@ -1042,7 +1072,7 @@ export declare type CreatePayloadIndexRequestValid = Message<"qdrant.serverless.
 export declare const CreatePayloadIndexRequestSchema: GenMessage<CreatePayloadIndexRequest, {validType: CreatePayloadIndexRequestValid}>;
 
 /**
- * Result of an accepted index creation.
+ * Result of an index creation.
  *
  * @generated from message qdrant.serverless.CreatePayloadIndexResponse
  */
@@ -1053,6 +1083,13 @@ export declare type CreatePayloadIndexResponse = Message<"qdrant.serverless.Crea
    * @generated from field: double time = 1;
    */
   time: number;
+
+  /**
+   * How far the change got before the response.
+   *
+   * @generated from field: qdrant.serverless.PayloadIndexChangeStatus status = 2;
+   */
+  status: PayloadIndexChangeStatus;
 };
 
 export declare type CreatePayloadIndexResponseValid = CreatePayloadIndexResponse;
@@ -1082,6 +1119,21 @@ export declare type DeletePayloadIndexRequest = Message<"qdrant.serverless.Delet
    * @generated from field: string field_name = 2;
    */
   fieldName: string;
+
+  /**
+   * Return only once the change is applied to every segment and visible to
+   * search, or `timeout` has passed. Default: return once accepted.
+   *
+   * @generated from field: optional bool wait = 3;
+   */
+  wait?: boolean | undefined;
+
+  /**
+   * With `wait`, how many seconds to wait at most. The server caps it.
+   *
+   * @generated from field: optional uint64 timeout = 4;
+   */
+  timeout?: bigint | undefined;
 };
 
 export declare type DeletePayloadIndexRequestValid = DeletePayloadIndexRequest;
@@ -1093,7 +1145,7 @@ export declare type DeletePayloadIndexRequestValid = DeletePayloadIndexRequest;
 export declare const DeletePayloadIndexRequestSchema: GenMessage<DeletePayloadIndexRequest, {validType: DeletePayloadIndexRequestValid}>;
 
 /**
- * Result of an accepted index removal.
+ * Result of an index removal.
  *
  * @generated from message qdrant.serverless.DeletePayloadIndexResponse
  */
@@ -1104,6 +1156,13 @@ export declare type DeletePayloadIndexResponse = Message<"qdrant.serverless.Dele
    * @generated from field: double time = 1;
    */
   time: number;
+
+  /**
+   * How far the change got before the response.
+   *
+   * @generated from field: qdrant.serverless.PayloadIndexChangeStatus status = 2;
+   */
+  status: PayloadIndexChangeStatus;
 };
 
 export declare type DeletePayloadIndexResponseValid = DeletePayloadIndexResponse;
@@ -1359,6 +1418,47 @@ export enum UpdatesStatus {
 export declare const UpdatesStatusSchema: GenEnum<UpdatesStatus>;
 
 /**
+ * How far a payload index change got before its response.
+ *
+ * @generated from enum qdrant.serverless.PayloadIndexChangeStatus
+ */
+export enum PayloadIndexChangeStatus {
+  /**
+   * Placeholder required by proto3; never sent.
+   *
+   * @generated from enum value: PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED = 0;
+   */
+  PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED = 0,
+
+  /**
+   * Accepted; the change is applied in the background.
+   *
+   * @generated from enum value: ACKNOWLEDGED = 1;
+   */
+  ACKNOWLEDGED = 1,
+
+  /**
+   * Applied to every segment and visible to search.
+   *
+   * @generated from enum value: COMPLETED = 2;
+   */
+  COMPLETED = 2,
+
+  /**
+   * `wait` was set but the change was not visible to search within the
+   * timeout. It is still applied in the background.
+   *
+   * @generated from enum value: WAIT_TIMEOUT = 3;
+   */
+  WAIT_TIMEOUT = 3,
+}
+
+/**
+ * Describes the enum qdrant.serverless.PayloadIndexChangeStatus.
+ */
+export declare const PayloadIndexChangeStatusSchema: GenEnum<PayloadIndexChangeStatus>;
+
+/**
  * CollectionsService manages the collections of a qdrant serverless space.
  * Unlike the qdrant server API, it exposes only a simplified configuration:
  * the manager turns it into concrete qdrant settings, which are never
@@ -1409,9 +1509,9 @@ export declare const CollectionsService: GenService<{
   },
   /**
    * Indexes a payload field of an existing collection, replacing an index of
-   * another kind. Returns once the request is accepted: filters on the field are
-   * refused until every segment has the index, and GetCollection reports the
-   * progress in `updates`.
+   * another kind. Without `wait`, returns once the request is accepted: filters
+   * on the field are refused until every segment has the index, and
+   * GetCollection reports the progress in `updates`.
    *
    * @generated from rpc qdrant.serverless.CollectionsService.CreatePayloadIndex
    */
@@ -1421,7 +1521,8 @@ export declare const CollectionsService: GenService<{
     output: typeof CreatePayloadIndexResponseSchema;
   },
   /**
-   * Removes a payload field's index from an existing collection.
+   * Removes a payload field's index from an existing collection. Without
+   * `wait`, returns once the request is accepted.
    *
    * @generated from rpc qdrant.serverless.CollectionsService.DeletePayloadIndex
    */

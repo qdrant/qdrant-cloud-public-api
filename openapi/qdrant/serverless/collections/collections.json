@@ -434,11 +434,17 @@
           "Collections"
         ],
         "summary": "Create payload index",
-        "description": "Indexes a payload field of an existing collection, replacing an index of another kind on the same field.\n\nThe request returns once it is accepted; the index is then built in the background. Filters on the field are refused until every segment has the index, and `GET /collections/{collection_name}` reports `updates.status: pending` until then.",
+        "description": "Indexes a payload field of an existing collection, replacing an index of another kind on the same field.\n\nWithout `wait`, the request returns once it is accepted; the index is then built in the background. Filters on the field are refused until every segment has the index, and `GET /collections/{collection_name}` reports `updates.status: pending` until then.",
         "operationId": "create_field_index",
         "parameters": [
           {
             "$ref": "#/components/parameters/CollectionName"
+          },
+          {
+            "$ref": "#/components/parameters/Wait"
+          },
+          {
+            "$ref": "#/components/parameters/Timeout"
           }
         ],
         "requestBody": {
@@ -489,9 +495,7 @@
                   ],
                   "properties": {
                     "result": {
-                      "type": "boolean",
-                      "description": "`true` once the index creation is accepted. The index is built in the background.",
-                      "example": true
+                      "$ref": "#/components/schemas/UpdateResult"
                     },
                     "status": {
                       "type": "string",
@@ -529,7 +533,7 @@
           "Collections"
         ],
         "summary": "Delete payload index",
-        "description": "Removes a payload field's index from an existing collection. The request returns once it is accepted.",
+        "description": "Removes a payload field's index from an existing collection. Without `wait`, the request returns once it is accepted.",
         "operationId": "delete_field_index",
         "parameters": [
           {
@@ -545,6 +549,12 @@
               "minLength": 1
             },
             "example": "user_id"
+          },
+          {
+            "$ref": "#/components/parameters/Wait"
+          },
+          {
+            "$ref": "#/components/parameters/Timeout"
           }
         ],
         "responses": {
@@ -561,9 +571,7 @@
                   ],
                   "properties": {
                     "result": {
-                      "type": "boolean",
-                      "description": "`true` once the index removal is accepted.",
-                      "example": true
+                      "$ref": "#/components/schemas/UpdateResult"
                     },
                     "status": {
                       "type": "string",
@@ -622,6 +630,25 @@
           "maxLength": 255
         },
         "example": "documents"
+      },
+      "Wait": {
+        "name": "wait",
+        "in": "query",
+        "required": false,
+        "description": "If true, wait until the change is applied to every segment and visible to search, or `timeout` has passed. Default: return once accepted.",
+        "schema": {
+          "type": "boolean"
+        }
+      },
+      "Timeout": {
+        "name": "timeout",
+        "in": "query",
+        "required": false,
+        "description": "With `wait`, how many seconds to wait at most. The server caps it.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
     "responses": {
@@ -1476,6 +1503,33 @@
             "error": "Not found: Collection `documents` doesn't exist!"
           },
           "result": null
+        }
+      },
+      "UpdateStatus": {
+        "type": "string",
+        "description": "`acknowledged`: accepted, applied in the background. `completed`: applied to every segment and visible to search. `wait_timeout`: `wait` was set but the change was not visible to search within the timeout; it is still applied in the background.",
+        "enum": [
+          "acknowledged",
+          "completed",
+          "wait_timeout"
+        ]
+      },
+      "UpdateResult": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "operation_id": {
+            "description": "Always null: changes are not numbered.",
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/UpdateStatus"
+          }
         }
       }
     }

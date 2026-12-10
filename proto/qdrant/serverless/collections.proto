@@ -18,11 +18,12 @@ service CollectionsService {
   // Lists the caller's collections.
   rpc ListCollections(ListCollectionsRequest) returns (ListCollectionsResponse);
   // Indexes a payload field of an existing collection, replacing an index of
-  // another kind. Returns once the request is accepted: filters on the field are
-  // refused until every segment has the index, and GetCollection reports the
-  // progress in `updates`.
+  // another kind. Without `wait`, returns once the request is accepted: filters
+  // on the field are refused until every segment has the index, and
+  // GetCollection reports the progress in `updates`.
   rpc CreatePayloadIndex(CreatePayloadIndexRequest) returns (CreatePayloadIndexResponse);
-  // Removes a payload field's index from an existing collection.
+  // Removes a payload field's index from an existing collection. Without
+  // `wait`, returns once the request is accepted.
   rpc DeletePayloadIndex(DeletePayloadIndexRequest) returns (DeletePayloadIndexResponse);
 }
 
@@ -404,6 +405,19 @@ message ListCollectionsResponse {
   double time = 3;
 }
 
+// How far a payload index change got before its response.
+enum PayloadIndexChangeStatus {
+  // Placeholder required by proto3; never sent.
+  PAYLOAD_INDEX_CHANGE_STATUS_UNSPECIFIED = 0;
+  // Accepted; the change is applied in the background.
+  ACKNOWLEDGED = 1;
+  // Applied to every segment and visible to search.
+  COMPLETED = 2;
+  // `wait` was set but the change was not visible to search within the
+  // timeout. It is still applied in the background.
+  WAIT_TIMEOUT = 3;
+}
+
 // Names the field to index and how.
 message CreatePayloadIndexRequest {
   // Tenant-facing name of the collection.
@@ -412,12 +426,19 @@ message CreatePayloadIndexRequest {
   string field_name = 2 [(buf.validate.field).string.min_len = 1];
   // The kind of filter the field supports.
   PayloadIndexConfig config = 3 [(buf.validate.field).required = true];
+  // Return only once the change is applied to every segment and visible to
+  // search, or `timeout` has passed. Default: return once accepted.
+  optional bool wait = 4;
+  // With `wait`, how many seconds to wait at most. The server caps it.
+  optional uint64 timeout = 5;
 }
 
-// Result of an accepted index creation.
+// Result of an index creation.
 message CreatePayloadIndexResponse {
   // Time spent to process
   double time = 1;
+  // How far the change got before the response.
+  PayloadIndexChangeStatus status = 2;
 }
 
 // Names the field whose index to remove.
@@ -426,10 +447,17 @@ message DeletePayloadIndexRequest {
   string collection_name = 1;
   // The indexed payload field, as a JSON path.
   string field_name = 2 [(buf.validate.field).string.min_len = 1];
+  // Return only once the change is applied to every segment and visible to
+  // search, or `timeout` has passed. Default: return once accepted.
+  optional bool wait = 3;
+  // With `wait`, how many seconds to wait at most. The server caps it.
+  optional uint64 timeout = 4;
 }
 
-// Result of an accepted index removal.
+// Result of an index removal.
 message DeletePayloadIndexResponse {
   // Time spent to process
   double time = 1;
+  // How far the change got before the response.
+  PayloadIndexChangeStatus status = 2;
 }

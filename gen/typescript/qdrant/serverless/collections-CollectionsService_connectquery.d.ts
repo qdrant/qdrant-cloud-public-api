@@ -30,15 +30,16 @@ export const getCollection: typeof CollectionsService["method"]["getCollection"]
 export const listCollections: typeof CollectionsService["method"]["listCollections"];
 /**
  * Indexes a payload field of an existing collection, replacing an index of
- * another kind. Returns once the request is accepted: filters on the field are
- * refused until every segment has the index, and GetCollection reports the
- * progress in `updates`.
+ * another kind. Without `wait`, returns once the request is accepted: filters
+ * on the field are refused until every segment has the index, and
+ * GetCollection reports the progress in `updates`.
  *
  * @generated from rpc qdrant.serverless.CollectionsService.CreatePayloadIndex
  */
 export const createPayloadIndex: typeof CollectionsService["method"]["createPayloadIndex"];
 /**
- * Removes a payload field's index from an existing collection.
+ * Removes a payload field's index from an existing collection. Without
+ * `wait`, returns once the request is accepted.
  *
  * @generated from rpc qdrant.serverless.CollectionsService.DeletePayloadIndex
  */
