@@ -103,6 +103,17 @@ extend google.protobuf.MethodOptions {
   bool interactive_only = 50012;
 }
 
+// The extension for marking a message field as atomic in an update mask.
+// Use it on a message field whose subfields are only valid together, so a
+// partial update must replace the whole value rather than merge part of it.
+extend google.protobuf.FieldOptions {
+  // When true, an update_mask may name this message field only as a whole.
+  // The API gateway rejects any path below it (for example "field.subfield")
+  // with INVALID_ARGUMENT before merging the update.
+  // When false or unset, paths below the field are allowed.
+  bool atomic_update = 50001;
+}
+
 // The extension for declaring the unit of a numeric or time-series field.
 // It is descriptor metadata only and does not change the wire format.
 extend google.protobuf.FieldOptions {
