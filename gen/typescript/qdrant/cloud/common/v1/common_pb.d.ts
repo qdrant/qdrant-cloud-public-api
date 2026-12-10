@@ -1087,6 +1087,16 @@ export declare const patch_source: GenExtension<MethodOptions, PatchSource>;
 export declare const interactive_only: GenExtension<MethodOptions, boolean>;
 
 /**
+ * When true, an update_mask may name this message field only as a whole.
+ * The API gateway rejects any path below it (for example "field.subfield")
+ * with INVALID_ARGUMENT before merging the update.
+ * When false or unset, paths below the field are allowed.
+ *
+ * @generated from extension: bool atomic_update = 50001;
+ */
+export declare const atomic_update: GenExtension<FieldOptions, boolean>;
+
+/**
  * The unit of this field's numeric value. For repeated Metric fields it is
  * the unit of Metric.value. For metric overview messages (for example
  * ClusterMetricOverview or SpaceMetricOverview) it is the unit of their

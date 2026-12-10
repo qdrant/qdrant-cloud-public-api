@@ -1659,6 +1659,14 @@ var file_qdrant_cloud_common_v1_common_proto_extTypes = []protoimpl.ExtensionInf
 	},
 	{
 		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
+		ExtensionType: (*bool)(nil),
+		Field:         50001,
+		Name:          "qdrant.cloud.common.v1.atomic_update",
+		Tag:           "varint,50001,opt,name=atomic_update",
+		Filename:      "qdrant/cloud/common/v1/common.proto",
+	},
+	{
+		ExtendedType:  (*descriptorpb.FieldOptions)(nil),
 		ExtensionType: (*Unit)(nil),
 		Field:         50013,
 		Name:          "qdrant.cloud.common.v1.unit",
@@ -1730,13 +1738,20 @@ var (
 
 // Extension fields to descriptorpb.FieldOptions.
 var (
+	// When true, an update_mask may name this message field only as a whole.
+	// The API gateway rejects any path below it (for example "field.subfield")
+	// with INVALID_ARGUMENT before merging the update.
+	// When false or unset, paths below the field are allowed.
+	//
+	// optional bool atomic_update = 50001;
+	E_AtomicUpdate = &file_qdrant_cloud_common_v1_common_proto_extTypes[10]
 	// The unit of this field's numeric value. For repeated Metric fields it is
 	// the unit of Metric.value. For metric overview messages (for example
 	// ClusterMetricOverview or SpaceMetricOverview) it is the unit of their
 	// IntervalAverage values.
 	//
 	// optional qdrant.cloud.common.v1.Unit unit = 50013;
-	E_Unit = &file_qdrant_cloud_common_v1_common_proto_extTypes[10]
+	E_Unit = &file_qdrant_cloud_common_v1_common_proto_extTypes[11]
 )
 
 var File_qdrant_cloud_common_v1_common_proto protoreflect.FileDescriptor
@@ -1893,7 +1908,8 @@ const file_qdrant_cloud_common_v1_common_proto_rawDesc = "" +
 	"\vapi_version\x12\x1f.google.protobuf.ServiceOptions\x18؆\x03 \x01(\v2\x1f.qdrant.cloud.common.v1.VersionR\n" +
 	"apiVersion\x88\x01\x01:k\n" +
 	"\fpatch_source\x12\x1e.google.protobuf.MethodOptions\x18ن\x03 \x01(\v2#.qdrant.cloud.common.v1.PatchSourceR\vpatchSource\x88\x01\x01:K\n" +
-	"\x10interactive_only\x12\x1e.google.protobuf.MethodOptions\x18܆\x03 \x01(\bR\x0finteractiveOnly:`\n" +
+	"\x10interactive_only\x12\x1e.google.protobuf.MethodOptions\x18܆\x03 \x01(\bR\x0finteractiveOnly:D\n" +
+	"\ratomic_update\x12\x1d.google.protobuf.FieldOptions\x18ц\x03 \x01(\bR\fatomicUpdate:`\n" +
 	"\x04unit\x12\x1d.google.protobuf.FieldOptions\x18݆\x03 \x01(\x0e2\x1c.qdrant.cloud.common.v1.UnitB\n" +
 	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x04unit\x88\x01\x01B\xf6\x01\n" +
 	"\x1acom.qdrant.cloud.common.v1B\vCommonProtoP\x01ZPgithub.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/common/v1;commonv1\xa2\x02\x03QCC\xaa\x02\x16Qdrant.Cloud.Common.V1\xca\x02\x16Qdrant\\Cloud\\Common\\V1\xe2\x02\"Qdrant\\Cloud\\Common\\V1\\GPBMetadata\xea\x02\x19Qdrant::Cloud::Common::V1b\x06proto3"
@@ -1967,16 +1983,17 @@ var file_qdrant_cloud_common_v1_common_proto_depIdxs = []int32{
 	24, // 23: qdrant.cloud.common.v1.api_version:extendee -> google.protobuf.ServiceOptions
 	23, // 24: qdrant.cloud.common.v1.patch_source:extendee -> google.protobuf.MethodOptions
 	23, // 25: qdrant.cloud.common.v1.interactive_only:extendee -> google.protobuf.MethodOptions
-	25, // 26: qdrant.cloud.common.v1.unit:extendee -> google.protobuf.FieldOptions
-	1,  // 27: qdrant.cloud.common.v1.supported_actor_types:type_name -> qdrant.cloud.common.v1.ActorType
-	9,  // 28: qdrant.cloud.common.v1.log_fields:type_name -> qdrant.cloud.common.v1.LogField
-	10, // 29: qdrant.cloud.common.v1.api_version:type_name -> qdrant.cloud.common.v1.Version
-	7,  // 30: qdrant.cloud.common.v1.patch_source:type_name -> qdrant.cloud.common.v1.PatchSource
-	0,  // 31: qdrant.cloud.common.v1.unit:type_name -> qdrant.cloud.common.v1.Unit
-	32, // [32:32] is the sub-list for method output_type
-	32, // [32:32] is the sub-list for method input_type
-	27, // [27:32] is the sub-list for extension type_name
-	16, // [16:27] is the sub-list for extension extendee
+	25, // 26: qdrant.cloud.common.v1.atomic_update:extendee -> google.protobuf.FieldOptions
+	25, // 27: qdrant.cloud.common.v1.unit:extendee -> google.protobuf.FieldOptions
+	1,  // 28: qdrant.cloud.common.v1.supported_actor_types:type_name -> qdrant.cloud.common.v1.ActorType
+	9,  // 29: qdrant.cloud.common.v1.log_fields:type_name -> qdrant.cloud.common.v1.LogField
+	10, // 30: qdrant.cloud.common.v1.api_version:type_name -> qdrant.cloud.common.v1.Version
+	7,  // 31: qdrant.cloud.common.v1.patch_source:type_name -> qdrant.cloud.common.v1.PatchSource
+	0,  // 32: qdrant.cloud.common.v1.unit:type_name -> qdrant.cloud.common.v1.Unit
+	33, // [33:33] is the sub-list for method output_type
+	33, // [33:33] is the sub-list for method input_type
+	28, // [28:33] is the sub-list for extension type_name
+	16, // [16:28] is the sub-list for extension extendee
 	0,  // [0:16] is the sub-list for field type_name
 }
 
@@ -2003,7 +2020,7 @@ func file_qdrant_cloud_common_v1_common_proto_init() {
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_qdrant_cloud_common_v1_common_proto_rawDesc), len(file_qdrant_cloud_common_v1_common_proto_rawDesc)),
 			NumEnums:      7,
 			NumMessages:   16,
-			NumExtensions: 11,
+			NumExtensions: 12,
 			NumServices:   0,
 		},
 		GoTypes:           file_qdrant_cloud_common_v1_common_proto_goTypes,
