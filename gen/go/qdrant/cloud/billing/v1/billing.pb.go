@@ -9,11 +9,13 @@ package billingv1
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "github.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/common/v1"
+	_ "github.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/event/v1"
 	_ "github.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/facade/mcp/v1"
 	_ "github.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/facade/v1"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -1348,11 +1350,414 @@ func (x *ListBillingAccountChildrenResponse) GetChildAccountIds() []string {
 	return nil
 }
 
+// GetBillingProfileRequest is the request for the GetBillingProfile RPC.
+type GetBillingProfileRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The identifier of the billing account (in GUID format).
+	// This is a required field.
+	AccountId     string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBillingProfileRequest) Reset() {
+	*x = GetBillingProfileRequest{}
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBillingProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBillingProfileRequest) ProtoMessage() {}
+
+func (x *GetBillingProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBillingProfileRequest.ProtoReflect.Descriptor instead.
+func (*GetBillingProfileRequest) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_billing_v1_billing_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *GetBillingProfileRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+// GetBillingProfileResponse is the response from the GetBillingProfile RPC.
+type GetBillingProfileResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The billing profile.
+	BillingProfile *BillingProfile `protobuf:"bytes,1,opt,name=billing_profile,json=billingProfile,proto3" json:"billing_profile,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetBillingProfileResponse) Reset() {
+	*x = GetBillingProfileResponse{}
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBillingProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBillingProfileResponse) ProtoMessage() {}
+
+func (x *GetBillingProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBillingProfileResponse.ProtoReflect.Descriptor instead.
+func (*GetBillingProfileResponse) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_billing_v1_billing_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *GetBillingProfileResponse) GetBillingProfile() *BillingProfile {
+	if x != nil {
+		return x.BillingProfile
+	}
+	return nil
+}
+
+// UpdateBillingProfileRequest is the request for the UpdateBillingProfile RPC.
+type UpdateBillingProfileRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The billing profile to write.
+	// This is a required field.
+	BillingProfile *BillingProfile `protobuf:"bytes,1,opt,name=billing_profile,json=billingProfile,proto3" json:"billing_profile,omitempty"`
+	// Optional mask of fields to update. When set, only the fields listed in
+	// the mask are updated; all other fields keep their current values on the
+	// server. The address is masked as a whole, with the path `address`.
+	// Field paths reference the resource (BillingProfile) message, not the
+	// request envelope.
+	// When unset or empty, the request is treated as a full-resource
+	// replacement.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateBillingProfileRequest) Reset() {
+	*x = UpdateBillingProfileRequest{}
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBillingProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBillingProfileRequest) ProtoMessage() {}
+
+func (x *UpdateBillingProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBillingProfileRequest.ProtoReflect.Descriptor instead.
+func (*UpdateBillingProfileRequest) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_billing_v1_billing_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *UpdateBillingProfileRequest) GetBillingProfile() *BillingProfile {
+	if x != nil {
+		return x.BillingProfile
+	}
+	return nil
+}
+
+func (x *UpdateBillingProfileRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+// UpdateBillingProfileResponse is the response from the UpdateBillingProfile RPC.
+type UpdateBillingProfileResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The billing profile as written.
+	BillingProfile *BillingProfile `protobuf:"bytes,1,opt,name=billing_profile,json=billingProfile,proto3" json:"billing_profile,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *UpdateBillingProfileResponse) Reset() {
+	*x = UpdateBillingProfileResponse{}
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateBillingProfileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateBillingProfileResponse) ProtoMessage() {}
+
+func (x *UpdateBillingProfileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateBillingProfileResponse.ProtoReflect.Descriptor instead.
+func (*UpdateBillingProfileResponse) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_billing_v1_billing_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *UpdateBillingProfileResponse) GetBillingProfile() *BillingProfile {
+	if x != nil {
+		return x.BillingProfile
+	}
+	return nil
+}
+
+// BillingProfile is who a billing account is billed as.
+type BillingProfile struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The identifier of the billing account (in GUID format).
+	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// The legal name printed on invoices.
+	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// The billing email.
+	Email string `protobuf:"bytes,3,opt,name=email,proto3" json:"email,omitempty"`
+	// The billing address. Written as a whole.
+	// Unset when the profile has no address.
+	Address *BillingProfileAddress `protobuf:"bytes,4,opt,name=address,proto3" json:"address,omitempty"`
+	// The Tax ID. Needs an address country with a known tax type.
+	TaxId         string `protobuf:"bytes,5,opt,name=tax_id,json=taxId,proto3" json:"tax_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BillingProfile) Reset() {
+	*x = BillingProfile{}
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BillingProfile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BillingProfile) ProtoMessage() {}
+
+func (x *BillingProfile) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BillingProfile.ProtoReflect.Descriptor instead.
+func (*BillingProfile) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_billing_v1_billing_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *BillingProfile) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *BillingProfile) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BillingProfile) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *BillingProfile) GetAddress() *BillingProfileAddress {
+	if x != nil {
+		return x.Address
+	}
+	return nil
+}
+
+func (x *BillingProfile) GetTaxId() string {
+	if x != nil {
+		return x.TaxId
+	}
+	return ""
+}
+
+// BillingProfileAddress is the postal address of a billing profile.
+type BillingProfileAddress struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The first line of the billing address.
+	// This is a required field.
+	Line1 string `protobuf:"bytes,1,opt,name=line1,proto3" json:"line1,omitempty"`
+	// The second line of the billing address.
+	// This is an optional field.
+	Line2 *string `protobuf:"bytes,2,opt,name=line2,proto3,oneof" json:"line2,omitempty"`
+	// The city of the billing address.
+	// This is an optional field.
+	City *string `protobuf:"bytes,3,opt,name=city,proto3,oneof" json:"city,omitempty"`
+	// The state or province of the billing address.
+	// This is an optional field.
+	State *string `protobuf:"bytes,4,opt,name=state,proto3,oneof" json:"state,omitempty"`
+	// The postal code of the billing address.
+	// This is an optional field.
+	PostalCode *string `protobuf:"bytes,5,opt,name=postal_code,json=postalCode,proto3,oneof" json:"postal_code,omitempty"`
+	// The country of the billing address.
+	// The format should be a two-letter country code ISO 3166-1 alpha-2
+	// see https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2.
+	Country string `protobuf:"bytes,6,opt,name=country,proto3" json:"country,omitempty"`
+	// Indicates if the country supports tax.
+	// This is an read-only field, and filled out by the system.
+	TaxSupportedCountry *bool `protobuf:"varint,7,opt,name=tax_supported_country,json=taxSupportedCountry,proto3,oneof" json:"tax_supported_country,omitempty"`
+	// The address formatted for display on a single line, in the order and
+	// format of its country, ending with the country name.
+	// This is an read-only field, and filled out by the system.
+	FormattedAddress *string `protobuf:"bytes,8,opt,name=formatted_address,json=formattedAddress,proto3,oneof" json:"formatted_address,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *BillingProfileAddress) Reset() {
+	*x = BillingProfileAddress{}
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BillingProfileAddress) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BillingProfileAddress) ProtoMessage() {}
+
+func (x *BillingProfileAddress) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_billing_v1_billing_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BillingProfileAddress.ProtoReflect.Descriptor instead.
+func (*BillingProfileAddress) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_billing_v1_billing_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *BillingProfileAddress) GetLine1() string {
+	if x != nil {
+		return x.Line1
+	}
+	return ""
+}
+
+func (x *BillingProfileAddress) GetLine2() string {
+	if x != nil && x.Line2 != nil {
+		return *x.Line2
+	}
+	return ""
+}
+
+func (x *BillingProfileAddress) GetCity() string {
+	if x != nil && x.City != nil {
+		return *x.City
+	}
+	return ""
+}
+
+func (x *BillingProfileAddress) GetState() string {
+	if x != nil && x.State != nil {
+		return *x.State
+	}
+	return ""
+}
+
+func (x *BillingProfileAddress) GetPostalCode() string {
+	if x != nil && x.PostalCode != nil {
+		return *x.PostalCode
+	}
+	return ""
+}
+
+func (x *BillingProfileAddress) GetCountry() string {
+	if x != nil {
+		return x.Country
+	}
+	return ""
+}
+
+func (x *BillingProfileAddress) GetTaxSupportedCountry() bool {
+	if x != nil && x.TaxSupportedCountry != nil {
+		return *x.TaxSupportedCountry
+	}
+	return false
+}
+
+func (x *BillingProfileAddress) GetFormattedAddress() string {
+	if x != nil && x.FormattedAddress != nil {
+		return *x.FormattedAddress
+	}
+	return ""
+}
+
 var File_qdrant_cloud_billing_v1_billing_proto protoreflect.FileDescriptor
 
 const file_qdrant_cloud_billing_v1_billing_proto_rawDesc = "" +
 	"\n" +
-	"%qdrant/cloud/billing/v1/billing.proto\x12\x17qdrant.cloud.billing.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#qdrant/cloud/common/v1/common.proto\x1a,qdrant/cloud/facade/mcp/v1/mcp_options.proto\x1a+qdrant/cloud/facade/v1/facade_options.proto\">\n" +
+	"%qdrant/cloud/billing/v1/billing.proto\x12\x17qdrant.cloud.billing.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/api/field_behavior.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#qdrant/cloud/common/v1/common.proto\x1a\"qdrant/cloud/event/v1/events.proto\x1a,qdrant/cloud/facade/mcp/v1/mcp_options.proto\x1a+qdrant/cloud/facade/v1/facade_options.proto\">\n" +
 	"\x13ListInvoicesRequest\x12'\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\"N\n" +
@@ -1466,14 +1871,54 @@ const file_qdrant_cloud_billing_v1_billing_proto_rawDesc = "" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\"_\n" +
 	"\"ListBillingAccountChildrenResponse\x129\n" +
 	"\x11child_account_ids\x18\x01 \x03(\tB\r\xbaH\n" +
-	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\x0fchildAccountIds*\xb6\x01\n" +
+	"\x92\x01\a\"\x05r\x03\xb0\x01\x01R\x0fchildAccountIds\"C\n" +
+	"\x18GetBillingProfileRequest\x12'\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\"u\n" +
+	"\x19GetBillingProfileResponse\x12X\n" +
+	"\x0fbilling_profile\x18\x01 \x01(\v2'.qdrant.cloud.billing.v1.BillingProfileB\x06\xbaH\x03\xc8\x01\x01R\x0ebillingProfile\"\xb4\x01\n" +
+	"\x1bUpdateBillingProfileRequest\x12X\n" +
+	"\x0fbilling_profile\x18\x01 \x01(\v2'.qdrant.cloud.billing.v1.BillingProfileB\x06\xbaH\x03\xc8\x01\x01R\x0ebillingProfile\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\"x\n" +
+	"\x1cUpdateBillingProfileResponse\x12X\n" +
+	"\x0fbilling_profile\x18\x01 \x01(\v2'.qdrant.cloud.billing.v1.BillingProfileB\x06\xbaH\x03\xc8\x01\x01R\x0ebillingProfile\"\xe4\x01\n" +
+	"\x0eBillingProfile\x12'\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12\x1e\n" +
+	"\x04name\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\x04name\x12\x1f\n" +
+	"\x05email\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01`\x01R\x05email\x12H\n" +
+	"\aaddress\x18\x04 \x01(\v2..qdrant.cloud.billing.v1.BillingProfileAddressR\aaddress\x12\x1e\n" +
+	"\x06tax_id\x18\x05 \x01(\tB\a\xbaH\x04r\x02\x18@R\x05taxId\"\xe5\x03\n" +
+	"\x15BillingProfileAddress\x12 \n" +
+	"\x05line1\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\x05line1\x12%\n" +
+	"\x05line2\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x02H\x00R\x05line2\x88\x01\x01\x12#\n" +
+	"\x04city\x18\x03 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01H\x01R\x04city\x88\x01\x01\x12%\n" +
+	"\x05state\x18\x04 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01H\x02R\x05state\x88\x01\x01\x12/\n" +
+	"\vpostal_code\x18\x05 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18 H\x03R\n" +
+	"postalCode\x88\x01\x01\x12+\n" +
+	"\acountry\x18\x06 \x01(\tB\x11\xbaH\x0er\f2\n" +
+	"^[A-Z]{2}$R\acountry\x12=\n" +
+	"\x15tax_supported_country\x18\a \x01(\bB\x04\xe2A\x01\x03H\x04R\x13taxSupportedCountry\x88\x01\x01\x12=\n" +
+	"\x11formatted_address\x18\b \x01(\tB\v\xe2A\x01\x03\xbaH\x04r\x02\x10\x01H\x05R\x10formattedAddress\x88\x01\x01B\b\n" +
+	"\x06_line2B\a\n" +
+	"\x05_cityB\b\n" +
+	"\x06_stateB\x0e\n" +
+	"\f_postal_codeB\x18\n" +
+	"\x16_tax_supported_countryB\x14\n" +
+	"\x12_formatted_address*\xb6\x01\n" +
 	"\rInvoiceStatus\x12\x1e\n" +
 	"\x1aINVOICE_STATUS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14INVOICE_STATUS_DRAFT\x10\x01\x12\x17\n" +
 	"\x13INVOICE_STATUS_OPEN\x10\x02\x12\x17\n" +
 	"\x13INVOICE_STATUS_VOID\x10\x03\x12\x17\n" +
 	"\x13INVOICE_STATUS_PAID\x10\x04\x12 \n" +
-	"\x1cINVOICE_STATUS_UNCOLLECTIBLE\x10\x052\xcc\x11\n" +
+	"\x1cINVOICE_STATUS_UNCOLLECTIBLE\x10\x052\xb7\x1d\n" +
 	"\x0eBillingService\x12\xa6\x02\n" +
 	"\fListInvoices\x12,.qdrant.cloud.billing.v1.ListInvoicesRequest\x1a-.qdrant.cloud.billing.v1.ListInvoicesResponse\"\xb8\x01\x8a\xb5\x18\x18read:payment_information\x8a\xb2\x19O\n" +
 	">Lists all invoices for the account identified by the given ID.\x12\rList invoices\xaa\xb8\x19\x0f\n" +
@@ -1492,7 +1937,22 @@ const file_qdrant_cloud_billing_v1_billing_proto_rawDesc = "" +
 	"\x1aget_billing_account_parent\x82\xd3\xe4\x93\x02.\x12,/api/billing/v1/accounts/{account_id}/parent\x12\xbd\x03\n" +
 	"\x1aListBillingAccountChildren\x12:.qdrant.cloud.billing.v1.ListBillingAccountChildrenRequest\x1a;.qdrant.cloud.billing.v1.ListBillingAccountChildrenResponse\"\xa5\x02\x8a\xb5\x18\x18read:payment_information\x8a\xb2\x19\xab\x01\n" +
 	"\x89\x01Lists all child accounts for the billing parent account identified by the given ID. Returns an empty list if the account has no children.\x12\x1dList billing account children\xaa\xb8\x19\x1f\n" +
-	"\x1dlist_billing_account_children\x82\xd3\xe4\x93\x020\x12./api/billing/v1/accounts/{account_id}/children\x1a\x06µ\x18\x02\b\x01B\xfe\x01\n" +
+	"\x1dlist_billing_account_children\x82\xd3\xe4\x93\x020\x12./api/billing/v1/accounts/{account_id}/children\x12\xb9\x03\n" +
+	"\x11GetBillingProfile\x121.qdrant.cloud.billing.v1.GetBillingProfileRequest\x1a2.qdrant.cloud.billing.v1.GetBillingProfileResponse\"\xbc\x02\x8a\xb5\x18\x18read:payment_information\xba\xb5\x18\x18\n" +
+	"\n" +
+	"account_id\x12\n" +
+	"account_id\x8a\xb2\x19\xb1\x01\n" +
+	"\x99\x01Returns the billing profile (name, email, address and tax ID) of the billing account identified by the given account ID. Child accounts are not accepted.\x12\x13Get billing profile\xaa\xb8\x19\x15\n" +
+	"\x13get_billing_profile\x82\xd3\xe4\x93\x02/\x12-/api/billing/v1/accounts/{account_id}/profile\x12\xac\b\n" +
+	"\x14UpdateBillingProfile\x124.qdrant.cloud.billing.v1.UpdateBillingProfileRequest\x1a5.qdrant.cloud.billing.v1.UpdateBillingProfileResponse\"\xa6\a\x8a\xb5\x18\x19write:payment_information\x92\xb5\x18\x1abilling_profile.account_id\xba\xb5\x18(\n" +
+	"\n" +
+	"account_id\x12\x1abilling_profile.account_idʵ\x18\x87\x01\n" +
+	"9/qdrant.cloud.billing.v1.BillingService/GetBillingProfile\x12(\n" +
+	"\n" +
+	"account_id\x12\x1abilling_profile.account_id\x1a\x0fbilling_profile\"\x0fbilling_profile\xca\xf3\x18o\b\x02\x12\x0fbilling-profile\"\x1ereq.billing_profile.account_id*:/accounts/{req.billing_profile.account_id}/billing-profile\x8a\xb2\x19\xb6\x01\n" +
+	"\x99\x01Updates the billing profile (name, email, address and tax ID) of the billing account identified by the given account ID. Child accounts are not accepted.\x12\x16Update billing profile8\x01\xaa\xb8\x19\xb8\x02\n" +
+	"\x16update_billing_profile\x1a\x9d\x02\n" +
+	"\x16Update billing profile\x12\x82\x02An AI agent wants to update the billing profile of account {req.billing_profile.account_id}. The name, email, address and tax ID are used on future invoices and for tax. Without an update mask, or with tax_id in it, sending no tax ID removes the current one.\x82\xd3\xe4\x93\x02B:\x01*\x1a=/api/billing/v1/accounts/{billing_profile.account_id}/profile\x1a\x06µ\x18\x02\b\x01B\xfe\x01\n" +
 	"\x1bcom.qdrant.cloud.billing.v1B\fBillingProtoP\x01ZRgithub.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/billing/v1;billingv1\xa2\x02\x03QCB\xaa\x02\x17Qdrant.Cloud.Billing.V1\xca\x02\x17Qdrant\\Cloud\\Billing\\V1\xe2\x02#Qdrant\\Cloud\\Billing\\V1\\GPBMetadata\xea\x02\x1aQdrant::Cloud::Billing::V1b\x06proto3"
 
 var (
@@ -1508,7 +1968,7 @@ func file_qdrant_cloud_billing_v1_billing_proto_rawDescGZIP() []byte {
 }
 
 var file_qdrant_cloud_billing_v1_billing_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_qdrant_cloud_billing_v1_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_qdrant_cloud_billing_v1_billing_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_qdrant_cloud_billing_v1_billing_proto_goTypes = []any{
 	(InvoiceStatus)(0),                         // 0: qdrant.cloud.billing.v1.InvoiceStatus
 	(*ListInvoicesRequest)(nil),                // 1: qdrant.cloud.billing.v1.ListInvoicesRequest
@@ -1530,44 +1990,60 @@ var file_qdrant_cloud_billing_v1_billing_proto_goTypes = []any{
 	(*GetBillingAccountParentResponse)(nil),    // 17: qdrant.cloud.billing.v1.GetBillingAccountParentResponse
 	(*ListBillingAccountChildrenRequest)(nil),  // 18: qdrant.cloud.billing.v1.ListBillingAccountChildrenRequest
 	(*ListBillingAccountChildrenResponse)(nil), // 19: qdrant.cloud.billing.v1.ListBillingAccountChildrenResponse
-	(*timestamppb.Timestamp)(nil),              // 20: google.protobuf.Timestamp
+	(*GetBillingProfileRequest)(nil),           // 20: qdrant.cloud.billing.v1.GetBillingProfileRequest
+	(*GetBillingProfileResponse)(nil),          // 21: qdrant.cloud.billing.v1.GetBillingProfileResponse
+	(*UpdateBillingProfileRequest)(nil),        // 22: qdrant.cloud.billing.v1.UpdateBillingProfileRequest
+	(*UpdateBillingProfileResponse)(nil),       // 23: qdrant.cloud.billing.v1.UpdateBillingProfileResponse
+	(*BillingProfile)(nil),                     // 24: qdrant.cloud.billing.v1.BillingProfile
+	(*BillingProfileAddress)(nil),              // 25: qdrant.cloud.billing.v1.BillingProfileAddress
+	(*timestamppb.Timestamp)(nil),              // 26: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),              // 27: google.protobuf.FieldMask
 }
 var file_qdrant_cloud_billing_v1_billing_proto_depIdxs = []int32{
 	5,  // 0: qdrant.cloud.billing.v1.ListInvoicesResponse.items:type_name -> qdrant.cloud.billing.v1.Invoice
 	6,  // 1: qdrant.cloud.billing.v1.ListDiscountsResponse.items:type_name -> qdrant.cloud.billing.v1.Discount
-	20, // 2: qdrant.cloud.billing.v1.Invoice.created_at:type_name -> google.protobuf.Timestamp
+	26, // 2: qdrant.cloud.billing.v1.Invoice.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 3: qdrant.cloud.billing.v1.Invoice.status:type_name -> qdrant.cloud.billing.v1.InvoiceStatus
-	20, // 4: qdrant.cloud.billing.v1.Invoice.paid_at:type_name -> google.protobuf.Timestamp
-	20, // 5: qdrant.cloud.billing.v1.Invoice.payment_failed_at:type_name -> google.protobuf.Timestamp
+	26, // 4: qdrant.cloud.billing.v1.Invoice.paid_at:type_name -> google.protobuf.Timestamp
+	26, // 5: qdrant.cloud.billing.v1.Invoice.payment_failed_at:type_name -> google.protobuf.Timestamp
 	7,  // 6: qdrant.cloud.billing.v1.Discount.percentage:type_name -> qdrant.cloud.billing.v1.DiscountPercentage
 	8,  // 7: qdrant.cloud.billing.v1.Discount.fixed:type_name -> qdrant.cloud.billing.v1.DiscountFixed
-	20, // 8: qdrant.cloud.billing.v1.Discount.valid_from:type_name -> google.protobuf.Timestamp
-	20, // 9: qdrant.cloud.billing.v1.Discount.valid_until:type_name -> google.protobuf.Timestamp
+	26, // 8: qdrant.cloud.billing.v1.Discount.valid_from:type_name -> google.protobuf.Timestamp
+	26, // 9: qdrant.cloud.billing.v1.Discount.valid_until:type_name -> google.protobuf.Timestamp
 	12, // 10: qdrant.cloud.billing.v1.ListCreditContractsResponse.items:type_name -> qdrant.cloud.billing.v1.CreditContract
 	11, // 11: qdrant.cloud.billing.v1.ListCreditContractsResponse.consumption_history:type_name -> qdrant.cloud.billing.v1.MonthlyCreditConsumption
-	20, // 12: qdrant.cloud.billing.v1.CreditContract.active_from:type_name -> google.protobuf.Timestamp
-	20, // 13: qdrant.cloud.billing.v1.CreditContract.active_to:type_name -> google.protobuf.Timestamp
-	20, // 14: qdrant.cloud.billing.v1.CreditContract.exhausted_at:type_name -> google.protobuf.Timestamp
+	26, // 12: qdrant.cloud.billing.v1.CreditContract.active_from:type_name -> google.protobuf.Timestamp
+	26, // 13: qdrant.cloud.billing.v1.CreditContract.active_to:type_name -> google.protobuf.Timestamp
+	26, // 14: qdrant.cloud.billing.v1.CreditContract.exhausted_at:type_name -> google.protobuf.Timestamp
 	15, // 15: qdrant.cloud.billing.v1.ListCommitmentsResponse.items:type_name -> qdrant.cloud.billing.v1.Commitment
-	20, // 16: qdrant.cloud.billing.v1.Commitment.active_from:type_name -> google.protobuf.Timestamp
-	20, // 17: qdrant.cloud.billing.v1.Commitment.active_to:type_name -> google.protobuf.Timestamp
-	1,  // 18: qdrant.cloud.billing.v1.BillingService.ListInvoices:input_type -> qdrant.cloud.billing.v1.ListInvoicesRequest
-	3,  // 19: qdrant.cloud.billing.v1.BillingService.ListDiscounts:input_type -> qdrant.cloud.billing.v1.ListDiscountsRequest
-	9,  // 20: qdrant.cloud.billing.v1.BillingService.ListCreditContracts:input_type -> qdrant.cloud.billing.v1.ListCreditContractsRequest
-	13, // 21: qdrant.cloud.billing.v1.BillingService.ListCommitments:input_type -> qdrant.cloud.billing.v1.ListCommitmentsRequest
-	16, // 22: qdrant.cloud.billing.v1.BillingService.GetBillingAccountParent:input_type -> qdrant.cloud.billing.v1.GetBillingAccountParentRequest
-	18, // 23: qdrant.cloud.billing.v1.BillingService.ListBillingAccountChildren:input_type -> qdrant.cloud.billing.v1.ListBillingAccountChildrenRequest
-	2,  // 24: qdrant.cloud.billing.v1.BillingService.ListInvoices:output_type -> qdrant.cloud.billing.v1.ListInvoicesResponse
-	4,  // 25: qdrant.cloud.billing.v1.BillingService.ListDiscounts:output_type -> qdrant.cloud.billing.v1.ListDiscountsResponse
-	10, // 26: qdrant.cloud.billing.v1.BillingService.ListCreditContracts:output_type -> qdrant.cloud.billing.v1.ListCreditContractsResponse
-	14, // 27: qdrant.cloud.billing.v1.BillingService.ListCommitments:output_type -> qdrant.cloud.billing.v1.ListCommitmentsResponse
-	17, // 28: qdrant.cloud.billing.v1.BillingService.GetBillingAccountParent:output_type -> qdrant.cloud.billing.v1.GetBillingAccountParentResponse
-	19, // 29: qdrant.cloud.billing.v1.BillingService.ListBillingAccountChildren:output_type -> qdrant.cloud.billing.v1.ListBillingAccountChildrenResponse
-	24, // [24:30] is the sub-list for method output_type
-	18, // [18:24] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	26, // 16: qdrant.cloud.billing.v1.Commitment.active_from:type_name -> google.protobuf.Timestamp
+	26, // 17: qdrant.cloud.billing.v1.Commitment.active_to:type_name -> google.protobuf.Timestamp
+	24, // 18: qdrant.cloud.billing.v1.GetBillingProfileResponse.billing_profile:type_name -> qdrant.cloud.billing.v1.BillingProfile
+	24, // 19: qdrant.cloud.billing.v1.UpdateBillingProfileRequest.billing_profile:type_name -> qdrant.cloud.billing.v1.BillingProfile
+	27, // 20: qdrant.cloud.billing.v1.UpdateBillingProfileRequest.update_mask:type_name -> google.protobuf.FieldMask
+	24, // 21: qdrant.cloud.billing.v1.UpdateBillingProfileResponse.billing_profile:type_name -> qdrant.cloud.billing.v1.BillingProfile
+	25, // 22: qdrant.cloud.billing.v1.BillingProfile.address:type_name -> qdrant.cloud.billing.v1.BillingProfileAddress
+	1,  // 23: qdrant.cloud.billing.v1.BillingService.ListInvoices:input_type -> qdrant.cloud.billing.v1.ListInvoicesRequest
+	3,  // 24: qdrant.cloud.billing.v1.BillingService.ListDiscounts:input_type -> qdrant.cloud.billing.v1.ListDiscountsRequest
+	9,  // 25: qdrant.cloud.billing.v1.BillingService.ListCreditContracts:input_type -> qdrant.cloud.billing.v1.ListCreditContractsRequest
+	13, // 26: qdrant.cloud.billing.v1.BillingService.ListCommitments:input_type -> qdrant.cloud.billing.v1.ListCommitmentsRequest
+	16, // 27: qdrant.cloud.billing.v1.BillingService.GetBillingAccountParent:input_type -> qdrant.cloud.billing.v1.GetBillingAccountParentRequest
+	18, // 28: qdrant.cloud.billing.v1.BillingService.ListBillingAccountChildren:input_type -> qdrant.cloud.billing.v1.ListBillingAccountChildrenRequest
+	20, // 29: qdrant.cloud.billing.v1.BillingService.GetBillingProfile:input_type -> qdrant.cloud.billing.v1.GetBillingProfileRequest
+	22, // 30: qdrant.cloud.billing.v1.BillingService.UpdateBillingProfile:input_type -> qdrant.cloud.billing.v1.UpdateBillingProfileRequest
+	2,  // 31: qdrant.cloud.billing.v1.BillingService.ListInvoices:output_type -> qdrant.cloud.billing.v1.ListInvoicesResponse
+	4,  // 32: qdrant.cloud.billing.v1.BillingService.ListDiscounts:output_type -> qdrant.cloud.billing.v1.ListDiscountsResponse
+	10, // 33: qdrant.cloud.billing.v1.BillingService.ListCreditContracts:output_type -> qdrant.cloud.billing.v1.ListCreditContractsResponse
+	14, // 34: qdrant.cloud.billing.v1.BillingService.ListCommitments:output_type -> qdrant.cloud.billing.v1.ListCommitmentsResponse
+	17, // 35: qdrant.cloud.billing.v1.BillingService.GetBillingAccountParent:output_type -> qdrant.cloud.billing.v1.GetBillingAccountParentResponse
+	19, // 36: qdrant.cloud.billing.v1.BillingService.ListBillingAccountChildren:output_type -> qdrant.cloud.billing.v1.ListBillingAccountChildrenResponse
+	21, // 37: qdrant.cloud.billing.v1.BillingService.GetBillingProfile:output_type -> qdrant.cloud.billing.v1.GetBillingProfileResponse
+	23, // 38: qdrant.cloud.billing.v1.BillingService.UpdateBillingProfile:output_type -> qdrant.cloud.billing.v1.UpdateBillingProfileResponse
+	31, // [31:39] is the sub-list for method output_type
+	23, // [23:31] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_qdrant_cloud_billing_v1_billing_proto_init() }
@@ -1581,13 +2057,14 @@ func file_qdrant_cloud_billing_v1_billing_proto_init() {
 		(*Discount_Fixed)(nil),
 	}
 	file_qdrant_cloud_billing_v1_billing_proto_msgTypes[11].OneofWrappers = []any{}
+	file_qdrant_cloud_billing_v1_billing_proto_msgTypes[24].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_qdrant_cloud_billing_v1_billing_proto_rawDesc), len(file_qdrant_cloud_billing_v1_billing_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   19,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
