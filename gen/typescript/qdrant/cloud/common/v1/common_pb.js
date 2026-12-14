@@ -329,8 +329,8 @@ export const unit = /*@__PURE__*/
 
 /**
  * When true, an update_mask may name a field of this message type only as
- * a whole. The API gateway rejects any path below it (for example
- * "field.subfield") with INVALID_ARGUMENT.
+ * a whole. Any path below it (for example "field.subfield") is rejected
+ * with INVALID_ARGUMENT.
  * Naming the field replaces the stored value: fields left unset in the
  * request are cleared, not kept. If the field itself is unset, the stored
  * value is cleared.
