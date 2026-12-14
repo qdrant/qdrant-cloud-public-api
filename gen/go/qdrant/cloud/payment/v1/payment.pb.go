@@ -667,6 +667,8 @@ type UpdatePaymentMethodRequest struct {
 	// message, not the request envelope.
 	// When unset or empty, the request is treated as a full-resource
 	// replacement (the existing behavior).
+	// billing_address can only be named as a whole ("billing_address.city" is
+	// rejected), and replaces the stored address, clearing any unset fields.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1470,7 +1472,8 @@ func (x *RecordCloudMarketplaceEntitlementResponse) GetPaymentMethod() *PaymentM
 }
 
 // Represents a billing address for a payment method.
-// An update_mask must replace it as a whole.
+// An update_mask can only replace it as a whole: any field left unset (for
+// example line2 or state) is cleared.
 type BillingAddress struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The name of the person or entity associated with the billing address.

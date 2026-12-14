@@ -281,6 +281,8 @@ export declare type UpdatePaymentMethodRequest = Message<"qdrant.cloud.payment.v
    * message, not the request envelope.
    * When unset or empty, the request is treated as a full-resource
    * replacement (the existing behavior).
+   * billing_address can only be named as a whole ("billing_address.city" is
+   * rejected), and replaces the stored address, clearing any unset fields.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 3;
    */
@@ -307,6 +309,8 @@ export declare type UpdatePaymentMethodRequestValid = Message<"qdrant.cloud.paym
    * message, not the request envelope.
    * When unset or empty, the request is treated as a full-resource
    * replacement (the existing behavior).
+   * billing_address can only be named as a whole ("billing_address.city" is
+   * rejected), and replaces the stored address, clearing any unset fields.
    *
    * @generated from field: google.protobuf.FieldMask update_mask = 3;
    */
@@ -906,7 +910,8 @@ export declare const RecordCloudMarketplaceEntitlementResponseSchema: GenMessage
 
 /**
  * Represents a billing address for a payment method.
- * An update_mask must replace it as a whole.
+ * An update_mask can only replace it as a whole: any field left unset (for
+ * example line2 or state) is cleared.
  *
  * @generated from message qdrant.cloud.payment.v1.BillingAddress
  */

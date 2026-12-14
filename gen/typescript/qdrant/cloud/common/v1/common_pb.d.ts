@@ -1098,8 +1098,11 @@ export declare const unit: GenExtension<FieldOptions, Unit>;
 
 /**
  * When true, an update_mask may name a field of this message type only as
- * a whole. The API gateway rejects any path below such a field (for example
- * "field.subfield") with INVALID_ARGUMENT before merging the update.
+ * a whole. The API gateway rejects any path below it (for example
+ * "field.subfield") with INVALID_ARGUMENT.
+ * Naming the field replaces the stored value: fields left unset in the
+ * request are cleared, not kept. If the field itself is unset, the stored
+ * value is cleared.
  * When false or unset, paths below fields of this type are allowed.
  *
  * @generated from extension: bool atomic_update = 50014;
