@@ -604,7 +604,7 @@
           "readOnly": true
         }
       },
-      "description": "Represents a billing address for a payment method."
+      "description": "Represents a billing address for a payment method.\nAn update_mask must replace it as a whole."
     },
     "v1Card": {
       "type": "object",

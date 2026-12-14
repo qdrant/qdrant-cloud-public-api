@@ -4,7 +4,7 @@
 
 import type { GenEnum, GenExtension, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { FieldOptions, MethodOptions, ServiceOptions } from "@bufbuild/protobuf/wkt";
+import type { FieldOptions, MessageOptions, MethodOptions, ServiceOptions } from "@bufbuild/protobuf/wkt";
 
 /**
  * Describes the file qdrant/cloud/common/v1/common.proto.
@@ -1087,16 +1087,6 @@ export declare const patch_source: GenExtension<MethodOptions, PatchSource>;
 export declare const interactive_only: GenExtension<MethodOptions, boolean>;
 
 /**
- * When true, an update_mask may name this message field only as a whole.
- * The API gateway rejects any path below it (for example "field.subfield")
- * with INVALID_ARGUMENT before merging the update.
- * When false or unset, paths below the field are allowed.
- *
- * @generated from extension: bool atomic_update = 50001;
- */
-export declare const atomic_update: GenExtension<FieldOptions, boolean>;
-
-/**
  * The unit of this field's numeric value. For repeated Metric fields it is
  * the unit of Metric.value. For metric overview messages (for example
  * ClusterMetricOverview or SpaceMetricOverview) it is the unit of their
@@ -1105,4 +1095,14 @@ export declare const atomic_update: GenExtension<FieldOptions, boolean>;
  * @generated from extension: optional qdrant.cloud.common.v1.Unit unit = 50013;
  */
 export declare const unit: GenExtension<FieldOptions, Unit>;
+
+/**
+ * When true, an update_mask may name a field of this message type only as
+ * a whole. The API gateway rejects any path below such a field (for example
+ * "field.subfield") with INVALID_ARGUMENT before merging the update.
+ * When false or unset, paths below fields of this type are allowed.
+ *
+ * @generated from extension: bool atomic_update = 50014;
+ */
+export declare const atomic_update: GenExtension<MessageOptions, boolean>;
 

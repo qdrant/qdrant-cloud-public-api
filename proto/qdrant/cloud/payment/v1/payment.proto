@@ -562,7 +562,10 @@ enum StripeSetupIntentStatus {
 }
 
 // Represents a billing address for a payment method.
+// An update_mask must replace it as a whole.
 message BillingAddress {
+  option (qdrant.cloud.common.v1.atomic_update) = true;
+
   // The name of the person or entity associated with the billing address.
   string name = 1 [(buf.validate.field).string = {min_len: 1}];
   // The first line of the billing address.

@@ -906,6 +906,7 @@ export declare const RecordCloudMarketplaceEntitlementResponseSchema: GenMessage
 
 /**
  * Represents a billing address for a payment method.
+ * An update_mask must replace it as a whole.
  *
  * @generated from message qdrant.cloud.payment.v1.BillingAddress
  */
