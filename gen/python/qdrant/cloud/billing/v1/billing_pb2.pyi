@@ -2,8 +2,11 @@ import datetime
 
 from buf.validate import validate_pb2 as _validate_pb2
 from google.api import annotations_pb2 as _annotations_pb2
+from google.api import field_behavior_pb2 as _field_behavior_pb2
+from google.protobuf import field_mask_pb2 as _field_mask_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from qdrant.cloud.common.v1 import common_pb2 as _common_pb2
+from qdrant.cloud.event.v1 import events_pb2 as _events_pb2
 from qdrant.cloud.facade.mcp.v1 import mcp_options_pb2 as _mcp_options_pb2
 from qdrant.cloud.facade.v1 import facade_options_pb2 as _facade_options_pb2
 from google.protobuf.internal import containers as _containers
@@ -217,3 +220,63 @@ class ListBillingAccountChildrenResponse(_message.Message):
     CHILD_ACCOUNT_IDS_FIELD_NUMBER: _ClassVar[int]
     child_account_ids: _containers.RepeatedScalarFieldContainer[str]
     def __init__(self, child_account_ids: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class GetBillingProfileRequest(_message.Message):
+    __slots__ = ("account_id",)
+    ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
+    account_id: str
+    def __init__(self, account_id: _Optional[str] = ...) -> None: ...
+
+class GetBillingProfileResponse(_message.Message):
+    __slots__ = ("billing_profile",)
+    BILLING_PROFILE_FIELD_NUMBER: _ClassVar[int]
+    billing_profile: BillingProfile
+    def __init__(self, billing_profile: _Optional[_Union[BillingProfile, _Mapping]] = ...) -> None: ...
+
+class UpdateBillingProfileRequest(_message.Message):
+    __slots__ = ("billing_profile", "update_mask")
+    BILLING_PROFILE_FIELD_NUMBER: _ClassVar[int]
+    UPDATE_MASK_FIELD_NUMBER: _ClassVar[int]
+    billing_profile: BillingProfile
+    update_mask: _field_mask_pb2.FieldMask
+    def __init__(self, billing_profile: _Optional[_Union[BillingProfile, _Mapping]] = ..., update_mask: _Optional[_Union[_field_mask_pb2.FieldMask, _Mapping]] = ...) -> None: ...
+
+class UpdateBillingProfileResponse(_message.Message):
+    __slots__ = ("billing_profile",)
+    BILLING_PROFILE_FIELD_NUMBER: _ClassVar[int]
+    billing_profile: BillingProfile
+    def __init__(self, billing_profile: _Optional[_Union[BillingProfile, _Mapping]] = ...) -> None: ...
+
+class BillingProfile(_message.Message):
+    __slots__ = ("account_id", "name", "email", "address", "tax_id")
+    ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    EMAIL_FIELD_NUMBER: _ClassVar[int]
+    ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    TAX_ID_FIELD_NUMBER: _ClassVar[int]
+    account_id: str
+    name: str
+    email: str
+    address: BillingProfileAddress
+    tax_id: str
+    def __init__(self, account_id: _Optional[str] = ..., name: _Optional[str] = ..., email: _Optional[str] = ..., address: _Optional[_Union[BillingProfileAddress, _Mapping]] = ..., tax_id: _Optional[str] = ...) -> None: ...
+
+class BillingProfileAddress(_message.Message):
+    __slots__ = ("line1", "line2", "city", "state", "postal_code", "country", "tax_supported_country", "formatted_address")
+    LINE1_FIELD_NUMBER: _ClassVar[int]
+    LINE2_FIELD_NUMBER: _ClassVar[int]
+    CITY_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    POSTAL_CODE_FIELD_NUMBER: _ClassVar[int]
+    COUNTRY_FIELD_NUMBER: _ClassVar[int]
+    TAX_SUPPORTED_COUNTRY_FIELD_NUMBER: _ClassVar[int]
+    FORMATTED_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    line1: str
+    line2: str
+    city: str
+    state: str
+    postal_code: str
+    country: str
+    tax_supported_country: bool
+    formatted_address: str
+    def __init__(self, line1: _Optional[str] = ..., line2: _Optional[str] = ..., city: _Optional[str] = ..., state: _Optional[str] = ..., postal_code: _Optional[str] = ..., country: _Optional[str] = ..., tax_supported_country: _Optional[bool] = ..., formatted_address: _Optional[str] = ...) -> None: ...

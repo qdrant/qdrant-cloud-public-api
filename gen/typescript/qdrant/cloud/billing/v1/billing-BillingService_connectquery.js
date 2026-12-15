@@ -60,3 +60,22 @@ export const getBillingAccountParent = BillingService.method.getBillingAccountPa
  * @generated from rpc qdrant.cloud.billing.v1.BillingService.ListBillingAccountChildren
  */
 export const listBillingAccountChildren = BillingService.method.listBillingAccountChildren;
+
+/**
+ * Returns the billing profile of the billing account identified by the given account ID. Child accounts are not accepted.
+ * Required permissions:
+ * - read:payment_information
+ *
+ * @generated from rpc qdrant.cloud.billing.v1.BillingService.GetBillingProfile
+ */
+export const getBillingProfile = BillingService.method.getBillingProfile;
+
+/**
+ * Updates the billing profile of the billing account identified by the given ID. With an update mask, only the masked
+ * fields change; the address is masked as a whole with the path `address`. Child accounts are not accepted.
+ * Required permissions:
+ * - write:payment_information
+ *
+ * @generated from rpc qdrant.cloud.billing.v1.BillingService.UpdateBillingProfile
+ */
+export const updateBillingProfile = BillingService.method.updateBillingProfile;
