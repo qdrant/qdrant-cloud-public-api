@@ -524,7 +524,7 @@
         },
         "updateMask": {
           "type": "string",
-          "description": "Optional mask of fields to update. When set, only the fields listed in\nthe mask will be updated; all other fields retain their current values\non the server. Field paths reference the resource (PaymentMethod)\nmessage, not the request envelope.\nWhen unset or empty, the request is treated as a full-resource\nreplacement (the existing behavior)."
+          "description": "Optional mask of fields to update. When set, only the fields listed in\nthe mask will be updated; all other fields retain their current values\non the server. Field paths reference the resource (PaymentMethod)\nmessage, not the request envelope.\nWhen unset or empty, the request is treated as a full-resource\nreplacement (the existing behavior).\nbilling_address can only be named as a whole (\"billing_address.city\" is\nrejected), and replaces the stored address, clearing any unset fields."
         }
       },
       "title": "UpdatePaymentMethodRequest is the request for the UpdatePaymentMethod function"
@@ -604,7 +604,7 @@
           "readOnly": true
         }
       },
-      "description": "Represents a billing address for a payment method."
+      "description": "Represents a billing address for a payment method.\nAn update_mask can only replace it as a whole: any field left unset (for\nexample line2 or state) is cleared."
     },
     "v1Card": {
       "type": "object",

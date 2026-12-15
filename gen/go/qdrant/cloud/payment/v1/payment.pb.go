@@ -667,6 +667,8 @@ type UpdatePaymentMethodRequest struct {
 	// message, not the request envelope.
 	// When unset or empty, the request is treated as a full-resource
 	// replacement (the existing behavior).
+	// billing_address can only be named as a whole ("billing_address.city" is
+	// rejected), and replaces the stored address, clearing any unset fields.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,3,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1470,6 +1472,8 @@ func (x *RecordCloudMarketplaceEntitlementResponse) GetPaymentMethod() *PaymentM
 }
 
 // Represents a billing address for a payment method.
+// An update_mask can only replace it as a whole: any field left unset (for
+// example line2 or state) is cleared.
 type BillingAddress struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The name of the person or entity associated with the billing address.
@@ -1884,7 +1888,7 @@ const file_qdrant_cloud_payment_v1_payment_proto_rawDesc = "" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12.\n" +
 	"\x0eentitlement_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\rentitlementId\"\x82\x01\n" +
 	")RecordCloudMarketplaceEntitlementResponse\x12U\n" +
-	"\x0epayment_method\x18\x01 \x01(\v2&.qdrant.cloud.payment.v1.PaymentMethodB\x06\xbaH\x03\xc8\x01\x01R\rpaymentMethod\"\xbc\x04\n" +
+	"\x0epayment_method\x18\x01 \x01(\v2&.qdrant.cloud.payment.v1.PaymentMethodB\x06\xbaH\x03\xc8\x01\x01R\rpaymentMethod\"\xc2\x04\n" +
 	"\x0eBillingAddress\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12\x1d\n" +
 	"\x05line1\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05line1\x12\"\n" +
@@ -1898,7 +1902,7 @@ const file_qdrant_cloud_payment_v1_payment_proto_rawDesc = "" +
 	"^[A-Z]{2}$R\acountry\x12=\n" +
 	"\x11country_formatted\x18\b \x01(\tB\v\xe2A\x01\x03\xbaH\x04r\x02\x10\x01H\x05R\x10countryFormatted\x88\x01\x01\x12=\n" +
 	"\x15tax_supported_country\x18\n" +
-	" \x01(\bB\x04\xe2A\x01\x03H\x06R\x13taxSupportedCountry\x88\x01\x01B\b\n" +
+	" \x01(\bB\x04\xe2A\x01\x03H\x06R\x13taxSupportedCountry\x88\x01\x01:\x04\xf0\xb5\x18\x01B\b\n" +
 	"\x06_line2B\x0e\n" +
 	"\f_postal_codeB\a\n" +
 	"\x05_cityB\b\n" +

@@ -4,7 +4,7 @@
 
 import type { GenEnum, GenExtension, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
-import type { FieldOptions, MethodOptions, ServiceOptions } from "@bufbuild/protobuf/wkt";
+import type { FieldOptions, MessageOptions, MethodOptions, ServiceOptions } from "@bufbuild/protobuf/wkt";
 
 /**
  * Describes the file qdrant/cloud/common/v1/common.proto.
@@ -1095,4 +1095,17 @@ export declare const interactive_only: GenExtension<MethodOptions, boolean>;
  * @generated from extension: optional qdrant.cloud.common.v1.Unit unit = 50013;
  */
 export declare const unit: GenExtension<FieldOptions, Unit>;
+
+/**
+ * When true, an update_mask may name a field of this message type only as
+ * a whole. Any path below it (for example "field.subfield") is rejected
+ * with INVALID_ARGUMENT.
+ * Naming the field replaces the stored value: fields left unset in the
+ * request are cleared, not kept. If the field itself is unset, the stored
+ * value is cleared.
+ * When false or unset, paths below fields of this type are allowed.
+ *
+ * @generated from extension: bool atomic_update = 50014;
+ */
+export declare const atomic_update: GenExtension<MessageOptions, boolean>;
 

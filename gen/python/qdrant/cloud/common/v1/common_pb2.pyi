@@ -121,6 +121,8 @@ INTERACTIVE_ONLY_FIELD_NUMBER: _ClassVar[int]
 interactive_only: _descriptor.FieldDescriptor
 UNIT_FIELD_NUMBER: _ClassVar[int]
 unit: _descriptor.FieldDescriptor
+ATOMIC_UPDATE_FIELD_NUMBER: _ClassVar[int]
+atomic_update: _descriptor.FieldDescriptor
 
 class PatchSource(_message.Message):
     __slots__ = ("get_method", "field_mapping", "response_resource_field", "request_resource_field")

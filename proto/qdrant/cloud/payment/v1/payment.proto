@@ -329,6 +329,8 @@ message UpdatePaymentMethodRequest {
   // message, not the request envelope.
   // When unset or empty, the request is treated as a full-resource
   // replacement (the existing behavior).
+  // billing_address can only be named as a whole ("billing_address.city" is
+  // rejected), and replaces the stored address, clearing any unset fields.
   google.protobuf.FieldMask update_mask = 3;
   option (buf.validate.message).cel = {
     id: "update_payment_method.id_present"
@@ -562,7 +564,11 @@ enum StripeSetupIntentStatus {
 }
 
 // Represents a billing address for a payment method.
+// An update_mask can only replace it as a whole: any field left unset (for
+// example line2 or state) is cleared.
 message BillingAddress {
+  option (qdrant.cloud.common.v1.atomic_update) = true;
+
   // The name of the person or entity associated with the billing address.
   string name = 1 [(buf.validate.field).string = {min_len: 1}];
   // The first line of the billing address.

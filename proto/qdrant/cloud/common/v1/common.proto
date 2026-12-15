@@ -116,6 +116,21 @@ extend google.protobuf.FieldOptions {
   }];
 }
 
+// The extension for marking a message as atomic in an update mask.
+// Use it on a message whose fields are only valid together (for example a
+// postal address), so a partial update must replace the whole value rather
+// than merge part of it. It applies to every field of this message type.
+extend google.protobuf.MessageOptions {
+  // When true, an update_mask may name a field of this message type only as
+  // a whole. Any path below it (for example "field.subfield") is rejected
+  // with INVALID_ARGUMENT.
+  // Naming the field replaces the stored value: fields left unset in the
+  // request are cleared, not kept. If the field itself is unset, the stored
+  // value is cleared.
+  // When false or unset, paths below fields of this type are allowed.
+  bool atomic_update = 50014;
+}
+
 // Unit is the unit of a numeric or time-series field, declared with the
 // (qdrant.cloud.common.v1.unit) field option. Each value names its UCUM code.
 enum Unit {
