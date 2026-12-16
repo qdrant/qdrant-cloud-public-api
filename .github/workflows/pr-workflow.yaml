@@ -72,7 +72,7 @@ jobs:
         uses: ./.github/actions/publish-packages
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT_EMAIL }}
+          service_account: github-actions-packages-sa@qdrant-cloud.iam.gserviceaccount.com
           version_source: ${{ github.ref }}
           pr_number: ${{ github.event.pull_request.number }}
           pr_sha: ${{ github.event.pull_request.head.sha }}
