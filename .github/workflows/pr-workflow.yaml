@@ -54,6 +54,8 @@ jobs:
     name: Publish PR Packages
     runs-on: ubuntu-latest
     if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    # Needs an owner's approval: github-actions-packages-sa only trusts runs in this environment.
+    environment: pr-packages
 
     permissions:
       pull-requests: write
