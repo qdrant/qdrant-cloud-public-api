@@ -146,7 +146,7 @@
         "PRICE_UNIT_THOUSAND_REQUESTS"
       ],
       "default": "PRICE_UNIT_UNSPECIFIED",
-      "description": "PriceUnit is the unit a price is per.\n\n - PRICE_UNIT_UNSPECIFIED: Unspecified.\n - PRICE_UNIT_GB_MONTH: One GB (10^9 bytes) held for a month of 730 hours.\n - PRICE_UNIT_GB: One GB (10^9 bytes).\n - PRICE_UNIT_THOUSAND_REQUESTS: One thousand requests."
+      "description": "PriceUnit is the unit a price is per.\nGB is decimal (10^9 bytes), unlike the GiB used for cluster prices and usage fields.\n\n - PRICE_UNIT_UNSPECIFIED: Unspecified.\n - PRICE_UNIT_GB_MONTH: One GB (10^9 bytes) held for a month of 730 hours.\n - PRICE_UNIT_GB: One GB (10^9 bytes).\n - PRICE_UNIT_THOUSAND_REQUESTS: One thousand requests."
     },
     "v1ServerlessPrice": {
       "type": "object",

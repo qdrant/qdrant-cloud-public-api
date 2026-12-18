@@ -237,6 +237,7 @@ export declare const UsageTypeSchema: GenEnum<UsageType>;
 
 /**
  * PriceUnit is the unit a price is per.
+ * GB is decimal (10^9 bytes), unlike the GiB used for cluster prices and usage fields.
  *
  * @generated from enum qdrant.cloud.serverless.pricing.v1.PriceUnit
  */

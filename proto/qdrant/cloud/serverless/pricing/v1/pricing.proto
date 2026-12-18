@@ -125,6 +125,7 @@ enum UsageType {
 }
 
 // PriceUnit is the unit a price is per.
+// GB is decimal (10^9 bytes), unlike the GiB used for cluster prices and usage fields.
 enum PriceUnit {
   // Unspecified.
   PRICE_UNIT_UNSPECIFIED = 0;

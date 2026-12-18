@@ -104,6 +104,7 @@ func (UsageType) EnumDescriptor() ([]byte, []int) {
 }
 
 // PriceUnit is the unit a price is per.
+// GB is decimal (10^9 bytes), unlike the GiB used for cluster prices and usage fields.
 type PriceUnit int32
 
 const (
