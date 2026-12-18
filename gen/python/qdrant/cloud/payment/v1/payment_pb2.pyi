@@ -228,18 +228,40 @@ class PaymentMethodAvailability(_message.Message):
     def __init__(self, status: _Optional[_Union[PaymentMethodAvailabilityStatus, str]] = ...) -> None: ...
 
 class RecordCloudMarketplaceEntitlementRequest(_message.Message):
-    __slots__ = ("account_id", "entitlement_id")
+    __slots__ = ("account_id", "entitlement_id", "handoff_ticket")
     ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
     ENTITLEMENT_ID_FIELD_NUMBER: _ClassVar[int]
+    HANDOFF_TICKET_FIELD_NUMBER: _ClassVar[int]
     account_id: str
     entitlement_id: str
-    def __init__(self, account_id: _Optional[str] = ..., entitlement_id: _Optional[str] = ...) -> None: ...
+    handoff_ticket: str
+    def __init__(self, account_id: _Optional[str] = ..., entitlement_id: _Optional[str] = ..., handoff_ticket: _Optional[str] = ...) -> None: ...
 
 class RecordCloudMarketplaceEntitlementResponse(_message.Message):
     __slots__ = ("payment_method",)
     PAYMENT_METHOD_FIELD_NUMBER: _ClassVar[int]
     payment_method: PaymentMethod
     def __init__(self, payment_method: _Optional[_Union[PaymentMethod, _Mapping]] = ...) -> None: ...
+
+class ExchangeMarketplaceHandoffTokenRequest(_message.Message):
+    __slots__ = ("token", "entitlement_id", "partner")
+    TOKEN_FIELD_NUMBER: _ClassVar[int]
+    ENTITLEMENT_ID_FIELD_NUMBER: _ClassVar[int]
+    PARTNER_FIELD_NUMBER: _ClassVar[int]
+    token: str
+    entitlement_id: str
+    partner: str
+    def __init__(self, token: _Optional[str] = ..., entitlement_id: _Optional[str] = ..., partner: _Optional[str] = ...) -> None: ...
+
+class ExchangeMarketplaceHandoffTokenResponse(_message.Message):
+    __slots__ = ("handoff_ticket", "partner", "expires_at")
+    HANDOFF_TICKET_FIELD_NUMBER: _ClassVar[int]
+    PARTNER_FIELD_NUMBER: _ClassVar[int]
+    EXPIRES_AT_FIELD_NUMBER: _ClassVar[int]
+    handoff_ticket: str
+    partner: str
+    expires_at: _timestamp_pb2.Timestamp
+    def __init__(self, handoff_ticket: _Optional[str] = ..., partner: _Optional[str] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class BillingAddress(_message.Message):
     __slots__ = ("name", "line1", "line2", "postal_code", "city", "state", "state_formatted", "country", "country_formatted", "tax_supported_country")

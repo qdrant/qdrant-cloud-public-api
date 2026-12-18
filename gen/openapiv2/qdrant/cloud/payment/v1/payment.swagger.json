@@ -361,6 +361,40 @@
           "PaymentService"
         ]
       }
+    },
+    "/api/payment/v1/marketplace-handoffs": {
+      "post": {
+        "summary": "Exchanges what a cloud marketplace signup redirect carried for a single-use handoff ticket.\nThe console calls this as soon as the buyer lands, before login, and later passes the ticket\nto RecordCloudMarketplaceEntitlement.\nAuthentication not required",
+        "operationId": "PaymentService_ExchangeMarketplaceHandoffToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ExchangeMarketplaceHandoffTokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "ExchangeMarketplaceHandoffTokenRequest is the request for the ExchangeMarketplaceHandoffToken function.\nExactly one of `token` or `entitlement_id` must be set.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ExchangeMarketplaceHandoffTokenRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PaymentService"
+        ]
+      }
     }
   },
   "definitions": {
@@ -452,10 +486,14 @@
       "properties": {
         "entitlementId": {
           "type": "string",
-          "description": "The identifier of the marketplace entitlement.\nThis is a required field."
+          "description": "The identifier of the marketplace entitlement, as received in the signup redirect.\nPrefer `handoff_ticket`; this field is kept for clients that have no ticket."
+        },
+        "handoffTicket": {
+          "type": "string",
+          "description": "The ticket returned by ExchangeMarketplaceHandoffToken."
         }
       },
-      "description": "RecordCloudMarketplaceEntitlementRequest is the request for the RecordCloudMarketplaceEntitlement function."
+      "description": "RecordCloudMarketplaceEntitlementRequest is the request for the RecordCloudMarketplaceEntitlement function.\nExactly one of `entitlement_id` or `handoff_ticket` must be set."
     },
     "PaymentServiceUpdatePaymentMethodBody": {
       "type": "object",
@@ -655,6 +693,43 @@
       "description": "Empty",
       "title": "DeletePaymentMethodResponse is the response from the DeletePaymentMethod function"
     },
+    "v1ExchangeMarketplaceHandoffTokenRequest": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string",
+          "description": "The signed handoff token from the signup redirect (`token` query parameter)."
+        },
+        "entitlementId": {
+          "type": "string",
+          "description": "The plain entitlement identifier, when the signup redirect carried no token."
+        },
+        "partner": {
+          "type": "string",
+          "description": "The marketplace the redirect came from: `aws`, `gcp` or `azure`.\nThis is a required field."
+        }
+      },
+      "description": "ExchangeMarketplaceHandoffTokenRequest is the request for the ExchangeMarketplaceHandoffToken function.\nExactly one of `token` or `entitlement_id` must be set."
+    },
+    "v1ExchangeMarketplaceHandoffTokenResponse": {
+      "type": "object",
+      "properties": {
+        "handoffTicket": {
+          "type": "string",
+          "description": "The single-use ticket to pass to RecordCloudMarketplaceEntitlement."
+        },
+        "partner": {
+          "type": "string",
+          "description": "The marketplace the ticket belongs to."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the ticket expires."
+        }
+      },
+      "description": "ExchangeMarketplaceHandoffTokenResponse is the response from the ExchangeMarketplaceHandoffToken function."
+    },
     "v1GetPaymentMethodAvailabilityResponse": {
       "type": "object",
       "properties": {
@@ -718,11 +793,11 @@
       "properties": {
         "entitlementId": {
           "type": "string",
-          "description": "The identifier of the entitlement at the marketplace processor."
+          "description": "Deprecated: no longer populated. The identifier of the entitlement at the marketplace processor."
         },
         "buyerId": {
           "type": "string",
-          "description": "The identifier of the buyer at the marketplace processor."
+          "description": "Deprecated: no longer populated. The identifier of the buyer at the marketplace processor."
         }
       },
       "title": "Represents details of the marketplace subscription\nbuf:lint:ignore QDRANT_CLOUD_REQUIRED_ENTITY_FIELDS"

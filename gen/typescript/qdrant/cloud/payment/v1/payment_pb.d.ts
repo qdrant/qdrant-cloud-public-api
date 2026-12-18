@@ -845,6 +845,7 @@ export declare const PaymentMethodAvailabilitySchema: GenMessage<PaymentMethodAv
 
 /**
  * RecordCloudMarketplaceEntitlementRequest is the request for the RecordCloudMarketplaceEntitlement function.
+ * Exactly one of `entitlement_id` or `handoff_ticket` must be set.
  *
  * @generated from message qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementRequest
  */
@@ -858,12 +859,19 @@ export declare type RecordCloudMarketplaceEntitlementRequest = Message<"qdrant.c
   accountId: string;
 
   /**
-   * The identifier of the marketplace entitlement.
-   * This is a required field.
+   * The identifier of the marketplace entitlement, as received in the signup redirect.
+   * Prefer `handoff_ticket`; this field is kept for clients that have no ticket.
    *
    * @generated from field: string entitlement_id = 2;
    */
   entitlementId: string;
+
+  /**
+   * The ticket returned by ExchangeMarketplaceHandoffToken.
+   *
+   * @generated from field: string handoff_ticket = 3;
+   */
+  handoffTicket: string;
 };
 
 export declare type RecordCloudMarketplaceEntitlementRequestValid = RecordCloudMarketplaceEntitlementRequest;
@@ -907,6 +915,106 @@ export declare type RecordCloudMarketplaceEntitlementResponseValid = Message<"qd
  * Use `create(RecordCloudMarketplaceEntitlementResponseSchema)` to create a new message.
  */
 export declare const RecordCloudMarketplaceEntitlementResponseSchema: GenMessage<RecordCloudMarketplaceEntitlementResponse, {validType: RecordCloudMarketplaceEntitlementResponseValid}>;
+
+/**
+ * ExchangeMarketplaceHandoffTokenRequest is the request for the ExchangeMarketplaceHandoffToken function.
+ * Exactly one of `token` or `entitlement_id` must be set.
+ *
+ * @generated from message qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenRequest
+ */
+export declare type ExchangeMarketplaceHandoffTokenRequest = Message<"qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenRequest"> & {
+  /**
+   * The signed handoff token from the signup redirect (`token` query parameter).
+   *
+   * @generated from field: string token = 1;
+   */
+  token: string;
+
+  /**
+   * The plain entitlement identifier, when the signup redirect carried no token.
+   *
+   * @generated from field: string entitlement_id = 2;
+   */
+  entitlementId: string;
+
+  /**
+   * The marketplace the redirect came from: `aws`, `gcp` or `azure`.
+   * This is a required field.
+   *
+   * @generated from field: string partner = 3;
+   */
+  partner: string;
+};
+
+export declare type ExchangeMarketplaceHandoffTokenRequestValid = ExchangeMarketplaceHandoffTokenRequest;
+
+/**
+ * Describes the message qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenRequest.
+ * Use `create(ExchangeMarketplaceHandoffTokenRequestSchema)` to create a new message.
+ */
+export declare const ExchangeMarketplaceHandoffTokenRequestSchema: GenMessage<ExchangeMarketplaceHandoffTokenRequest, {validType: ExchangeMarketplaceHandoffTokenRequestValid}>;
+
+/**
+ * ExchangeMarketplaceHandoffTokenResponse is the response from the ExchangeMarketplaceHandoffToken function.
+ *
+ * @generated from message qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse
+ */
+export declare type ExchangeMarketplaceHandoffTokenResponse = Message<"qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse"> & {
+  /**
+   * The single-use ticket to pass to RecordCloudMarketplaceEntitlement.
+   *
+   * @generated from field: string handoff_ticket = 1;
+   */
+  handoffTicket: string;
+
+  /**
+   * The marketplace the ticket belongs to.
+   *
+   * @generated from field: string partner = 2;
+   */
+  partner: string;
+
+  /**
+   * When the ticket expires.
+   *
+   * @generated from field: google.protobuf.Timestamp expires_at = 3;
+   */
+  expiresAt?: Timestamp | undefined;
+};
+
+/**
+ * ExchangeMarketplaceHandoffTokenResponse is the response from the ExchangeMarketplaceHandoffToken function.
+ *
+ * @generated from message qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse
+ */
+export declare type ExchangeMarketplaceHandoffTokenResponseValid = Message<"qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse"> & {
+  /**
+   * The single-use ticket to pass to RecordCloudMarketplaceEntitlement.
+   *
+   * @generated from field: string handoff_ticket = 1;
+   */
+  handoffTicket: string;
+
+  /**
+   * The marketplace the ticket belongs to.
+   *
+   * @generated from field: string partner = 2;
+   */
+  partner: string;
+
+  /**
+   * When the ticket expires.
+   *
+   * @generated from field: google.protobuf.Timestamp expires_at = 3;
+   */
+  expiresAt: Timestamp;
+};
+
+/**
+ * Describes the message qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse.
+ * Use `create(ExchangeMarketplaceHandoffTokenResponseSchema)` to create a new message.
+ */
+export declare const ExchangeMarketplaceHandoffTokenResponseSchema: GenMessage<ExchangeMarketplaceHandoffTokenResponse, {validType: ExchangeMarketplaceHandoffTokenResponseValid}>;
 
 /**
  * Represents a billing address for a payment method.
@@ -1059,16 +1167,18 @@ export declare const PaymentMethodDetailsSchema: GenMessage<PaymentMethodDetails
  */
 export declare type MarketplaceDetails = Message<"qdrant.cloud.payment.v1.MarketplaceDetails"> & {
   /**
-   * The identifier of the entitlement at the marketplace processor.
+   * Deprecated: no longer populated. The identifier of the entitlement at the marketplace processor.
    *
-   * @generated from field: optional string entitlement_id = 1;
+   * @generated from field: optional string entitlement_id = 1 [deprecated = true];
+   * @deprecated
    */
   entitlementId?: string | undefined;
 
   /**
-   * The identifier of the buyer at the marketplace processor.
+   * Deprecated: no longer populated. The identifier of the buyer at the marketplace processor.
    *
-   * @generated from field: optional string buyer_id = 2;
+   * @generated from field: optional string buyer_id = 2 [deprecated = true];
+   * @deprecated
    */
   buyerId?: string | undefined;
 };
@@ -1433,6 +1543,19 @@ export declare const PaymentService: GenService<{
     methodKind: "unary";
     input: typeof RecordCloudMarketplaceEntitlementRequestSchema;
     output: typeof RecordCloudMarketplaceEntitlementResponseSchema;
+  },
+  /**
+   * Exchanges what a cloud marketplace signup redirect carried for a single-use handoff ticket.
+   * The console calls this as soon as the buyer lands, before login, and later passes the ticket
+   * to RecordCloudMarketplaceEntitlement.
+   * Authentication not required
+   *
+   * @generated from rpc qdrant.cloud.payment.v1.PaymentService.ExchangeMarketplaceHandoffToken
+   */
+  exchangeMarketplaceHandoffToken: {
+    methodKind: "unary";
+    input: typeof ExchangeMarketplaceHandoffTokenRequestSchema;
+    output: typeof ExchangeMarketplaceHandoffTokenResponseSchema;
   },
 }>;
 
