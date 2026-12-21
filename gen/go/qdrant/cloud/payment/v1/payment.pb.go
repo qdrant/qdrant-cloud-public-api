@@ -1369,14 +1369,17 @@ func (x *PaymentMethodAvailability) GetStatus() PaymentMethodAvailabilityStatus 
 }
 
 // RecordCloudMarketplaceEntitlementRequest is the request for the RecordCloudMarketplaceEntitlement function.
+// Exactly one of `entitlement_id` or `handoff_ticket` must be set.
 type RecordCloudMarketplaceEntitlementRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The identifier of the account (in GUID format).
 	// This is a required field.
 	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	// The identifier of the marketplace entitlement.
-	// This is a required field.
+	// The identifier of the marketplace entitlement, as received in the sign-up redirect.
+	// Prefer `handoff_ticket`; this field is kept for clients that have no ticket.
 	EntitlementId string `protobuf:"bytes,2,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
+	// The ticket returned by ExchangeMarketplaceHandoffToken.
+	HandoffTicket string `protobuf:"bytes,3,opt,name=handoff_ticket,json=handoffTicket,proto3" json:"handoff_ticket,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1421,6 +1424,13 @@ func (x *RecordCloudMarketplaceEntitlementRequest) GetAccountId() string {
 func (x *RecordCloudMarketplaceEntitlementRequest) GetEntitlementId() string {
 	if x != nil {
 		return x.EntitlementId
+	}
+	return ""
+}
+
+func (x *RecordCloudMarketplaceEntitlementRequest) GetHandoffTicket() string {
+	if x != nil {
+		return x.HandoffTicket
 	}
 	return ""
 }
@@ -1471,6 +1481,136 @@ func (x *RecordCloudMarketplaceEntitlementResponse) GetPaymentMethod() *PaymentM
 	return nil
 }
 
+// ExchangeMarketplaceHandoffTokenRequest is the request for the ExchangeMarketplaceHandoffToken function.
+// Exactly one of `token` or `entitlement_id` must be set.
+type ExchangeMarketplaceHandoffTokenRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The signed handoff token from the sign-up redirect (`token` query parameter).
+	Token string `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	// The plain entitlement identifier, when the sign-up redirect carried no token.
+	EntitlementId string `protobuf:"bytes,2,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
+	// The marketplace the redirect came from: `aws`, `gcp` or `azure`.
+	// This is a required field.
+	Partner       string `protobuf:"bytes,3,opt,name=partner,proto3" json:"partner,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExchangeMarketplaceHandoffTokenRequest) Reset() {
+	*x = ExchangeMarketplaceHandoffTokenRequest{}
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExchangeMarketplaceHandoffTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExchangeMarketplaceHandoffTokenRequest) ProtoMessage() {}
+
+func (x *ExchangeMarketplaceHandoffTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExchangeMarketplaceHandoffTokenRequest.ProtoReflect.Descriptor instead.
+func (*ExchangeMarketplaceHandoffTokenRequest) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ExchangeMarketplaceHandoffTokenRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *ExchangeMarketplaceHandoffTokenRequest) GetEntitlementId() string {
+	if x != nil {
+		return x.EntitlementId
+	}
+	return ""
+}
+
+func (x *ExchangeMarketplaceHandoffTokenRequest) GetPartner() string {
+	if x != nil {
+		return x.Partner
+	}
+	return ""
+}
+
+// ExchangeMarketplaceHandoffTokenResponse is the response from the ExchangeMarketplaceHandoffToken function.
+type ExchangeMarketplaceHandoffTokenResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The single-use ticket to pass to RecordCloudMarketplaceEntitlement.
+	HandoffTicket string `protobuf:"bytes,1,opt,name=handoff_ticket,json=handoffTicket,proto3" json:"handoff_ticket,omitempty"`
+	// The marketplace the ticket belongs to.
+	Partner string `protobuf:"bytes,2,opt,name=partner,proto3" json:"partner,omitempty"`
+	// When the ticket expires.
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExchangeMarketplaceHandoffTokenResponse) Reset() {
+	*x = ExchangeMarketplaceHandoffTokenResponse{}
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExchangeMarketplaceHandoffTokenResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExchangeMarketplaceHandoffTokenResponse) ProtoMessage() {}
+
+func (x *ExchangeMarketplaceHandoffTokenResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExchangeMarketplaceHandoffTokenResponse.ProtoReflect.Descriptor instead.
+func (*ExchangeMarketplaceHandoffTokenResponse) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ExchangeMarketplaceHandoffTokenResponse) GetHandoffTicket() string {
+	if x != nil {
+		return x.HandoffTicket
+	}
+	return ""
+}
+
+func (x *ExchangeMarketplaceHandoffTokenResponse) GetPartner() string {
+	if x != nil {
+		return x.Partner
+	}
+	return ""
+}
+
+func (x *ExchangeMarketplaceHandoffTokenResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
 // Represents a billing address for a payment method.
 // An update_mask can only replace it as a whole: any field left unset (for
 // example line2 or state) is cleared.
@@ -1511,7 +1651,7 @@ type BillingAddress struct {
 
 func (x *BillingAddress) Reset() {
 	*x = BillingAddress{}
-	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[21]
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1523,7 +1663,7 @@ func (x *BillingAddress) String() string {
 func (*BillingAddress) ProtoMessage() {}
 
 func (x *BillingAddress) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[21]
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1536,7 +1676,7 @@ func (x *BillingAddress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BillingAddress.ProtoReflect.Descriptor instead.
 func (*BillingAddress) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{21}
+	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *BillingAddress) GetName() string {
@@ -1622,7 +1762,7 @@ type PaymentMethodDetails struct {
 
 func (x *PaymentMethodDetails) Reset() {
 	*x = PaymentMethodDetails{}
-	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[22]
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1634,7 +1774,7 @@ func (x *PaymentMethodDetails) String() string {
 func (*PaymentMethodDetails) ProtoMessage() {}
 
 func (x *PaymentMethodDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[22]
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1647,7 +1787,7 @@ func (x *PaymentMethodDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PaymentMethodDetails.ProtoReflect.Descriptor instead.
 func (*PaymentMethodDetails) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{22}
+	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *PaymentMethodDetails) GetId() string {
@@ -1667,9 +1807,13 @@ func (x *PaymentMethodDetails) GetCard() *Card {
 // Represents details of the marketplace subscription
 type MarketplaceDetails struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The identifier of the entitlement at the marketplace processor.
+	// Deprecated: no longer populated. The identifier of the entitlement at the marketplace processor.
+	//
+	// Deprecated: Marked as deprecated in qdrant/cloud/payment/v1/payment.proto.
 	EntitlementId *string `protobuf:"bytes,1,opt,name=entitlement_id,json=entitlementId,proto3,oneof" json:"entitlement_id,omitempty"`
-	// The identifier of the buyer at the marketplace processor.
+	// Deprecated: no longer populated. The identifier of the buyer at the marketplace processor.
+	//
+	// Deprecated: Marked as deprecated in qdrant/cloud/payment/v1/payment.proto.
 	BuyerId       *string `protobuf:"bytes,2,opt,name=buyer_id,json=buyerId,proto3,oneof" json:"buyer_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1677,7 +1821,7 @@ type MarketplaceDetails struct {
 
 func (x *MarketplaceDetails) Reset() {
 	*x = MarketplaceDetails{}
-	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[23]
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1689,7 +1833,7 @@ func (x *MarketplaceDetails) String() string {
 func (*MarketplaceDetails) ProtoMessage() {}
 
 func (x *MarketplaceDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[23]
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1702,9 +1846,10 @@ func (x *MarketplaceDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarketplaceDetails.ProtoReflect.Descriptor instead.
 func (*MarketplaceDetails) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{23}
+	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{25}
 }
 
+// Deprecated: Marked as deprecated in qdrant/cloud/payment/v1/payment.proto.
 func (x *MarketplaceDetails) GetEntitlementId() string {
 	if x != nil && x.EntitlementId != nil {
 		return *x.EntitlementId
@@ -1712,6 +1857,7 @@ func (x *MarketplaceDetails) GetEntitlementId() string {
 	return ""
 }
 
+// Deprecated: Marked as deprecated in qdrant/cloud/payment/v1/payment.proto.
 func (x *MarketplaceDetails) GetBuyerId() string {
 	if x != nil && x.BuyerId != nil {
 		return *x.BuyerId
@@ -1736,7 +1882,7 @@ type Card struct {
 
 func (x *Card) Reset() {
 	*x = Card{}
-	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[24]
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1748,7 +1894,7 @@ func (x *Card) String() string {
 func (*Card) ProtoMessage() {}
 
 func (x *Card) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[24]
+	mi := &file_qdrant_cloud_payment_v1_payment_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1761,7 +1907,7 @@ func (x *Card) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Card.ProtoReflect.Descriptor instead.
 func (*Card) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{24}
+	return file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *Card) GetBrand() string {
@@ -1882,13 +2028,25 @@ const file_qdrant_cloud_payment_v1_payment_proto_rawDesc = "" +
 	"\x14_marketplace_details\"y\n" +
 	"\x19PaymentMethodAvailability\x12\\\n" +
 	"\x06status\x18\x01 \x01(\x0e28.qdrant.cloud.payment.v1.PaymentMethodAvailabilityStatusB\n" +
-	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06status\"\x83\x01\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06status\"\xdd\x02\n" +
 	"(RecordCloudMarketplaceEntitlementRequest\x12'\n" +
 	"\n" +
-	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12.\n" +
-	"\x0eentitlement_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\rentitlementId\"\x82\x01\n" +
+	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12%\n" +
+	"\x0eentitlement_id\x18\x02 \x01(\tR\rentitlementId\x12%\n" +
+	"\x0ehandoff_ticket\x18\x03 \x01(\tR\rhandoffTicket:\xb9\x01\xbaH\xb5\x01\x1a\xb2\x01\n" +
+	"7record_cloud_marketplace_entitlement.exactly_one_source\x12;exactly one of entitlement_id or handoff_ticket must be set\x1a:(this.entitlement_id != '') != (this.handoff_ticket != '')\"\x82\x01\n" +
 	")RecordCloudMarketplaceEntitlementResponse\x12U\n" +
-	"\x0epayment_method\x18\x01 \x01(\v2&.qdrant.cloud.payment.v1.PaymentMethodB\x06\xbaH\x03\xc8\x01\x01R\rpaymentMethod\"\xc2\x04\n" +
+	"\x0epayment_method\x18\x01 \x01(\v2&.qdrant.cloud.payment.v1.PaymentMethodB\x06\xbaH\x03\xc8\x01\x01R\rpaymentMethod\"\xd2\x02\n" +
+	"&ExchangeMarketplaceHandoffTokenRequest\x12\x1e\n" +
+	"\x05token\x18\x01 \x01(\tB\b\xbaH\x05r\x03\x18\x80@R\x05token\x12.\n" +
+	"\x0eentitlement_id\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18@R\rentitlementId\x120\n" +
+	"\apartner\x18\x03 \x01(\tB\x16\xbaH\x13r\x11R\x03awsR\x03gcpR\x05azureR\apartner:\xa5\x01\xbaH\xa1\x01\x1a\x9e\x01\n" +
+	"5exchange_marketplace_handoff_token.exactly_one_source\x122exactly one of token or entitlement_id must be set\x1a1(this.token != '') != (this.entitlement_id != '')\"\xbf\x01\n" +
+	"'ExchangeMarketplaceHandoffTokenResponse\x12.\n" +
+	"\x0ehandoff_ticket\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\rhandoffTicket\x12!\n" +
+	"\apartner\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\apartner\x12A\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\texpiresAt\"\xc2\x04\n" +
 	"\x0eBillingAddress\x12\x1b\n" +
 	"\x04name\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x04name\x12\x1d\n" +
 	"\x05line1\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x05line1\x12\"\n" +
@@ -1912,10 +2070,10 @@ const file_qdrant_cloud_payment_v1_payment_proto_rawDesc = "" +
 	"\x16_tax_supported_country\"j\n" +
 	"\x14PaymentMethodDetails\x12\x17\n" +
 	"\x02id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x02id\x129\n" +
-	"\x04card\x18\x02 \x01(\v2\x1d.qdrant.cloud.payment.v1.CardB\x06\xbaH\x03\xc8\x01\x01R\x04card\"\x80\x01\n" +
-	"\x12MarketplaceDetails\x12*\n" +
-	"\x0eentitlement_id\x18\x01 \x01(\tH\x00R\rentitlementId\x88\x01\x01\x12\x1e\n" +
-	"\bbuyer_id\x18\x02 \x01(\tH\x01R\abuyerId\x88\x01\x01B\x11\n" +
+	"\x04card\x18\x02 \x01(\v2\x1d.qdrant.cloud.payment.v1.CardB\x06\xbaH\x03\xc8\x01\x01R\x04card\"\x88\x01\n" +
+	"\x12MarketplaceDetails\x12.\n" +
+	"\x0eentitlement_id\x18\x01 \x01(\tB\x02\x18\x01H\x00R\rentitlementId\x88\x01\x01\x12\"\n" +
+	"\bbuyer_id\x18\x02 \x01(\tB\x02\x18\x01H\x01R\abuyerId\x88\x01\x01B\x11\n" +
 	"\x0f_entitlement_idB\v\n" +
 	"\t_buyer_id\"\xba\x01\n" +
 	"\x04Card\x12\x1d\n" +
@@ -1947,7 +2105,7 @@ const file_qdrant_cloud_payment_v1_payment_proto_rawDesc = "" +
 	"*STRIPE_SETUP_INTENT_STATUS_REQUIRES_ACTION\x10\x03\x12)\n" +
 	"%STRIPE_SETUP_INTENT_STATUS_PROCESSING\x10\x04\x12'\n" +
 	"#STRIPE_SETUP_INTENT_STATUS_CANCELED\x10\x05\x12(\n" +
-	"$STRIPE_SETUP_INTENT_STATUS_SUCCEEDED\x10\x062\xb0\"\n" +
+	"$STRIPE_SETUP_INTENT_STATUS_SUCCEEDED\x10\x062\xa1$\n" +
 	"\x0ePaymentService\x12\xce\x02\n" +
 	"\x12ListPaymentMethods\x122.qdrant.cloud.payment.v1.ListPaymentMethodsRequest\x1a3.qdrant.cloud.payment.v1.ListPaymentMethodsResponse\"\xce\x01\x8a\xb5\x18\x18read:payment_information\x8a\xb2\x19<\n" +
 	"$List payment methods for an account.\x12\x14List payment methods\xaa\xb8\x19\x16\n" +
@@ -1978,11 +2136,13 @@ const file_qdrant_cloud_payment_v1_payment_proto_rawDesc = "" +
 	"yGet the Stripe Checkout session by its ID. This method is used to retrieve the session details after it has been created.\x12\x1bGet stripe checkout session\x18\x01\xaa\xb8\x19\x1d\n" +
 	"\x1bget_stripe_checkout_session\x82\xd3\xe4\x93\x02C\x12A/api/payment/v1/accounts/{account_id}/stripe-session/{session_id}\x12\xf6\x02\n" +
 	"\x1bCreateStripeCheckoutSession\x12;.qdrant.cloud.payment.v1.CreateStripeCheckoutSessionRequest\x1a<.qdrant.cloud.payment.v1.CreateStripeCheckoutSessionResponse\"\xdb\x01\x8a\xb5\x18\x19write:payment_information\xba\xb5\x18\x1c\n" +
-	"\fredirect_url\x12\fredirect_url\xe0\xb5\x18\x01\xca\xf3\x18W\b\x04\x12\aaccount\"\x0ereq.account_id*\x1a/accounts/{req.account_id}2\x1ecreate-stripe-checkout-session\x82\xd3\xe4\x93\x029:\x01*\"4/api/payment/v1/accounts/{account_id}/stripe-session\x12\x91\x06\n" +
-	"!RecordCloudMarketplaceEntitlement\x12A.qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementRequest\x1aB.qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementResponse\"\xe4\x04\x8a\xb5\x18\x19write:payment_information\xba\xb5\x18,\n" +
-	"\x1amarketplace_entitlement_id\x12\x0eentitlement_id\xca\xf3\x18z\b\x01\x12\x18marketplace-entitlements\"\x12req.entitlement_id*H/accounts/{req.account_id}/marketplace-entitlements/{req.entitlement_id}\x8a\xb2\x19\xa1\x02\n" +
+	"\fredirect_url\x12\fredirect_url\xe0\xb5\x18\x01\xca\xf3\x18W\b\x04\x12\aaccount\"\x0ereq.account_id*\x1a/accounts/{req.account_id}2\x1ecreate-stripe-checkout-session\x82\xd3\xe4\x93\x029:\x01*\"4/api/payment/v1/accounts/{account_id}/stripe-session\x12\x90\x06\n" +
+	"!RecordCloudMarketplaceEntitlement\x12A.qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementRequest\x1aB.qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementResponse\"\xe3\x04\x8a\xb5\x18\x19write:payment_information\xba\xb5\x18,\n" +
+	"\x1amarketplace_entitlement_id\x12\x0eentitlement_id\xca\xf3\x18y\b\x01\x12\x18marketplace-entitlements\"\x16resp.payment_method.id*C/accounts/{req.account_id}/payment-methods/{resp.payment_method.id}\x8a\xb2\x19\xa1\x02\n" +
 	"\xf4\x01Records a cloud marketplace entitlement for the specified account. This is typically used when a user purchases a subscription through a cloud marketplace (like AWS, GCP, or Azure) and the entitlement needs to be recorded in the payment system.\x12$Record cloud marketplace entitlement(\x008\x01\xaa\xb8\x19&\n" +
-	"$record_cloud_marketplace_entitlement\x82\xd3\xe4\x93\x02C:\x01*\">/api/payment/v1/accounts/{account_id}/marketplace-entitlements\x1a\bµ\x18\x04\b\x01\x10\x01B\xfe\x01\n" +
+	"$record_cloud_marketplace_entitlement\x82\xd3\xe4\x93\x02C:\x01*\">/api/payment/v1/accounts/{account_id}/marketplace-entitlements\x12\xef\x01\n" +
+	"\x1fExchangeMarketplaceHandoffToken\x12?.qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenRequest\x1a@.qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse\"I\x98\xb5\x18\x00\xba\xb5\x18\x12\n" +
+	"\apartner\x12\apartner\x82\xd3\xe4\x93\x02):\x01*\"$/api/payment/v1/marketplace-handoffs\x1a\bµ\x18\x04\b\x01\x10\x02B\xfe\x01\n" +
 	"\x1bcom.qdrant.cloud.payment.v1B\fPaymentProtoP\x01ZRgithub.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/payment/v1;paymentv1\xa2\x02\x03QCP\xaa\x02\x17Qdrant.Cloud.Payment.V1\xca\x02\x17Qdrant\\Cloud\\Payment\\V1\xe2\x02#Qdrant\\Cloud\\Payment\\V1\\GPBMetadata\xea\x02\x1aQdrant::Cloud::Payment::V1b\x06proto3"
 
 var (
@@ -1998,7 +2158,7 @@ func file_qdrant_cloud_payment_v1_payment_proto_rawDescGZIP() []byte {
 }
 
 var file_qdrant_cloud_payment_v1_payment_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_qdrant_cloud_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_qdrant_cloud_payment_v1_payment_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_qdrant_cloud_payment_v1_payment_proto_goTypes = []any{
 	(PaymentMethodAvailabilityStatus)(0),              // 0: qdrant.cloud.payment.v1.PaymentMethodAvailabilityStatus
 	(PaymentProviderType)(0),                          // 1: qdrant.cloud.payment.v1.PaymentProviderType
@@ -2025,13 +2185,15 @@ var file_qdrant_cloud_payment_v1_payment_proto_goTypes = []any{
 	(*PaymentMethodAvailability)(nil),                 // 22: qdrant.cloud.payment.v1.PaymentMethodAvailability
 	(*RecordCloudMarketplaceEntitlementRequest)(nil),  // 23: qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementRequest
 	(*RecordCloudMarketplaceEntitlementResponse)(nil), // 24: qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementResponse
-	(*BillingAddress)(nil),                            // 25: qdrant.cloud.payment.v1.BillingAddress
-	(*PaymentMethodDetails)(nil),                      // 26: qdrant.cloud.payment.v1.PaymentMethodDetails
-	(*MarketplaceDetails)(nil),                        // 27: qdrant.cloud.payment.v1.MarketplaceDetails
-	(*Card)(nil),                                      // 28: qdrant.cloud.payment.v1.Card
-	(*fieldmaskpb.FieldMask)(nil),                     // 29: google.protobuf.FieldMask
-	(*timestamppb.Timestamp)(nil),                     // 30: google.protobuf.Timestamp
-	(*v1.KeyValue)(nil),                               // 31: qdrant.cloud.common.v1.KeyValue
+	(*ExchangeMarketplaceHandoffTokenRequest)(nil),    // 25: qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenRequest
+	(*ExchangeMarketplaceHandoffTokenResponse)(nil),   // 26: qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse
+	(*BillingAddress)(nil),                            // 27: qdrant.cloud.payment.v1.BillingAddress
+	(*PaymentMethodDetails)(nil),                      // 28: qdrant.cloud.payment.v1.PaymentMethodDetails
+	(*MarketplaceDetails)(nil),                        // 29: qdrant.cloud.payment.v1.MarketplaceDetails
+	(*Card)(nil),                                      // 30: qdrant.cloud.payment.v1.Card
+	(*fieldmaskpb.FieldMask)(nil),                     // 31: google.protobuf.FieldMask
+	(*timestamppb.Timestamp)(nil),                     // 32: google.protobuf.Timestamp
+	(*v1.KeyValue)(nil),                               // 33: qdrant.cloud.common.v1.KeyValue
 }
 var file_qdrant_cloud_payment_v1_payment_proto_depIdxs = []int32{
 	21, // 0: qdrant.cloud.payment.v1.ListPaymentMethodsResponse.items:type_name -> qdrant.cloud.payment.v1.PaymentMethod
@@ -2040,45 +2202,48 @@ var file_qdrant_cloud_payment_v1_payment_proto_depIdxs = []int32{
 	21, // 3: qdrant.cloud.payment.v1.CreatePaymentMethodRequest.payment_method:type_name -> qdrant.cloud.payment.v1.PaymentMethod
 	21, // 4: qdrant.cloud.payment.v1.CreatePaymentMethodResponse.payment_method:type_name -> qdrant.cloud.payment.v1.PaymentMethod
 	21, // 5: qdrant.cloud.payment.v1.UpdatePaymentMethodRequest.payment_method:type_name -> qdrant.cloud.payment.v1.PaymentMethod
-	29, // 6: qdrant.cloud.payment.v1.UpdatePaymentMethodRequest.update_mask:type_name -> google.protobuf.FieldMask
+	31, // 6: qdrant.cloud.payment.v1.UpdatePaymentMethodRequest.update_mask:type_name -> google.protobuf.FieldMask
 	21, // 7: qdrant.cloud.payment.v1.UpdatePaymentMethodResponse.payment_method:type_name -> qdrant.cloud.payment.v1.PaymentMethod
 	20, // 8: qdrant.cloud.payment.v1.GetStripeCheckoutSessionResponse.stripe_session:type_name -> qdrant.cloud.payment.v1.StripeCheckoutSession
 	20, // 9: qdrant.cloud.payment.v1.CreateStripeCheckoutSessionResponse.stripe_session:type_name -> qdrant.cloud.payment.v1.StripeCheckoutSession
 	3,  // 10: qdrant.cloud.payment.v1.StripeCheckoutSession.setup_intent_status:type_name -> qdrant.cloud.payment.v1.StripeSetupIntentStatus
 	1,  // 11: qdrant.cloud.payment.v1.PaymentMethod.type:type_name -> qdrant.cloud.payment.v1.PaymentProviderType
-	26, // 12: qdrant.cloud.payment.v1.PaymentMethod.payment_method_details:type_name -> qdrant.cloud.payment.v1.PaymentMethodDetails
-	25, // 13: qdrant.cloud.payment.v1.PaymentMethod.billing_address:type_name -> qdrant.cloud.payment.v1.BillingAddress
-	30, // 14: qdrant.cloud.payment.v1.PaymentMethod.created_at:type_name -> google.protobuf.Timestamp
-	30, // 15: qdrant.cloud.payment.v1.PaymentMethod.last_modified_at:type_name -> google.protobuf.Timestamp
+	28, // 12: qdrant.cloud.payment.v1.PaymentMethod.payment_method_details:type_name -> qdrant.cloud.payment.v1.PaymentMethodDetails
+	27, // 13: qdrant.cloud.payment.v1.PaymentMethod.billing_address:type_name -> qdrant.cloud.payment.v1.BillingAddress
+	32, // 14: qdrant.cloud.payment.v1.PaymentMethod.created_at:type_name -> google.protobuf.Timestamp
+	32, // 15: qdrant.cloud.payment.v1.PaymentMethod.last_modified_at:type_name -> google.protobuf.Timestamp
 	2,  // 16: qdrant.cloud.payment.v1.PaymentMethod.status:type_name -> qdrant.cloud.payment.v1.PaymentMethodStatus
-	27, // 17: qdrant.cloud.payment.v1.PaymentMethod.marketplace_details:type_name -> qdrant.cloud.payment.v1.MarketplaceDetails
-	31, // 18: qdrant.cloud.payment.v1.PaymentMethod.labels:type_name -> qdrant.cloud.common.v1.KeyValue
+	29, // 17: qdrant.cloud.payment.v1.PaymentMethod.marketplace_details:type_name -> qdrant.cloud.payment.v1.MarketplaceDetails
+	33, // 18: qdrant.cloud.payment.v1.PaymentMethod.labels:type_name -> qdrant.cloud.common.v1.KeyValue
 	0,  // 19: qdrant.cloud.payment.v1.PaymentMethodAvailability.status:type_name -> qdrant.cloud.payment.v1.PaymentMethodAvailabilityStatus
 	21, // 20: qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementResponse.payment_method:type_name -> qdrant.cloud.payment.v1.PaymentMethod
-	28, // 21: qdrant.cloud.payment.v1.PaymentMethodDetails.card:type_name -> qdrant.cloud.payment.v1.Card
-	4,  // 22: qdrant.cloud.payment.v1.PaymentService.ListPaymentMethods:input_type -> qdrant.cloud.payment.v1.ListPaymentMethodsRequest
-	6,  // 23: qdrant.cloud.payment.v1.PaymentService.GetPaymentMethod:input_type -> qdrant.cloud.payment.v1.GetPaymentMethodRequest
-	8,  // 24: qdrant.cloud.payment.v1.PaymentService.GetPaymentMethodAvailability:input_type -> qdrant.cloud.payment.v1.GetPaymentMethodAvailabilityRequest
-	10, // 25: qdrant.cloud.payment.v1.PaymentService.CreatePaymentMethod:input_type -> qdrant.cloud.payment.v1.CreatePaymentMethodRequest
-	12, // 26: qdrant.cloud.payment.v1.PaymentService.UpdatePaymentMethod:input_type -> qdrant.cloud.payment.v1.UpdatePaymentMethodRequest
-	14, // 27: qdrant.cloud.payment.v1.PaymentService.DeletePaymentMethod:input_type -> qdrant.cloud.payment.v1.DeletePaymentMethodRequest
-	16, // 28: qdrant.cloud.payment.v1.PaymentService.GetStripeCheckoutSession:input_type -> qdrant.cloud.payment.v1.GetStripeCheckoutSessionRequest
-	18, // 29: qdrant.cloud.payment.v1.PaymentService.CreateStripeCheckoutSession:input_type -> qdrant.cloud.payment.v1.CreateStripeCheckoutSessionRequest
-	23, // 30: qdrant.cloud.payment.v1.PaymentService.RecordCloudMarketplaceEntitlement:input_type -> qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementRequest
-	5,  // 31: qdrant.cloud.payment.v1.PaymentService.ListPaymentMethods:output_type -> qdrant.cloud.payment.v1.ListPaymentMethodsResponse
-	7,  // 32: qdrant.cloud.payment.v1.PaymentService.GetPaymentMethod:output_type -> qdrant.cloud.payment.v1.GetPaymentMethodResponse
-	9,  // 33: qdrant.cloud.payment.v1.PaymentService.GetPaymentMethodAvailability:output_type -> qdrant.cloud.payment.v1.GetPaymentMethodAvailabilityResponse
-	11, // 34: qdrant.cloud.payment.v1.PaymentService.CreatePaymentMethod:output_type -> qdrant.cloud.payment.v1.CreatePaymentMethodResponse
-	13, // 35: qdrant.cloud.payment.v1.PaymentService.UpdatePaymentMethod:output_type -> qdrant.cloud.payment.v1.UpdatePaymentMethodResponse
-	15, // 36: qdrant.cloud.payment.v1.PaymentService.DeletePaymentMethod:output_type -> qdrant.cloud.payment.v1.DeletePaymentMethodResponse
-	17, // 37: qdrant.cloud.payment.v1.PaymentService.GetStripeCheckoutSession:output_type -> qdrant.cloud.payment.v1.GetStripeCheckoutSessionResponse
-	19, // 38: qdrant.cloud.payment.v1.PaymentService.CreateStripeCheckoutSession:output_type -> qdrant.cloud.payment.v1.CreateStripeCheckoutSessionResponse
-	24, // 39: qdrant.cloud.payment.v1.PaymentService.RecordCloudMarketplaceEntitlement:output_type -> qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementResponse
-	31, // [31:40] is the sub-list for method output_type
-	22, // [22:31] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	32, // 21: qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse.expires_at:type_name -> google.protobuf.Timestamp
+	30, // 22: qdrant.cloud.payment.v1.PaymentMethodDetails.card:type_name -> qdrant.cloud.payment.v1.Card
+	4,  // 23: qdrant.cloud.payment.v1.PaymentService.ListPaymentMethods:input_type -> qdrant.cloud.payment.v1.ListPaymentMethodsRequest
+	6,  // 24: qdrant.cloud.payment.v1.PaymentService.GetPaymentMethod:input_type -> qdrant.cloud.payment.v1.GetPaymentMethodRequest
+	8,  // 25: qdrant.cloud.payment.v1.PaymentService.GetPaymentMethodAvailability:input_type -> qdrant.cloud.payment.v1.GetPaymentMethodAvailabilityRequest
+	10, // 26: qdrant.cloud.payment.v1.PaymentService.CreatePaymentMethod:input_type -> qdrant.cloud.payment.v1.CreatePaymentMethodRequest
+	12, // 27: qdrant.cloud.payment.v1.PaymentService.UpdatePaymentMethod:input_type -> qdrant.cloud.payment.v1.UpdatePaymentMethodRequest
+	14, // 28: qdrant.cloud.payment.v1.PaymentService.DeletePaymentMethod:input_type -> qdrant.cloud.payment.v1.DeletePaymentMethodRequest
+	16, // 29: qdrant.cloud.payment.v1.PaymentService.GetStripeCheckoutSession:input_type -> qdrant.cloud.payment.v1.GetStripeCheckoutSessionRequest
+	18, // 30: qdrant.cloud.payment.v1.PaymentService.CreateStripeCheckoutSession:input_type -> qdrant.cloud.payment.v1.CreateStripeCheckoutSessionRequest
+	23, // 31: qdrant.cloud.payment.v1.PaymentService.RecordCloudMarketplaceEntitlement:input_type -> qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementRequest
+	25, // 32: qdrant.cloud.payment.v1.PaymentService.ExchangeMarketplaceHandoffToken:input_type -> qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenRequest
+	5,  // 33: qdrant.cloud.payment.v1.PaymentService.ListPaymentMethods:output_type -> qdrant.cloud.payment.v1.ListPaymentMethodsResponse
+	7,  // 34: qdrant.cloud.payment.v1.PaymentService.GetPaymentMethod:output_type -> qdrant.cloud.payment.v1.GetPaymentMethodResponse
+	9,  // 35: qdrant.cloud.payment.v1.PaymentService.GetPaymentMethodAvailability:output_type -> qdrant.cloud.payment.v1.GetPaymentMethodAvailabilityResponse
+	11, // 36: qdrant.cloud.payment.v1.PaymentService.CreatePaymentMethod:output_type -> qdrant.cloud.payment.v1.CreatePaymentMethodResponse
+	13, // 37: qdrant.cloud.payment.v1.PaymentService.UpdatePaymentMethod:output_type -> qdrant.cloud.payment.v1.UpdatePaymentMethodResponse
+	15, // 38: qdrant.cloud.payment.v1.PaymentService.DeletePaymentMethod:output_type -> qdrant.cloud.payment.v1.DeletePaymentMethodResponse
+	17, // 39: qdrant.cloud.payment.v1.PaymentService.GetStripeCheckoutSession:output_type -> qdrant.cloud.payment.v1.GetStripeCheckoutSessionResponse
+	19, // 40: qdrant.cloud.payment.v1.PaymentService.CreateStripeCheckoutSession:output_type -> qdrant.cloud.payment.v1.CreateStripeCheckoutSessionResponse
+	24, // 41: qdrant.cloud.payment.v1.PaymentService.RecordCloudMarketplaceEntitlement:output_type -> qdrant.cloud.payment.v1.RecordCloudMarketplaceEntitlementResponse
+	26, // 42: qdrant.cloud.payment.v1.PaymentService.ExchangeMarketplaceHandoffToken:output_type -> qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenResponse
+	33, // [33:43] is the sub-list for method output_type
+	23, // [23:33] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_qdrant_cloud_payment_v1_payment_proto_init() }
@@ -2088,15 +2253,15 @@ func file_qdrant_cloud_payment_v1_payment_proto_init() {
 	}
 	file_qdrant_cloud_payment_v1_payment_proto_msgTypes[16].OneofWrappers = []any{}
 	file_qdrant_cloud_payment_v1_payment_proto_msgTypes[17].OneofWrappers = []any{}
-	file_qdrant_cloud_payment_v1_payment_proto_msgTypes[21].OneofWrappers = []any{}
 	file_qdrant_cloud_payment_v1_payment_proto_msgTypes[23].OneofWrappers = []any{}
+	file_qdrant_cloud_payment_v1_payment_proto_msgTypes[25].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_qdrant_cloud_payment_v1_payment_proto_rawDesc), len(file_qdrant_cloud_payment_v1_payment_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   25,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

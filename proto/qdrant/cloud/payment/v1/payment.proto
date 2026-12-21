@@ -17,7 +17,7 @@ service PaymentService {
   // The API version of this service.
   option (qdrant.cloud.common.v1.api_version) = {
     major: 1
-    minor: 1
+    minor: 2
     patch: 0
   };
   // Lists all payment methods known by the system for the provided account.
@@ -241,8 +241,8 @@ service PaymentService {
     option (qdrant.cloud.event.v1.event_options) = {
       event_type: EVENT_TYPE_CREATED
       resource_type: "marketplace-entitlements"
-      resource_id_field: "req.entitlement_id"
-      resource_url_template: "/accounts/{req.account_id}/marketplace-entitlements/{req.entitlement_id}"
+      resource_id_field: "resp.payment_method.id"
+      resource_url_template: "/accounts/{req.account_id}/payment-methods/{resp.payment_method.id}"
     };
     // log fields
     option (common.v1.log_fields) = {
@@ -256,6 +256,25 @@ service PaymentService {
       destructive_hint: false
     };
     option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {name: "record_cloud_marketplace_entitlement"};
+  }
+  // buf:lint:ignore QDRANT_CLOUD_METHOD_OPTIONS
+  // Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
+  // The console calls this as soon as the buyer lands, before login, and later passes the ticket
+  // to RecordCloudMarketplaceEntitlement.
+  // Authentication not required
+  rpc ExchangeMarketplaceHandoffToken(ExchangeMarketplaceHandoffTokenRequest) returns (ExchangeMarketplaceHandoffTokenResponse) {
+    // authentication not required
+    option (qdrant.cloud.common.v1.requires_authentication) = false;
+    // gRPC Gateway REST call
+    option (google.api.http) = {
+      post: "/api/payment/v1/marketplace-handoffs"
+      body: "*"
+    };
+    // log fields
+    option (common.v1.log_fields) = {
+      name: "partner"
+      field_expression: "partner"
+    };
   }
 }
 
@@ -502,19 +521,60 @@ enum PaymentMethodAvailabilityStatus {
 }
 
 // RecordCloudMarketplaceEntitlementRequest is the request for the RecordCloudMarketplaceEntitlement function.
+// Exactly one of `entitlement_id` or `handoff_ticket` must be set.
 message RecordCloudMarketplaceEntitlementRequest {
+  option (buf.validate.message).cel = {
+    id: "record_cloud_marketplace_entitlement.exactly_one_source"
+    message: "exactly one of entitlement_id or handoff_ticket must be set"
+    expression: "(this.entitlement_id != '') != (this.handoff_ticket != '')"
+  };
   // The identifier of the account (in GUID format).
   // This is a required field.
   string account_id = 1 [(buf.validate.field).string = {uuid: true}];
-  // The identifier of the marketplace entitlement.
-  // This is a required field.
-  string entitlement_id = 2 [(buf.validate.field).string.min_len = 1];
+  // The identifier of the marketplace entitlement, as received in the sign-up redirect.
+  // Prefer `handoff_ticket`; this field is kept for clients that have no ticket.
+  string entitlement_id = 2;
+  // The ticket returned by ExchangeMarketplaceHandoffToken.
+  string handoff_ticket = 3;
 }
 
 // RecordCloudMarketplaceEntitlementResponse is the response from the RecordCloudMarketplaceEntitlement function.
 message RecordCloudMarketplaceEntitlementResponse {
   // The actual payment method.
   PaymentMethod payment_method = 1 [(buf.validate.field).required = true];
+}
+
+// ExchangeMarketplaceHandoffTokenRequest is the request for the ExchangeMarketplaceHandoffToken function.
+// Exactly one of `token` or `entitlement_id` must be set.
+message ExchangeMarketplaceHandoffTokenRequest {
+  option (buf.validate.message).cel = {
+    id: "exchange_marketplace_handoff_token.exactly_one_source"
+    message: "exactly one of token or entitlement_id must be set"
+    expression: "(this.token != '') != (this.entitlement_id != '')"
+  };
+  // The signed handoff token from the sign-up redirect (`token` query parameter).
+  string token = 1 [(buf.validate.field).string.max_len = 8192];
+  // The plain entitlement identifier, when the sign-up redirect carried no token.
+  string entitlement_id = 2 [(buf.validate.field).string.max_len = 64];
+  // The marketplace the redirect came from: `aws`, `gcp` or `azure`.
+  // This is a required field.
+  string partner = 3 [(buf.validate.field).string = {
+    in: [
+      "aws",
+      "gcp",
+      "azure"
+    ]
+  }];
+}
+
+// ExchangeMarketplaceHandoffTokenResponse is the response from the ExchangeMarketplaceHandoffToken function.
+message ExchangeMarketplaceHandoffTokenResponse {
+  // The single-use ticket to pass to RecordCloudMarketplaceEntitlement.
+  string handoff_ticket = 1 [(buf.validate.field).string.min_len = 1];
+  // The marketplace the ticket belongs to.
+  string partner = 2 [(buf.validate.field).string.min_len = 1];
+  // When the ticket expires.
+  google.protobuf.Timestamp expires_at = 3 [(buf.validate.field).required = true];
 }
 
 // PaymentProviderType defines the type of payment method.
@@ -618,10 +678,10 @@ message PaymentMethodDetails {
 // Represents details of the marketplace subscription
 // buf:lint:ignore QDRANT_CLOUD_REQUIRED_ENTITY_FIELDS
 message MarketplaceDetails {
-  // The identifier of the entitlement at the marketplace processor.
-  optional string entitlement_id = 1;
-  // The identifier of the buyer at the marketplace processor.
-  optional string buyer_id = 2;
+  // Deprecated: no longer populated. The identifier of the entitlement at the marketplace processor.
+  optional string entitlement_id = 1 [deprecated = true];
+  // Deprecated: no longer populated. The identifier of the buyer at the marketplace processor.
+  optional string buyer_id = 2 [deprecated = true];
 }
 
 // Represents payment method card details

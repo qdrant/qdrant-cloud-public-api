@@ -28,6 +28,7 @@ const (
 	PaymentService_GetStripeCheckoutSession_FullMethodName          = "/qdrant.cloud.payment.v1.PaymentService/GetStripeCheckoutSession"
 	PaymentService_CreateStripeCheckoutSession_FullMethodName       = "/qdrant.cloud.payment.v1.PaymentService/CreateStripeCheckoutSession"
 	PaymentService_RecordCloudMarketplaceEntitlement_FullMethodName = "/qdrant.cloud.payment.v1.PaymentService/RecordCloudMarketplaceEntitlement"
+	PaymentService_ExchangeMarketplaceHandoffToken_FullMethodName   = "/qdrant.cloud.payment.v1.PaymentService/ExchangeMarketplaceHandoffToken"
 )
 
 // PaymentServiceClient is the client API for PaymentService service.
@@ -80,6 +81,11 @@ type PaymentServiceClient interface {
 	// Required permissions:
 	// - write:payment_information
 	RecordCloudMarketplaceEntitlement(ctx context.Context, in *RecordCloudMarketplaceEntitlementRequest, opts ...grpc.CallOption) (*RecordCloudMarketplaceEntitlementResponse, error)
+	// Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
+	// The console calls this as soon as the buyer lands, before login, and later passes the ticket
+	// to RecordCloudMarketplaceEntitlement.
+	// Authentication not required
+	ExchangeMarketplaceHandoffToken(ctx context.Context, in *ExchangeMarketplaceHandoffTokenRequest, opts ...grpc.CallOption) (*ExchangeMarketplaceHandoffTokenResponse, error)
 }
 
 type paymentServiceClient struct {
@@ -180,6 +186,16 @@ func (c *paymentServiceClient) RecordCloudMarketplaceEntitlement(ctx context.Con
 	return out, nil
 }
 
+func (c *paymentServiceClient) ExchangeMarketplaceHandoffToken(ctx context.Context, in *ExchangeMarketplaceHandoffTokenRequest, opts ...grpc.CallOption) (*ExchangeMarketplaceHandoffTokenResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExchangeMarketplaceHandoffTokenResponse)
+	err := c.cc.Invoke(ctx, PaymentService_ExchangeMarketplaceHandoffToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaymentServiceServer is the server API for PaymentService service.
 // All implementations must embed UnimplementedPaymentServiceServer
 // for forward compatibility.
@@ -230,6 +246,11 @@ type PaymentServiceServer interface {
 	// Required permissions:
 	// - write:payment_information
 	RecordCloudMarketplaceEntitlement(context.Context, *RecordCloudMarketplaceEntitlementRequest) (*RecordCloudMarketplaceEntitlementResponse, error)
+	// Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
+	// The console calls this as soon as the buyer lands, before login, and later passes the ticket
+	// to RecordCloudMarketplaceEntitlement.
+	// Authentication not required
+	ExchangeMarketplaceHandoffToken(context.Context, *ExchangeMarketplaceHandoffTokenRequest) (*ExchangeMarketplaceHandoffTokenResponse, error)
 	mustEmbedUnimplementedPaymentServiceServer()
 }
 
@@ -266,6 +287,9 @@ func (UnimplementedPaymentServiceServer) CreateStripeCheckoutSession(context.Con
 }
 func (UnimplementedPaymentServiceServer) RecordCloudMarketplaceEntitlement(context.Context, *RecordCloudMarketplaceEntitlementRequest) (*RecordCloudMarketplaceEntitlementResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RecordCloudMarketplaceEntitlement not implemented")
+}
+func (UnimplementedPaymentServiceServer) ExchangeMarketplaceHandoffToken(context.Context, *ExchangeMarketplaceHandoffTokenRequest) (*ExchangeMarketplaceHandoffTokenResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExchangeMarketplaceHandoffToken not implemented")
 }
 func (UnimplementedPaymentServiceServer) mustEmbedUnimplementedPaymentServiceServer() {}
 func (UnimplementedPaymentServiceServer) testEmbeddedByValue()                        {}
@@ -450,6 +474,24 @@ func _PaymentService_RecordCloudMarketplaceEntitlement_Handler(srv interface{}, 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PaymentService_ExchangeMarketplaceHandoffToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExchangeMarketplaceHandoffTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaymentServiceServer).ExchangeMarketplaceHandoffToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PaymentService_ExchangeMarketplaceHandoffToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaymentServiceServer).ExchangeMarketplaceHandoffToken(ctx, req.(*ExchangeMarketplaceHandoffTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PaymentService_ServiceDesc is the grpc.ServiceDesc for PaymentService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -492,6 +534,10 @@ var PaymentService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RecordCloudMarketplaceEntitlement",
 			Handler:    _PaymentService_RecordCloudMarketplaceEntitlement_Handler,
+		},
+		{
+			MethodName: "ExchangeMarketplaceHandoffToken",
+			Handler:    _PaymentService_ExchangeMarketplaceHandoffToken_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

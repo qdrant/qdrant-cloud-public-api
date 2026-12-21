@@ -84,3 +84,12 @@ export const createStripeCheckoutSession: typeof PaymentService["method"]["creat
  * @generated from rpc qdrant.cloud.payment.v1.PaymentService.RecordCloudMarketplaceEntitlement
  */
 export const recordCloudMarketplaceEntitlement: typeof PaymentService["method"]["recordCloudMarketplaceEntitlement"];
+/**
+ * Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
+ * The console calls this as soon as the buyer lands, before login, and later passes the ticket
+ * to RecordCloudMarketplaceEntitlement.
+ * Authentication not required
+ *
+ * @generated from rpc qdrant.cloud.payment.v1.PaymentService.ExchangeMarketplaceHandoffToken
+ */
+export const exchangeMarketplaceHandoffToken: typeof PaymentService["method"]["exchangeMarketplaceHandoffToken"];

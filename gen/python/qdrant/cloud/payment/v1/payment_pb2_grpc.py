@@ -60,6 +60,11 @@ class PaymentServiceStub(object):
                 request_serializer=qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.RecordCloudMarketplaceEntitlementRequest.SerializeToString,
                 response_deserializer=qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.RecordCloudMarketplaceEntitlementResponse.FromString,
                 _registered_method=True)
+        self.ExchangeMarketplaceHandoffToken = channel.unary_unary(
+                '/qdrant.cloud.payment.v1.PaymentService/ExchangeMarketplaceHandoffToken',
+                request_serializer=qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.ExchangeMarketplaceHandoffTokenRequest.SerializeToString,
+                response_deserializer=qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.ExchangeMarketplaceHandoffTokenResponse.FromString,
+                _registered_method=True)
 
 
 class PaymentServiceServicer(object):
@@ -155,6 +160,17 @@ class PaymentServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ExchangeMarketplaceHandoffToken(self, request, context):
+        """buf:lint:ignore QDRANT_CLOUD_METHOD_OPTIONS
+        Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
+        The console calls this as soon as the buyer lands, before login, and later passes the ticket
+        to RecordCloudMarketplaceEntitlement.
+        Authentication not required
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_PaymentServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -202,6 +218,11 @@ def add_PaymentServiceServicer_to_server(servicer, server):
                     servicer.RecordCloudMarketplaceEntitlement,
                     request_deserializer=qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.RecordCloudMarketplaceEntitlementRequest.FromString,
                     response_serializer=qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.RecordCloudMarketplaceEntitlementResponse.SerializeToString,
+            ),
+            'ExchangeMarketplaceHandoffToken': grpc.unary_unary_rpc_method_handler(
+                    servicer.ExchangeMarketplaceHandoffToken,
+                    request_deserializer=qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.ExchangeMarketplaceHandoffTokenRequest.FromString,
+                    response_serializer=qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.ExchangeMarketplaceHandoffTokenResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -448,6 +469,33 @@ class PaymentService(object):
             '/qdrant.cloud.payment.v1.PaymentService/RecordCloudMarketplaceEntitlement',
             qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.RecordCloudMarketplaceEntitlementRequest.SerializeToString,
             qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.RecordCloudMarketplaceEntitlementResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ExchangeMarketplaceHandoffToken(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/qdrant.cloud.payment.v1.PaymentService/ExchangeMarketplaceHandoffToken',
+            qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.ExchangeMarketplaceHandoffTokenRequest.SerializeToString,
+            qdrant_dot_cloud_dot_payment_dot_v1_dot_payment__pb2.ExchangeMarketplaceHandoffTokenResponse.FromString,
             options,
             channel_credentials,
             insecure,
