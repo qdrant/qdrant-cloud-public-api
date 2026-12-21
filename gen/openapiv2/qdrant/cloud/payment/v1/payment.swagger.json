@@ -364,7 +364,7 @@
     },
     "/api/payment/v1/marketplace-handoffs": {
       "post": {
-        "summary": "Exchanges what a cloud marketplace signup redirect carried for a single-use handoff ticket.\nThe console calls this as soon as the buyer lands, before login, and later passes the ticket\nto RecordCloudMarketplaceEntitlement.\nAuthentication not required",
+        "summary": "Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.\nThe console calls this as soon as the buyer lands, before login, and later passes the ticket\nto RecordCloudMarketplaceEntitlement.\nAuthentication not required",
         "operationId": "PaymentService_ExchangeMarketplaceHandoffToken",
         "responses": {
           "200": {
@@ -486,7 +486,7 @@
       "properties": {
         "entitlementId": {
           "type": "string",
-          "description": "The identifier of the marketplace entitlement, as received in the signup redirect.\nPrefer `handoff_ticket`; this field is kept for clients that have no ticket."
+          "description": "The identifier of the marketplace entitlement, as received in the sign-up redirect.\nPrefer `handoff_ticket`; this field is kept for clients that have no ticket."
         },
         "handoffTicket": {
           "type": "string",
@@ -698,11 +698,11 @@
       "properties": {
         "token": {
           "type": "string",
-          "description": "The signed handoff token from the signup redirect (`token` query parameter)."
+          "description": "The signed handoff token from the sign-up redirect (`token` query parameter)."
         },
         "entitlementId": {
           "type": "string",
-          "description": "The plain entitlement identifier, when the signup redirect carried no token."
+          "description": "The plain entitlement identifier, when the sign-up redirect carried no token."
         },
         "partner": {
           "type": "string",

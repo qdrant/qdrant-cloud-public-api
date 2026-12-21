@@ -258,7 +258,7 @@ service PaymentService {
     option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {name: "record_cloud_marketplace_entitlement"};
   }
   // buf:lint:ignore QDRANT_CLOUD_METHOD_OPTIONS
-  // Exchanges what a cloud marketplace signup redirect carried for a single-use handoff ticket.
+  // Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
   // The console calls this as soon as the buyer lands, before login, and later passes the ticket
   // to RecordCloudMarketplaceEntitlement.
   // Authentication not required
@@ -531,7 +531,7 @@ message RecordCloudMarketplaceEntitlementRequest {
   // The identifier of the account (in GUID format).
   // This is a required field.
   string account_id = 1 [(buf.validate.field).string = {uuid: true}];
-  // The identifier of the marketplace entitlement, as received in the signup redirect.
+  // The identifier of the marketplace entitlement, as received in the sign-up redirect.
   // Prefer `handoff_ticket`; this field is kept for clients that have no ticket.
   string entitlement_id = 2;
   // The ticket returned by ExchangeMarketplaceHandoffToken.
@@ -552,9 +552,9 @@ message ExchangeMarketplaceHandoffTokenRequest {
     message: "exactly one of token or entitlement_id must be set"
     expression: "(this.token != '') != (this.entitlement_id != '')"
   };
-  // The signed handoff token from the signup redirect (`token` query parameter).
+  // The signed handoff token from the sign-up redirect (`token` query parameter).
   string token = 1 [(buf.validate.field).string.max_len = 8192];
-  // The plain entitlement identifier, when the signup redirect carried no token.
+  // The plain entitlement identifier, when the sign-up redirect carried no token.
   string entitlement_id = 2 [(buf.validate.field).string.max_len = 64];
   // The marketplace the redirect came from: `aws`, `gcp` or `azure`.
   // This is a required field.

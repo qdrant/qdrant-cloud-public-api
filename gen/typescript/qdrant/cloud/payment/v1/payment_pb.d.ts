@@ -859,7 +859,7 @@ export declare type RecordCloudMarketplaceEntitlementRequest = Message<"qdrant.c
   accountId: string;
 
   /**
-   * The identifier of the marketplace entitlement, as received in the signup redirect.
+   * The identifier of the marketplace entitlement, as received in the sign-up redirect.
    * Prefer `handoff_ticket`; this field is kept for clients that have no ticket.
    *
    * @generated from field: string entitlement_id = 2;
@@ -924,14 +924,14 @@ export declare const RecordCloudMarketplaceEntitlementResponseSchema: GenMessage
  */
 export declare type ExchangeMarketplaceHandoffTokenRequest = Message<"qdrant.cloud.payment.v1.ExchangeMarketplaceHandoffTokenRequest"> & {
   /**
-   * The signed handoff token from the signup redirect (`token` query parameter).
+   * The signed handoff token from the sign-up redirect (`token` query parameter).
    *
    * @generated from field: string token = 1;
    */
   token: string;
 
   /**
-   * The plain entitlement identifier, when the signup redirect carried no token.
+   * The plain entitlement identifier, when the sign-up redirect carried no token.
    *
    * @generated from field: string entitlement_id = 2;
    */
@@ -1545,7 +1545,7 @@ export declare const PaymentService: GenService<{
     output: typeof RecordCloudMarketplaceEntitlementResponseSchema;
   },
   /**
-   * Exchanges what a cloud marketplace signup redirect carried for a single-use handoff ticket.
+   * Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
    * The console calls this as soon as the buyer lands, before login, and later passes the ticket
    * to RecordCloudMarketplaceEntitlement.
    * Authentication not required

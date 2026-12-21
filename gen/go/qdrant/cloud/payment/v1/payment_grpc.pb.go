@@ -81,7 +81,7 @@ type PaymentServiceClient interface {
 	// Required permissions:
 	// - write:payment_information
 	RecordCloudMarketplaceEntitlement(ctx context.Context, in *RecordCloudMarketplaceEntitlementRequest, opts ...grpc.CallOption) (*RecordCloudMarketplaceEntitlementResponse, error)
-	// Exchanges what a cloud marketplace signup redirect carried for a single-use handoff ticket.
+	// Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
 	// The console calls this as soon as the buyer lands, before login, and later passes the ticket
 	// to RecordCloudMarketplaceEntitlement.
 	// Authentication not required
@@ -246,7 +246,7 @@ type PaymentServiceServer interface {
 	// Required permissions:
 	// - write:payment_information
 	RecordCloudMarketplaceEntitlement(context.Context, *RecordCloudMarketplaceEntitlementRequest) (*RecordCloudMarketplaceEntitlementResponse, error)
-	// Exchanges what a cloud marketplace signup redirect carried for a single-use handoff ticket.
+	// Exchanges what a cloud marketplace sign-up redirect carried for a single-use handoff ticket.
 	// The console calls this as soon as the buyer lands, before login, and later passes the ticket
 	// to RecordCloudMarketplaceEntitlement.
 	// Authentication not required

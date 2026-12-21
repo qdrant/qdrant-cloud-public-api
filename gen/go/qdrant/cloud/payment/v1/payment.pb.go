@@ -1375,7 +1375,7 @@ type RecordCloudMarketplaceEntitlementRequest struct {
 	// The identifier of the account (in GUID format).
 	// This is a required field.
 	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
-	// The identifier of the marketplace entitlement, as received in the signup redirect.
+	// The identifier of the marketplace entitlement, as received in the sign-up redirect.
 	// Prefer `handoff_ticket`; this field is kept for clients that have no ticket.
 	EntitlementId string `protobuf:"bytes,2,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
 	// The ticket returned by ExchangeMarketplaceHandoffToken.
@@ -1485,9 +1485,9 @@ func (x *RecordCloudMarketplaceEntitlementResponse) GetPaymentMethod() *PaymentM
 // Exactly one of `token` or `entitlement_id` must be set.
 type ExchangeMarketplaceHandoffTokenRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The signed handoff token from the signup redirect (`token` query parameter).
+	// The signed handoff token from the sign-up redirect (`token` query parameter).
 	Token string `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
-	// The plain entitlement identifier, when the signup redirect carried no token.
+	// The plain entitlement identifier, when the sign-up redirect carried no token.
 	EntitlementId string `protobuf:"bytes,2,opt,name=entitlement_id,json=entitlementId,proto3" json:"entitlement_id,omitempty"`
 	// The marketplace the redirect came from: `aws`, `gcp` or `azure`.
 	// This is a required field.
