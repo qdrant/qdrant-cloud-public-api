@@ -5,6 +5,7 @@
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 import type { Duration, Timestamp } from "@bufbuild/protobuf/wkt";
+import type { ClusterNodeNotReadyReason } from "../../cluster/v1/cluster_pb.js";
 
 /**
  * Describes the file qdrant/cloud/monitoring/v1/monitoring.proto.
@@ -306,6 +307,314 @@ export declare type GetClusterUsageMetricsResponseValid = Message<"qdrant.cloud.
  * Use `create(GetClusterUsageMetricsResponseSchema)` to create a new message.
  */
 export declare const GetClusterUsageMetricsResponseSchema: GenMessage<GetClusterUsageMetricsResponse, {validType: GetClusterUsageMetricsResponseValid}>;
+
+/**
+ * GetClusterNodeStatusTimelineRequest is the request for the GetClusterNodeStatusTimeline function
+ *
+ * @generated from message qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineRequest
+ */
+export declare type GetClusterNodeStatusTimelineRequest = Message<"qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineRequest"> & {
+  /**
+   * The identifier of the account (in GUID format).
+   * This is a required field.
+   *
+   * @generated from field: string account_id = 1;
+   */
+  accountId: string;
+
+  /**
+   * The identifier for the cluster (in GUID format).
+   * This cluster should be part of the provided account.
+   * This is a required field.
+   *
+   * @generated from field: string cluster_id = 2;
+   */
+  clusterId: string;
+
+  /**
+   * Optional start time for the timeline.
+   * If omitted, defaults to 24 hours before until.
+   *
+   * @generated from field: optional google.protobuf.Timestamp since = 3;
+   */
+  since?: Timestamp | undefined;
+
+  /**
+   * Optional end time for the timeline.
+   * If omitted, defaults to current time.
+   *
+   * @generated from field: optional google.protobuf.Timestamp until = 4;
+   */
+  until?: Timestamp | undefined;
+};
+
+export declare type GetClusterNodeStatusTimelineRequestValid = GetClusterNodeStatusTimelineRequest;
+
+/**
+ * Describes the message qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineRequest.
+ * Use `create(GetClusterNodeStatusTimelineRequestSchema)` to create a new message.
+ */
+export declare const GetClusterNodeStatusTimelineRequestSchema: GenMessage<GetClusterNodeStatusTimelineRequest, {validType: GetClusterNodeStatusTimelineRequestValid}>;
+
+/**
+ * GetClusterNodeStatusTimelineResponse is the response from the GetClusterNodeStatusTimeline function
+ *
+ * @generated from message qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse
+ */
+export declare type GetClusterNodeStatusTimelineResponse = Message<"qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse"> & {
+  /**
+   * The length of one window, picked by the server from the length of the
+   * range: 1 minute up to 1 hour, 5 minutes up to 6 hours, 15 minutes up to
+   * 24 hours, 30 minutes up to 2 days, 1 hour up to 7 days, 6 hours up to
+   * 31 days, and 1 day beyond. Never shorter than 1 minute.
+   * Windows start on multiples of the step, so the same range returns the same
+   * windows on every call.
+   *
+   * @generated from field: google.protobuf.Duration step = 1;
+   */
+  step?: Duration | undefined;
+
+  /**
+   * The timeline of each node in the cluster, sorted by node_id.
+   *
+   * @generated from field: repeated qdrant.cloud.monitoring.v1.ClusterNodeTimeline nodes = 2;
+   */
+  nodes: ClusterNodeTimeline[];
+};
+
+/**
+ * GetClusterNodeStatusTimelineResponse is the response from the GetClusterNodeStatusTimeline function
+ *
+ * @generated from message qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse
+ */
+export declare type GetClusterNodeStatusTimelineResponseValid = Message<"qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse"> & {
+  /**
+   * The length of one window, picked by the server from the length of the
+   * range: 1 minute up to 1 hour, 5 minutes up to 6 hours, 15 minutes up to
+   * 24 hours, 30 minutes up to 2 days, 1 hour up to 7 days, 6 hours up to
+   * 31 days, and 1 day beyond. Never shorter than 1 minute.
+   * Windows start on multiples of the step, so the same range returns the same
+   * windows on every call.
+   *
+   * @generated from field: google.protobuf.Duration step = 1;
+   */
+  step: Duration;
+
+  /**
+   * The timeline of each node in the cluster, sorted by node_id.
+   *
+   * @generated from field: repeated qdrant.cloud.monitoring.v1.ClusterNodeTimeline nodes = 2;
+   */
+  nodes: ClusterNodeTimelineValid[];
+};
+
+/**
+ * Describes the message qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse.
+ * Use `create(GetClusterNodeStatusTimelineResponseSchema)` to create a new message.
+ */
+export declare const GetClusterNodeStatusTimelineResponseSchema: GenMessage<GetClusterNodeStatusTimelineResponse, {validType: GetClusterNodeStatusTimelineResponseValid}>;
+
+/**
+ * ClusterNodeTimeline is the status over time of a single node.
+ *
+ * @generated from message qdrant.cloud.monitoring.v1.ClusterNodeTimeline
+ */
+export declare type ClusterNodeTimeline = Message<"qdrant.cloud.monitoring.v1.ClusterNodeTimeline"> & {
+  /**
+   * Unique identifier of the node, as in ClusterNodeMetrics.node_id.
+   *
+   * @generated from field: string node_id = 1;
+   */
+  nodeId: string;
+
+  /**
+   * Consecutive segments covering the whole requested range, sorted by start.
+   * Neighboring windows with the same status and reason are merged into one
+   * segment, so a node that was ready for the whole range has a single segment.
+   *
+   * @generated from field: repeated qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment segments = 2;
+   */
+  segments: ClusterNodeStatusSegment[];
+
+  /**
+   * Number of times the node's container restarted since its pod was created.
+   * The count starts again from zero when Kubernetes recreates the pod, so it
+   * is not a count since the cluster was created.
+   * Not set when there is no recent sample for the node.
+   *
+   * @generated from field: optional int32 restarts_since_pod_creation = 3;
+   */
+  restartsSincePodCreation?: number | undefined;
+
+  /**
+   * Why the node's container was last terminated, for example out of memory.
+   * Not set when the container has never been terminated since its pod was
+   * created, or when the cause is not one of the known reasons.
+   *
+   * @generated from field: optional qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason last_termination_reason = 4;
+   */
+  lastTerminationReason?: ClusterNodeNotReadyReason | undefined;
+};
+
+/**
+ * ClusterNodeTimeline is the status over time of a single node.
+ *
+ * @generated from message qdrant.cloud.monitoring.v1.ClusterNodeTimeline
+ */
+export declare type ClusterNodeTimelineValid = Message<"qdrant.cloud.monitoring.v1.ClusterNodeTimeline"> & {
+  /**
+   * Unique identifier of the node, as in ClusterNodeMetrics.node_id.
+   *
+   * @generated from field: string node_id = 1;
+   */
+  nodeId: string;
+
+  /**
+   * Consecutive segments covering the whole requested range, sorted by start.
+   * Neighboring windows with the same status and reason are merged into one
+   * segment, so a node that was ready for the whole range has a single segment.
+   *
+   * @generated from field: repeated qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment segments = 2;
+   */
+  segments: ClusterNodeStatusSegmentValid[];
+
+  /**
+   * Number of times the node's container restarted since its pod was created.
+   * The count starts again from zero when Kubernetes recreates the pod, so it
+   * is not a count since the cluster was created.
+   * Not set when there is no recent sample for the node.
+   *
+   * @generated from field: optional int32 restarts_since_pod_creation = 3;
+   */
+  restartsSincePodCreation?: number | undefined;
+
+  /**
+   * Why the node's container was last terminated, for example out of memory.
+   * Not set when the container has never been terminated since its pod was
+   * created, or when the cause is not one of the known reasons.
+   *
+   * @generated from field: optional qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason last_termination_reason = 4;
+   */
+  lastTerminationReason?: ClusterNodeNotReadyReason | undefined;
+};
+
+/**
+ * Describes the message qdrant.cloud.monitoring.v1.ClusterNodeTimeline.
+ * Use `create(ClusterNodeTimelineSchema)` to create a new message.
+ */
+export declare const ClusterNodeTimelineSchema: GenMessage<ClusterNodeTimeline, {validType: ClusterNodeTimelineValid}>;
+
+/**
+ * ClusterNodeStatusSegment is a period in which a node kept the same status and reason.
+ *
+ * @generated from message qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment
+ */
+export declare type ClusterNodeStatusSegment = Message<"qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment"> & {
+  /**
+   * The status of the node during the segment.
+   *
+   * @generated from field: qdrant.cloud.monitoring.v1.ClusterNodeStatus status = 1;
+   */
+  status: ClusterNodeStatus;
+
+  /**
+   * The start of the segment (inclusive), on a step boundary unless it is the
+   * start of the requested range.
+   *
+   * @generated from field: google.protobuf.Timestamp start = 2;
+   */
+  start?: Timestamp | undefined;
+
+  /**
+   * The end of the segment (exclusive), on a step boundary unless it is the end
+   * of the requested range.
+   *
+   * @generated from field: google.protobuf.Timestamp end = 3;
+   */
+  end?: Timestamp | undefined;
+
+  /**
+   * Why the node had this status, when it is known.
+   * For CLUSTER_NODE_STATUS_RESTARTED, the reason the container was last
+   * terminated at the end of the segment. For CLUSTER_NODE_STATUS_DOWN, the
+   * container's waiting reason, a pod recreation or move, or the condition of
+   * the Kubernetes node the pod ran on.
+   * Never set for CLUSTER_NODE_STATUS_READY and CLUSTER_NODE_STATUS_NO_DATA.
+   * Consumers that meet a value they do not know should render the status on
+   * its own.
+   *
+   * @generated from field: optional qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason reason = 4;
+   */
+  reason?: ClusterNodeNotReadyReason | undefined;
+
+  /**
+   * Whether the segment starts or ends with a window cut by the edges of the
+   * requested range. A partial window at the end of the range may still change,
+   * because its data is still being collected.
+   *
+   * @generated from field: bool partial = 5;
+   */
+  partial: boolean;
+};
+
+/**
+ * ClusterNodeStatusSegment is a period in which a node kept the same status and reason.
+ *
+ * @generated from message qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment
+ */
+export declare type ClusterNodeStatusSegmentValid = Message<"qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment"> & {
+  /**
+   * The status of the node during the segment.
+   *
+   * @generated from field: qdrant.cloud.monitoring.v1.ClusterNodeStatus status = 1;
+   */
+  status: ClusterNodeStatus;
+
+  /**
+   * The start of the segment (inclusive), on a step boundary unless it is the
+   * start of the requested range.
+   *
+   * @generated from field: google.protobuf.Timestamp start = 2;
+   */
+  start: Timestamp;
+
+  /**
+   * The end of the segment (exclusive), on a step boundary unless it is the end
+   * of the requested range.
+   *
+   * @generated from field: google.protobuf.Timestamp end = 3;
+   */
+  end: Timestamp;
+
+  /**
+   * Why the node had this status, when it is known.
+   * For CLUSTER_NODE_STATUS_RESTARTED, the reason the container was last
+   * terminated at the end of the segment. For CLUSTER_NODE_STATUS_DOWN, the
+   * container's waiting reason, a pod recreation or move, or the condition of
+   * the Kubernetes node the pod ran on.
+   * Never set for CLUSTER_NODE_STATUS_READY and CLUSTER_NODE_STATUS_NO_DATA.
+   * Consumers that meet a value they do not know should render the status on
+   * its own.
+   *
+   * @generated from field: optional qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason reason = 4;
+   */
+  reason?: ClusterNodeNotReadyReason | undefined;
+
+  /**
+   * Whether the segment starts or ends with a window cut by the edges of the
+   * requested range. A partial window at the end of the range may still change,
+   * because its data is still being collected.
+   *
+   * @generated from field: bool partial = 5;
+   */
+  partial: boolean;
+};
+
+/**
+ * Describes the message qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment.
+ * Use `create(ClusterNodeStatusSegmentSchema)` to create a new message.
+ */
+export declare const ClusterNodeStatusSegmentSchema: GenMessage<ClusterNodeStatusSegment, {validType: ClusterNodeStatusSegmentValid}>;
 
 /**
  * GetClusterLogsRequest is the request for the GetClusterLogs function
@@ -1314,6 +1623,60 @@ export enum Aggregator {
 export declare const AggregatorSchema: GenEnum<Aggregator>;
 
 /**
+ * ClusterNodeStatus is the status of a node during a window of a node status timeline.
+ * When more than one applies to a window, the first in this order wins:
+ * no data, restarted, down, ready.
+ *
+ * @generated from enum qdrant.cloud.monitoring.v1.ClusterNodeStatus
+ */
+export enum ClusterNodeStatus {
+  /**
+   * The status is unspecified.
+   *
+   * @generated from enum value: CLUSTER_NODE_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The node was ready for the whole window.
+   *
+   * @generated from enum value: CLUSTER_NODE_STATUS_READY = 1;
+   */
+  READY = 1,
+
+  /**
+   * The node's container restarted at least once in the window, or was in a
+   * restart loop (CrashLoopBackOff).
+   *
+   * @generated from enum value: CLUSTER_NODE_STATUS_RESTARTED = 2;
+   */
+  RESTARTED = 2,
+
+  /**
+   * The node was not ready at some point in the window, without a container
+   * restart, for example because its pod was recreated or moved to another
+   * Kubernetes node.
+   *
+   * @generated from enum value: CLUSTER_NODE_STATUS_DOWN = 3;
+   */
+  DOWN = 3,
+
+  /**
+   * No data was collected for the node in the window, for example before the
+   * node existed, beyond the 90-day metrics retention, or while a hybrid cloud
+   * environment was disconnected. Never a sign that the node was down.
+   *
+   * @generated from enum value: CLUSTER_NODE_STATUS_NO_DATA = 4;
+   */
+  NO_DATA = 4,
+}
+
+/**
+ * Describes the enum qdrant.cloud.monitoring.v1.ClusterNodeStatus.
+ */
+export declare const ClusterNodeStatusSchema: GenEnum<ClusterNodeStatus>;
+
+/**
  * InferenceMetricsInterval defines the histogram bucket size for inference metrics.
  *
  * @generated from enum qdrant.cloud.monitoring.v1.InferenceMetricsInterval
@@ -1619,6 +1982,20 @@ export declare const MonitoringService: GenService<{
     methodKind: "unary";
     input: typeof ListClusterAlertsRequestSchema;
     output: typeof ListClusterAlertsResponseSchema;
+  },
+  /**
+   * Gets the status of each node of a cluster over time, as a timeline of
+   * segments (ready, restarted, down, no data) with the reason when known.
+   * The server picks the step from the length of the requested range.
+   * Required permissions:
+   * - read:clusters
+   *
+   * @generated from rpc qdrant.cloud.monitoring.v1.MonitoringService.GetClusterNodeStatusTimeline
+   */
+  getClusterNodeStatusTimeline: {
+    methodKind: "unary";
+    input: typeof GetClusterNodeStatusTimelineRequestSchema;
+    output: typeof GetClusterNodeStatusTimelineResponseSchema;
   },
 }>;
 

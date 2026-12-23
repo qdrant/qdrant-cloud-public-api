@@ -826,6 +826,9 @@ func (ClusterNodeNotReadyCondition) EnumDescriptor() ([]byte, []int) {
 // causes are noticed at different points in a pod's lifecycle.
 // Consumers that meet a value they do not know should fall back to rendering the
 // condition on its own.
+// The same values explain past periods in
+// qdrant.cloud.monitoring.v1.MonitoringService.GetClusterNodeStatusTimeline,
+// which also reports some values that only make sense looking back.
 type ClusterNodeNotReadyReason int32
 
 const (
@@ -862,29 +865,63 @@ const (
 	// is not a memory limit kill.
 	// Reported only under CLUSTER_NODE_NOT_READY_CONDITION_CONTAINER_RESTARTING.
 	ClusterNodeNotReadyReason_CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED ClusterNodeNotReadyReason = 7
+	// The node's pod was deleted and created again on the same Kubernetes node,
+	// for example by a cluster restart.
+	// Reported only in the node status timeline, never in
+	// ClusterNodeInfo.not_ready_info.
+	ClusterNodeNotReadyReason_CLUSTER_NODE_NOT_READY_REASON_POD_RECREATED ClusterNodeNotReadyReason = 8
+	// The node's pod was created again on a different Kubernetes node, for
+	// example after that node was drained for maintenance.
+	// Reported only in the node status timeline, never in
+	// ClusterNodeInfo.not_ready_info.
+	ClusterNodeNotReadyReason_CLUSTER_NODE_NOT_READY_REASON_POD_MOVED ClusterNodeNotReadyReason = 9
+	// The Kubernetes node the pod runs on was not ready.
+	// Reported only in the node status timeline, never in
+	// ClusterNodeInfo.not_ready_info.
+	ClusterNodeNotReadyReason_CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_NOT_READY ClusterNodeNotReadyReason = 10
+	// The Kubernetes node the pod runs on was under memory, disk or process ID
+	// pressure.
+	// Reported only in the node status timeline, never in
+	// ClusterNodeInfo.not_ready_info.
+	ClusterNodeNotReadyReason_CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_UNDER_PRESSURE ClusterNodeNotReadyReason = 11
+	// The Kubernetes node the pod runs on was cordoned, so no new pods could be
+	// placed on it, usually before it is drained for maintenance.
+	// Reported only in the node status timeline, never in
+	// ClusterNodeInfo.not_ready_info.
+	ClusterNodeNotReadyReason_CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_CORDONED ClusterNodeNotReadyReason = 12
 )
 
 // Enum value maps for ClusterNodeNotReadyReason.
 var (
 	ClusterNodeNotReadyReason_name = map[int32]string{
-		0: "CLUSTER_NODE_NOT_READY_REASON_UNSPECIFIED",
-		1: "CLUSTER_NODE_NOT_READY_REASON_INSUFFICIENT_RESOURCES",
-		2: "CLUSTER_NODE_NOT_READY_REASON_NODE_CONSTRAINTS_UNSATISFIED",
-		3: "CLUSTER_NODE_NOT_READY_REASON_VOLUME_UNAVAILABLE",
-		4: "CLUSTER_NODE_NOT_READY_REASON_IMAGE_UNAVAILABLE",
-		5: "CLUSTER_NODE_NOT_READY_REASON_CONFIGURATION_MISSING",
-		6: "CLUSTER_NODE_NOT_READY_REASON_OUT_OF_MEMORY",
-		7: "CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED",
+		0:  "CLUSTER_NODE_NOT_READY_REASON_UNSPECIFIED",
+		1:  "CLUSTER_NODE_NOT_READY_REASON_INSUFFICIENT_RESOURCES",
+		2:  "CLUSTER_NODE_NOT_READY_REASON_NODE_CONSTRAINTS_UNSATISFIED",
+		3:  "CLUSTER_NODE_NOT_READY_REASON_VOLUME_UNAVAILABLE",
+		4:  "CLUSTER_NODE_NOT_READY_REASON_IMAGE_UNAVAILABLE",
+		5:  "CLUSTER_NODE_NOT_READY_REASON_CONFIGURATION_MISSING",
+		6:  "CLUSTER_NODE_NOT_READY_REASON_OUT_OF_MEMORY",
+		7:  "CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED",
+		8:  "CLUSTER_NODE_NOT_READY_REASON_POD_RECREATED",
+		9:  "CLUSTER_NODE_NOT_READY_REASON_POD_MOVED",
+		10: "CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_NOT_READY",
+		11: "CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_UNDER_PRESSURE",
+		12: "CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_CORDONED",
 	}
 	ClusterNodeNotReadyReason_value = map[string]int32{
-		"CLUSTER_NODE_NOT_READY_REASON_UNSPECIFIED":                  0,
-		"CLUSTER_NODE_NOT_READY_REASON_INSUFFICIENT_RESOURCES":       1,
-		"CLUSTER_NODE_NOT_READY_REASON_NODE_CONSTRAINTS_UNSATISFIED": 2,
-		"CLUSTER_NODE_NOT_READY_REASON_VOLUME_UNAVAILABLE":           3,
-		"CLUSTER_NODE_NOT_READY_REASON_IMAGE_UNAVAILABLE":            4,
-		"CLUSTER_NODE_NOT_READY_REASON_CONFIGURATION_MISSING":        5,
-		"CLUSTER_NODE_NOT_READY_REASON_OUT_OF_MEMORY":                6,
-		"CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED":               7,
+		"CLUSTER_NODE_NOT_READY_REASON_UNSPECIFIED":                    0,
+		"CLUSTER_NODE_NOT_READY_REASON_INSUFFICIENT_RESOURCES":         1,
+		"CLUSTER_NODE_NOT_READY_REASON_NODE_CONSTRAINTS_UNSATISFIED":   2,
+		"CLUSTER_NODE_NOT_READY_REASON_VOLUME_UNAVAILABLE":             3,
+		"CLUSTER_NODE_NOT_READY_REASON_IMAGE_UNAVAILABLE":              4,
+		"CLUSTER_NODE_NOT_READY_REASON_CONFIGURATION_MISSING":          5,
+		"CLUSTER_NODE_NOT_READY_REASON_OUT_OF_MEMORY":                  6,
+		"CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED":                 7,
+		"CLUSTER_NODE_NOT_READY_REASON_POD_RECREATED":                  8,
+		"CLUSTER_NODE_NOT_READY_REASON_POD_MOVED":                      9,
+		"CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_NOT_READY":      10,
+		"CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_UNDER_PRESSURE": 11,
+		"CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_CORDONED":       12,
 	}
 )
 
@@ -5735,7 +5772,7 @@ const file_qdrant_cloud_cluster_v1_cluster_proto_rawDesc = "" +
 	"8CLUSTER_NODE_NOT_READY_CONDITION_CONTAINER_START_BLOCKED\x10\x02\x129\n" +
 	"5CLUSTER_NODE_NOT_READY_CONDITION_CONTAINER_RESTARTING\x10\x03\x126\n" +
 	"2CLUSTER_NODE_NOT_READY_CONDITION_READINESS_FAILING\x10\x04\x12,\n" +
-	"(CLUSTER_NODE_NOT_READY_CONDITION_UNKNOWN\x10\x05*\xcb\x03\n" +
+	"(CLUSTER_NODE_NOT_READY_CONDITION_UNKNOWN\x10\x05*\xe4\x05\n" +
 	"\x19ClusterNodeNotReadyReason\x12-\n" +
 	")CLUSTER_NODE_NOT_READY_REASON_UNSPECIFIED\x10\x00\x128\n" +
 	"4CLUSTER_NODE_NOT_READY_REASON_INSUFFICIENT_RESOURCES\x10\x01\x12>\n" +
@@ -5744,7 +5781,13 @@ const file_qdrant_cloud_cluster_v1_cluster_proto_rawDesc = "" +
 	"/CLUSTER_NODE_NOT_READY_REASON_IMAGE_UNAVAILABLE\x10\x04\x127\n" +
 	"3CLUSTER_NODE_NOT_READY_REASON_CONFIGURATION_MISSING\x10\x05\x12/\n" +
 	"+CLUSTER_NODE_NOT_READY_REASON_OUT_OF_MEMORY\x10\x06\x120\n" +
-	",CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED\x10\a*\xb6\x01\n" +
+	",CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED\x10\a\x12/\n" +
+	"+CLUSTER_NODE_NOT_READY_REASON_POD_RECREATED\x10\b\x12+\n" +
+	"'CLUSTER_NODE_NOT_READY_REASON_POD_MOVED\x10\t\x12;\n" +
+	"7CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_NOT_READY\x10\n" +
+	"\x12@\n" +
+	"<CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_UNDER_PRESSURE\x10\v\x12:\n" +
+	"6CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_CORDONED\x10\f*\xb6\x01\n" +
 	"\x1bClusterNodeTerminationEvent\x12.\n" +
 	"*CLUSTER_NODE_TERMINATION_EVENT_UNSPECIFIED\x10\x00\x120\n" +
 	",CLUSTER_NODE_TERMINATION_EVENT_OUT_OF_MEMORY\x10\x01\x121\n" +

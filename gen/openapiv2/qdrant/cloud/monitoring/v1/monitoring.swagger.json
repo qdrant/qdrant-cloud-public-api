@@ -262,6 +262,61 @@
         ]
       }
     },
+    "/api/monitoring/v1/accounts/{accountId}/cluster/{clusterId}/node-status-timeline": {
+      "get": {
+        "summary": "Gets the status of each node of a cluster over time, as a timeline of\nsegments (ready, restarted, down, no data) with the reason when known.\nThe server picks the step from the length of the requested range.\nRequired permissions:\n- read:clusters",
+        "operationId": "MonitoringService_GetClusterNodeStatusTimeline",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetClusterNodeStatusTimelineResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "accountId",
+            "description": "The identifier of the account (in GUID format).\nThis is a required field.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "clusterId",
+            "description": "The identifier for the cluster (in GUID format).\nThis cluster should be part of the provided account.\nThis is a required field.",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "since",
+            "description": "Optional start time for the timeline.\nIf omitted, defaults to 24 hours before until.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "until",
+            "description": "Optional end time for the timeline.\nIf omitted, defaults to current time.",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "MonitoringService"
+        ]
+      }
+    },
     "/api/monitoring/v1/accounts/{accountId}/cluster/{clusterId}/summary-metrics": {
       "get": {
         "summary": "Gets the summary metrics of a cluster in the account identified by the given ID.\nRequired permissions:\n- read:clusters",
@@ -568,6 +623,93 @@
       },
       "description": "ClusterNodeMetrics contains metric overview for a node."
     },
+    "v1ClusterNodeNotReadyReason": {
+      "type": "string",
+      "enum": [
+        "CLUSTER_NODE_NOT_READY_REASON_UNSPECIFIED",
+        "CLUSTER_NODE_NOT_READY_REASON_INSUFFICIENT_RESOURCES",
+        "CLUSTER_NODE_NOT_READY_REASON_NODE_CONSTRAINTS_UNSATISFIED",
+        "CLUSTER_NODE_NOT_READY_REASON_VOLUME_UNAVAILABLE",
+        "CLUSTER_NODE_NOT_READY_REASON_IMAGE_UNAVAILABLE",
+        "CLUSTER_NODE_NOT_READY_REASON_CONFIGURATION_MISSING",
+        "CLUSTER_NODE_NOT_READY_REASON_OUT_OF_MEMORY",
+        "CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED",
+        "CLUSTER_NODE_NOT_READY_REASON_POD_RECREATED",
+        "CLUSTER_NODE_NOT_READY_REASON_POD_MOVED",
+        "CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_NOT_READY",
+        "CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_UNDER_PRESSURE",
+        "CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_CORDONED"
+      ],
+      "default": "CLUSTER_NODE_NOT_READY_REASON_UNSPECIFIED",
+      "description": "ClusterNodeNotReadyReason describes why a node is in its current not-ready\ncondition. It is the growable second tier of the explanation: the same reason\ncan appear under more than one ClusterNodeNotReadyCondition, because some\ncauses are noticed at different points in a pod's lifecycle.\nConsumers that meet a value they do not know should fall back to rendering the\ncondition on its own.\nThe same values explain past periods in\nqdrant.cloud.monitoring.v1.MonitoringService.GetClusterNodeStatusTimeline,\nwhich also reports some values that only make sense looking back.\n\n - CLUSTER_NODE_NOT_READY_REASON_UNSPECIFIED: The reason is unspecified.\n - CLUSTER_NODE_NOT_READY_REASON_INSUFFICIENT_RESOURCES: No node in the Kubernetes cluster has enough free capacity to run the pod.\nReported under CLUSTER_NODE_NOT_READY_CONDITION_POD_SCHEDULING_ERROR.\n - CLUSTER_NODE_NOT_READY_REASON_NODE_CONSTRAINTS_UNSATISFIED: No node in the Kubernetes cluster satisfies the pod's placement\nconstraints, for example its node selector, affinity rules or the\ntolerations it would need for the available nodes' taints.\nReported under CLUSTER_NODE_NOT_READY_CONDITION_POD_SCHEDULING_ERROR.\n - CLUSTER_NODE_NOT_READY_REASON_VOLUME_UNAVAILABLE: A volume the node needs cannot be provisioned, attached or mounted.\nReported under CLUSTER_NODE_NOT_READY_CONDITION_POD_SCHEDULING_ERROR, when\nthe claim never binds and the pod therefore cannot be placed, and under\nCLUSTER_NODE_NOT_READY_CONDITION_CONTAINER_START_BLOCKED, when the claim\nbinds but the volume cannot be mounted. Which of the two occurs is decided\nby the storage class's binding mode, not by the underlying problem.\n - CLUSTER_NODE_NOT_READY_REASON_IMAGE_UNAVAILABLE: The container image cannot be pulled, or its reference cannot be parsed.\nReported under CLUSTER_NODE_NOT_READY_CONDITION_CONTAINER_START_BLOCKED.\n - CLUSTER_NODE_NOT_READY_REASON_CONFIGURATION_MISSING: Configuration the container needs in order to start is missing, for example\na secret holding an api-key or a TLS certificate.\nReported under CLUSTER_NODE_NOT_READY_CONDITION_CONTAINER_START_BLOCKED.\n - CLUSTER_NODE_NOT_READY_REASON_OUT_OF_MEMORY: The container reached its memory limit and was terminated.\nReported only under CLUSTER_NODE_NOT_READY_CONDITION_CONTAINER_RESTARTING,\nwhich is what keeps this historical fact from being reported after the\nrestart loop it describes has ended.\n - CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED: The container's process exited unexpectedly, with a non-zero exit code that\nis not a memory limit kill.\nReported only under CLUSTER_NODE_NOT_READY_CONDITION_CONTAINER_RESTARTING.\n - CLUSTER_NODE_NOT_READY_REASON_POD_RECREATED: The node's pod was deleted and created again on the same Kubernetes node,\nfor example by a cluster restart.\nReported only in the node status timeline, never in\nClusterNodeInfo.not_ready_info.\n - CLUSTER_NODE_NOT_READY_REASON_POD_MOVED: The node's pod was created again on a different Kubernetes node, for\nexample after that node was drained for maintenance.\nReported only in the node status timeline, never in\nClusterNodeInfo.not_ready_info.\n - CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_NOT_READY: The Kubernetes node the pod runs on was not ready.\nReported only in the node status timeline, never in\nClusterNodeInfo.not_ready_info.\n - CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_UNDER_PRESSURE: The Kubernetes node the pod runs on was under memory, disk or process ID\npressure.\nReported only in the node status timeline, never in\nClusterNodeInfo.not_ready_info.\n - CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_CORDONED: The Kubernetes node the pod runs on was cordoned, so no new pods could be\nplaced on it, usually before it is drained for maintenance.\nReported only in the node status timeline, never in\nClusterNodeInfo.not_ready_info."
+    },
+    "v1ClusterNodeStatus": {
+      "type": "string",
+      "enum": [
+        "CLUSTER_NODE_STATUS_UNSPECIFIED",
+        "CLUSTER_NODE_STATUS_READY",
+        "CLUSTER_NODE_STATUS_RESTARTED",
+        "CLUSTER_NODE_STATUS_DOWN",
+        "CLUSTER_NODE_STATUS_NO_DATA"
+      ],
+      "default": "CLUSTER_NODE_STATUS_UNSPECIFIED",
+      "description": "ClusterNodeStatus is the status of a node during a window of a node status timeline.\nWhen more than one applies to a window, the first in this order wins:\nno data, restarted, down, ready.\n\n - CLUSTER_NODE_STATUS_UNSPECIFIED: The status is unspecified.\n - CLUSTER_NODE_STATUS_READY: The node was ready for the whole window.\n - CLUSTER_NODE_STATUS_RESTARTED: The node's container restarted at least once in the window, or was in a\nrestart loop (CrashLoopBackOff).\n - CLUSTER_NODE_STATUS_DOWN: The node was not ready at some point in the window, without a container\nrestart, for example because its pod was recreated or moved to another\nKubernetes node.\n - CLUSTER_NODE_STATUS_NO_DATA: No data was collected for the node in the window, for example before the\nnode existed, beyond the 90-day metrics retention, or while a hybrid cloud\nenvironment was disconnected. Never a sign that the node was down."
+    },
+    "v1ClusterNodeStatusSegment": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/v1ClusterNodeStatus",
+          "description": "The status of the node during the segment."
+        },
+        "start": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start of the segment (inclusive), on a step boundary unless it is the\nstart of the requested range."
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end of the segment (exclusive), on a step boundary unless it is the end\nof the requested range."
+        },
+        "reason": {
+          "$ref": "#/definitions/v1ClusterNodeNotReadyReason",
+          "description": "Why the node had this status, when it is known.\nFor CLUSTER_NODE_STATUS_RESTARTED, the reason the container was last\nterminated at the end of the segment. For CLUSTER_NODE_STATUS_DOWN, the\ncontainer's waiting reason, a pod recreation or move, or the condition of\nthe Kubernetes node the pod ran on.\nNever set for CLUSTER_NODE_STATUS_READY and CLUSTER_NODE_STATUS_NO_DATA.\nConsumers that meet a value they do not know should render the status on\nits own."
+        },
+        "partial": {
+          "type": "boolean",
+          "description": "Whether the segment starts or ends with a window cut by the edges of the\nrequested range. A partial window at the end of the range may still change,\nbecause its data is still being collected."
+        }
+      },
+      "description": "ClusterNodeStatusSegment is a period in which a node kept the same status and reason."
+    },
+    "v1ClusterNodeTimeline": {
+      "type": "object",
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "description": "Unique identifier of the node, as in ClusterNodeMetrics.node_id."
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ClusterNodeStatusSegment"
+          },
+          "description": "Consecutive segments covering the whole requested range, sorted by start.\nNeighboring windows with the same status and reason are merged into one\nsegment, so a node that was ready for the whole range has a single segment."
+        },
+        "restartsSincePodCreation": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Number of times the node's container restarted since its pod was created.\nThe count starts again from zero when Kubernetes recreates the pod, so it\nis not a count since the cluster was created.\nNot set when there is no recent sample for the node."
+        },
+        "lastTerminationReason": {
+          "$ref": "#/definitions/v1ClusterNodeNotReadyReason",
+          "description": "Why the node's container was last terminated, for example out of memory.\nNot set when the container has never been terminated since its pod was\ncreated, or when the cause is not one of the known reasons."
+        }
+      },
+      "description": "ClusterNodeTimeline is the status over time of a single node."
+    },
     "v1ClusterNodeUsageMetrics": {
       "type": "object",
       "properties": {
@@ -683,6 +825,24 @@
         }
       },
       "title": "GetClusterLogsResponse is the response from the GetClusterLogs function"
+    },
+    "v1GetClusterNodeStatusTimelineResponse": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string",
+          "description": "The length of one window, picked by the server from the length of the\nrange: 1 minute up to 1 hour, 5 minutes up to 6 hours, 15 minutes up to\n24 hours, 30 minutes up to 2 days, 1 hour up to 7 days, 6 hours up to\n31 days, and 1 day beyond. Never shorter than 1 minute.\nWindows start on multiples of the step, so the same range returns the same\nwindows on every call."
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1ClusterNodeTimeline"
+          },
+          "description": "The timeline of each node in the cluster, sorted by node_id."
+        }
+      },
+      "title": "GetClusterNodeStatusTimelineResponse is the response from the GetClusterNodeStatusTimeline function"
     },
     "v1GetClusterSummaryMetricsResponse": {
       "type": "object",

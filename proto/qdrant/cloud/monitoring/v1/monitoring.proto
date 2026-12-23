@@ -6,15 +6,17 @@ import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
+import "qdrant/cloud/cluster/v1/cluster.proto";
 import "qdrant/cloud/common/v1/common.proto";
 import "qdrant/cloud/facade/mcp/v1/mcp_options.proto";
 import "qdrant/cloud/facade/v1/facade_options.proto";
+
 // MonitoringService provides access to monitoring data such as cluster metrics, logs, and events.
 service MonitoringService {
   // The API version of this service.
   option (qdrant.cloud.common.v1.api_version) = {
     major: 1
-    minor: 0
+    minor: 1
     patch: 0
   };
   // Gets the summary metrics of a cluster in the account identified by the given ID.
@@ -206,6 +208,28 @@ service MonitoringService {
     };
     option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {name: "list_cluster_alerts"};
   }
+  // Gets the status of each node of a cluster over time, as a timeline of
+  // segments (ready, restarted, down, no data) with the reason when known.
+  // The server picks the step from the length of the requested range.
+  // Required permissions:
+  // - read:clusters
+  rpc GetClusterNodeStatusTimeline(GetClusterNodeStatusTimelineRequest) returns (GetClusterNodeStatusTimelineResponse) {
+    // permissions
+    option (common.v1.permissions) = "read:clusters";
+    // gRPC Gateway REST call
+    option (google.api.http) = {get: "/api/monitoring/v1/accounts/{account_id}/cluster/{cluster_id}/node-status-timeline"};
+    // log fields
+    option (common.v1.log_fields) = {
+      name: "cluster_id"
+      field_expression: "cluster_id"
+    };
+    option (qdrant.cloud.facade.v1.facade) = {
+      description: "Gets the status of each node of a cluster over time, as a timeline of segments (ready, restarted, down, no data) with the reason when known. Use it to find when a node went down or restarted, and why, for example out of memory."
+      title: "Get cluster node status timeline"
+      console_page: "cluster.metrics"
+    };
+    option (qdrant.cloud.facade.mcp.v1.mcp_tool) = {name: "get_cluster_node_status_timeline"};
+  }
 }
 
 // GetClusterSummaryMetricsRequest is the request for the GetClusterSummaryMetrics function
@@ -277,6 +301,88 @@ message GetClusterUsageMetricsResponse {
   repeated Metric gpu = 10 [(common.v1.unit) = UNIT_PERCENT];
   // Timeseries of overall GPU RAM usage across the cluster, in bytes.
   repeated Metric gpu_ram = 11 [(common.v1.unit) = UNIT_BYTES];
+}
+
+// GetClusterNodeStatusTimelineRequest is the request for the GetClusterNodeStatusTimeline function
+message GetClusterNodeStatusTimelineRequest {
+  // The identifier of the account (in GUID format).
+  // This is a required field.
+  string account_id = 1 [(buf.validate.field).string = {uuid: true}];
+  // The identifier for the cluster (in GUID format).
+  // This cluster should be part of the provided account.
+  // This is a required field.
+  string cluster_id = 2 [(buf.validate.field).string = {uuid: true}];
+  // Optional start time for the timeline.
+  // If omitted, defaults to 24 hours before until.
+  optional google.protobuf.Timestamp since = 3;
+  // Optional end time for the timeline.
+  // If omitted, defaults to current time.
+  optional google.protobuf.Timestamp until = 4;
+  option (buf.validate.message).cel = {
+    id: "get_cluster_node_status_timeline.until_gt_since"
+    message: "until must be after since"
+    expression: "!has(this.since) || !has(this.until) || this.until > this.since"
+  };
+}
+
+// GetClusterNodeStatusTimelineResponse is the response from the GetClusterNodeStatusTimeline function
+message GetClusterNodeStatusTimelineResponse {
+  // The length of one window, picked by the server from the length of the
+  // range: 1 minute up to 1 hour, 5 minutes up to 6 hours, 15 minutes up to
+  // 24 hours, 30 minutes up to 2 days, 1 hour up to 7 days, 6 hours up to
+  // 31 days, and 1 day beyond. Never shorter than 1 minute.
+  // Windows start on multiples of the step, so the same range returns the same
+  // windows on every call.
+  google.protobuf.Duration step = 1 [(buf.validate.field).required = true];
+  // The timeline of each node in the cluster, sorted by node_id.
+  repeated ClusterNodeTimeline nodes = 2;
+}
+
+// ClusterNodeTimeline is the status over time of a single node.
+message ClusterNodeTimeline {
+  // Unique identifier of the node, as in ClusterNodeMetrics.node_id.
+  string node_id = 1 [(buf.validate.field).string.min_len = 1];
+  // Consecutive segments covering the whole requested range, sorted by start.
+  // Neighboring windows with the same status and reason are merged into one
+  // segment, so a node that was ready for the whole range has a single segment.
+  repeated ClusterNodeStatusSegment segments = 2;
+  // Number of times the node's container restarted since its pod was created.
+  // The count starts again from zero when Kubernetes recreates the pod, so it
+  // is not a count since the cluster was created.
+  // Not set when there is no recent sample for the node.
+  optional int32 restarts_since_pod_creation = 3 [(buf.validate.field).int32.gte = 0];
+  // Why the node's container was last terminated, for example out of memory.
+  // Not set when the container has never been terminated since its pod was
+  // created, or when the cause is not one of the known reasons.
+  optional qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason last_termination_reason = 4;
+}
+
+// ClusterNodeStatusSegment is a period in which a node kept the same status and reason.
+message ClusterNodeStatusSegment {
+  // The status of the node during the segment.
+  ClusterNodeStatus status = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // The start of the segment (inclusive), on a step boundary unless it is the
+  // start of the requested range.
+  google.protobuf.Timestamp start = 2 [(buf.validate.field).required = true];
+  // The end of the segment (exclusive), on a step boundary unless it is the end
+  // of the requested range.
+  google.protobuf.Timestamp end = 3 [(buf.validate.field).required = true];
+  // Why the node had this status, when it is known.
+  // For CLUSTER_NODE_STATUS_RESTARTED, the reason the container was last
+  // terminated at the end of the segment. For CLUSTER_NODE_STATUS_DOWN, the
+  // container's waiting reason, a pod recreation or move, or the condition of
+  // the Kubernetes node the pod ran on.
+  // Never set for CLUSTER_NODE_STATUS_READY and CLUSTER_NODE_STATUS_NO_DATA.
+  // Consumers that meet a value they do not know should render the status on
+  // its own.
+  optional qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason reason = 4;
+  // Whether the segment starts or ends with a window cut by the edges of the
+  // requested range. A partial window at the end of the range may still change,
+  // because its data is still being collected.
+  bool partial = 5;
 }
 
 // GetClusterLogsRequest is the request for the GetClusterLogs function
@@ -546,6 +652,27 @@ enum Aggregator {
   AGGREGATOR_MAX = 3;
   // MIN aggregation function.
   AGGREGATOR_MIN = 4;
+}
+
+// ClusterNodeStatus is the status of a node during a window of a node status timeline.
+// When more than one applies to a window, the first in this order wins:
+// no data, restarted, down, ready.
+enum ClusterNodeStatus {
+  // The status is unspecified.
+  CLUSTER_NODE_STATUS_UNSPECIFIED = 0;
+  // The node was ready for the whole window.
+  CLUSTER_NODE_STATUS_READY = 1;
+  // The node's container restarted at least once in the window, or was in a
+  // restart loop (CrashLoopBackOff).
+  CLUSTER_NODE_STATUS_RESTARTED = 2;
+  // The node was not ready at some point in the window, without a container
+  // restart, for example because its pod was recreated or moved to another
+  // Kubernetes node.
+  CLUSTER_NODE_STATUS_DOWN = 3;
+  // No data was collected for the node in the window, for example before the
+  // node existed, beyond the 90-day metrics retention, or while a hybrid cloud
+  // environment was disconnected. Never a sign that the node was down.
+  CLUSTER_NODE_STATUS_NO_DATA = 4;
 }
 
 // InferenceMetricsInterval defines the histogram bucket size for inference metrics.

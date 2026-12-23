@@ -60,3 +60,14 @@ export const getClusterInferenceMetrics = MonitoringService.method.getClusterInf
  * @generated from rpc qdrant.cloud.monitoring.v1.MonitoringService.ListClusterAlerts
  */
 export const listClusterAlerts = MonitoringService.method.listClusterAlerts;
+
+/**
+ * Gets the status of each node of a cluster over time, as a timeline of
+ * segments (ready, restarted, down, no data) with the reason when known.
+ * The server picks the step from the length of the requested range.
+ * Required permissions:
+ * - read:clusters
+ *
+ * @generated from rpc qdrant.cloud.monitoring.v1.MonitoringService.GetClusterNodeStatusTimeline
+ */
+export const getClusterNodeStatusTimeline = MonitoringService.method.getClusterNodeStatusTimeline;
