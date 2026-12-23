@@ -19,12 +19,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	MonitoringService_GetClusterSummaryMetrics_FullMethodName   = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterSummaryMetrics"
-	MonitoringService_GetClusterUsageMetrics_FullMethodName     = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterUsageMetrics"
-	MonitoringService_GetClusterLogs_FullMethodName             = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterLogs"
-	MonitoringService_GetClusterEvents_FullMethodName           = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterEvents"
-	MonitoringService_GetClusterInferenceMetrics_FullMethodName = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterInferenceMetrics"
-	MonitoringService_ListClusterAlerts_FullMethodName          = "/qdrant.cloud.monitoring.v1.MonitoringService/ListClusterAlerts"
+	MonitoringService_GetClusterSummaryMetrics_FullMethodName     = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterSummaryMetrics"
+	MonitoringService_GetClusterUsageMetrics_FullMethodName       = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterUsageMetrics"
+	MonitoringService_GetClusterLogs_FullMethodName               = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterLogs"
+	MonitoringService_GetClusterEvents_FullMethodName             = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterEvents"
+	MonitoringService_GetClusterInferenceMetrics_FullMethodName   = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterInferenceMetrics"
+	MonitoringService_ListClusterAlerts_FullMethodName            = "/qdrant.cloud.monitoring.v1.MonitoringService/ListClusterAlerts"
+	MonitoringService_GetClusterNodeStatusTimeline_FullMethodName = "/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterNodeStatusTimeline"
 )
 
 // MonitoringServiceClient is the client API for MonitoringService service.
@@ -60,6 +61,12 @@ type MonitoringServiceClient interface {
 	// Required permissions:
 	// - read:clusters
 	ListClusterAlerts(ctx context.Context, in *ListClusterAlertsRequest, opts ...grpc.CallOption) (*ListClusterAlertsResponse, error)
+	// Gets the status of each node of a cluster over time, as a timeline of
+	// segments (ready, restarted, down, no data) with the reason when known.
+	// The server picks the step from the length of the requested range.
+	// Required permissions:
+	// - read:clusters
+	GetClusterNodeStatusTimeline(ctx context.Context, in *GetClusterNodeStatusTimelineRequest, opts ...grpc.CallOption) (*GetClusterNodeStatusTimelineResponse, error)
 }
 
 type monitoringServiceClient struct {
@@ -130,6 +137,16 @@ func (c *monitoringServiceClient) ListClusterAlerts(ctx context.Context, in *Lis
 	return out, nil
 }
 
+func (c *monitoringServiceClient) GetClusterNodeStatusTimeline(ctx context.Context, in *GetClusterNodeStatusTimelineRequest, opts ...grpc.CallOption) (*GetClusterNodeStatusTimelineResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetClusterNodeStatusTimelineResponse)
+	err := c.cc.Invoke(ctx, MonitoringService_GetClusterNodeStatusTimeline_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MonitoringServiceServer is the server API for MonitoringService service.
 // All implementations must embed UnimplementedMonitoringServiceServer
 // for forward compatibility.
@@ -163,6 +180,12 @@ type MonitoringServiceServer interface {
 	// Required permissions:
 	// - read:clusters
 	ListClusterAlerts(context.Context, *ListClusterAlertsRequest) (*ListClusterAlertsResponse, error)
+	// Gets the status of each node of a cluster over time, as a timeline of
+	// segments (ready, restarted, down, no data) with the reason when known.
+	// The server picks the step from the length of the requested range.
+	// Required permissions:
+	// - read:clusters
+	GetClusterNodeStatusTimeline(context.Context, *GetClusterNodeStatusTimelineRequest) (*GetClusterNodeStatusTimelineResponse, error)
 	mustEmbedUnimplementedMonitoringServiceServer()
 }
 
@@ -190,6 +213,9 @@ func (UnimplementedMonitoringServiceServer) GetClusterInferenceMetrics(context.C
 }
 func (UnimplementedMonitoringServiceServer) ListClusterAlerts(context.Context, *ListClusterAlertsRequest) (*ListClusterAlertsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListClusterAlerts not implemented")
+}
+func (UnimplementedMonitoringServiceServer) GetClusterNodeStatusTimeline(context.Context, *GetClusterNodeStatusTimelineRequest) (*GetClusterNodeStatusTimelineResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetClusterNodeStatusTimeline not implemented")
 }
 func (UnimplementedMonitoringServiceServer) mustEmbedUnimplementedMonitoringServiceServer() {}
 func (UnimplementedMonitoringServiceServer) testEmbeddedByValue()                           {}
@@ -320,6 +346,24 @@ func _MonitoringService_ListClusterAlerts_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MonitoringService_GetClusterNodeStatusTimeline_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetClusterNodeStatusTimelineRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MonitoringServiceServer).GetClusterNodeStatusTimeline(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MonitoringService_GetClusterNodeStatusTimeline_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MonitoringServiceServer).GetClusterNodeStatusTimeline(ctx, req.(*GetClusterNodeStatusTimelineRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // MonitoringService_ServiceDesc is the grpc.ServiceDesc for MonitoringService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -350,6 +394,10 @@ var MonitoringService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListClusterAlerts",
 			Handler:    _MonitoringService_ListClusterAlerts_Handler,
+		},
+		{
+			MethodName: "GetClusterNodeStatusTimeline",
+			Handler:    _MonitoringService_GetClusterNodeStatusTimeline_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

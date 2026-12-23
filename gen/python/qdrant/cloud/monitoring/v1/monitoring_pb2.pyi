@@ -4,6 +4,7 @@ from buf.validate import validate_pb2 as _validate_pb2
 from google.api import annotations_pb2 as _annotations_pb2
 from google.protobuf import duration_pb2 as _duration_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
+from qdrant.cloud.cluster.v1 import cluster_pb2 as _cluster_pb2
 from qdrant.cloud.common.v1 import common_pb2 as _common_pb2
 from qdrant.cloud.facade.mcp.v1 import mcp_options_pb2 as _mcp_options_pb2
 from qdrant.cloud.facade.v1 import facade_options_pb2 as _facade_options_pb2
@@ -23,6 +24,14 @@ class Aggregator(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     AGGREGATOR_AVG: _ClassVar[Aggregator]
     AGGREGATOR_MAX: _ClassVar[Aggregator]
     AGGREGATOR_MIN: _ClassVar[Aggregator]
+
+class ClusterNodeStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    CLUSTER_NODE_STATUS_UNSPECIFIED: _ClassVar[ClusterNodeStatus]
+    CLUSTER_NODE_STATUS_READY: _ClassVar[ClusterNodeStatus]
+    CLUSTER_NODE_STATUS_RESTARTED: _ClassVar[ClusterNodeStatus]
+    CLUSTER_NODE_STATUS_DOWN: _ClassVar[ClusterNodeStatus]
+    CLUSTER_NODE_STATUS_NO_DATA: _ClassVar[ClusterNodeStatus]
 
 class InferenceMetricsInterval(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -65,6 +74,11 @@ AGGREGATOR_SUM: Aggregator
 AGGREGATOR_AVG: Aggregator
 AGGREGATOR_MAX: Aggregator
 AGGREGATOR_MIN: Aggregator
+CLUSTER_NODE_STATUS_UNSPECIFIED: ClusterNodeStatus
+CLUSTER_NODE_STATUS_READY: ClusterNodeStatus
+CLUSTER_NODE_STATUS_RESTARTED: ClusterNodeStatus
+CLUSTER_NODE_STATUS_DOWN: ClusterNodeStatus
+CLUSTER_NODE_STATUS_NO_DATA: ClusterNodeStatus
 INFERENCE_METRICS_INTERVAL_UNSPECIFIED: InferenceMetricsInterval
 INFERENCE_METRICS_INTERVAL_DAY: InferenceMetricsInterval
 INFERENCE_METRICS_INTERVAL_WEEK: InferenceMetricsInterval
@@ -144,6 +158,52 @@ class GetClusterUsageMetricsResponse(_message.Message):
     gpu: _containers.RepeatedCompositeFieldContainer[Metric]
     gpu_ram: _containers.RepeatedCompositeFieldContainer[Metric]
     def __init__(self, cpu: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., ram: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., ram_cache: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., ram_rss: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., ram_qdrant_rss: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., disk: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., rps: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., latency: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., nodes: _Optional[_Iterable[_Union[ClusterNodeUsageMetrics, _Mapping]]] = ..., gpu: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ..., gpu_ram: _Optional[_Iterable[_Union[Metric, _Mapping]]] = ...) -> None: ...
+
+class GetClusterNodeStatusTimelineRequest(_message.Message):
+    __slots__ = ("account_id", "cluster_id", "since", "until")
+    ACCOUNT_ID_FIELD_NUMBER: _ClassVar[int]
+    CLUSTER_ID_FIELD_NUMBER: _ClassVar[int]
+    SINCE_FIELD_NUMBER: _ClassVar[int]
+    UNTIL_FIELD_NUMBER: _ClassVar[int]
+    account_id: str
+    cluster_id: str
+    since: _timestamp_pb2.Timestamp
+    until: _timestamp_pb2.Timestamp
+    def __init__(self, account_id: _Optional[str] = ..., cluster_id: _Optional[str] = ..., since: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., until: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
+
+class GetClusterNodeStatusTimelineResponse(_message.Message):
+    __slots__ = ("step", "nodes")
+    STEP_FIELD_NUMBER: _ClassVar[int]
+    NODES_FIELD_NUMBER: _ClassVar[int]
+    step: _duration_pb2.Duration
+    nodes: _containers.RepeatedCompositeFieldContainer[ClusterNodeTimeline]
+    def __init__(self, step: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ..., nodes: _Optional[_Iterable[_Union[ClusterNodeTimeline, _Mapping]]] = ...) -> None: ...
+
+class ClusterNodeTimeline(_message.Message):
+    __slots__ = ("node_id", "segments", "restarts_since_pod_creation", "last_termination_reason")
+    NODE_ID_FIELD_NUMBER: _ClassVar[int]
+    SEGMENTS_FIELD_NUMBER: _ClassVar[int]
+    RESTARTS_SINCE_POD_CREATION_FIELD_NUMBER: _ClassVar[int]
+    LAST_TERMINATION_REASON_FIELD_NUMBER: _ClassVar[int]
+    node_id: str
+    segments: _containers.RepeatedCompositeFieldContainer[ClusterNodeStatusSegment]
+    restarts_since_pod_creation: int
+    last_termination_reason: _cluster_pb2.ClusterNodeNotReadyReason
+    def __init__(self, node_id: _Optional[str] = ..., segments: _Optional[_Iterable[_Union[ClusterNodeStatusSegment, _Mapping]]] = ..., restarts_since_pod_creation: _Optional[int] = ..., last_termination_reason: _Optional[_Union[_cluster_pb2.ClusterNodeNotReadyReason, str]] = ...) -> None: ...
+
+class ClusterNodeStatusSegment(_message.Message):
+    __slots__ = ("status", "start", "end", "reason", "partial")
+    STATUS_FIELD_NUMBER: _ClassVar[int]
+    START_FIELD_NUMBER: _ClassVar[int]
+    END_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    PARTIAL_FIELD_NUMBER: _ClassVar[int]
+    status: ClusterNodeStatus
+    start: _timestamp_pb2.Timestamp
+    end: _timestamp_pb2.Timestamp
+    reason: _cluster_pb2.ClusterNodeNotReadyReason
+    partial: bool
+    def __init__(self, status: _Optional[_Union[ClusterNodeStatus, str]] = ..., start: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., end: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., reason: _Optional[_Union[_cluster_pb2.ClusterNodeNotReadyReason, str]] = ..., partial: _Optional[bool] = ...) -> None: ...
 
 class GetClusterLogsRequest(_message.Message):
     __slots__ = ("account_id", "cluster_id", "since", "until", "limit")

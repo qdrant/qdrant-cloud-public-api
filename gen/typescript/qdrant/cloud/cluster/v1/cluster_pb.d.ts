@@ -3698,6 +3698,9 @@ export declare const ClusterNodeNotReadyConditionSchema: GenEnum<ClusterNodeNotR
  * causes are noticed at different points in a pod's lifecycle.
  * Consumers that meet a value they do not know should fall back to rendering the
  * condition on its own.
+ * The same values explain past periods in
+ * qdrant.cloud.monitoring.v1.MonitoringService.GetClusterNodeStatusTimeline,
+ * which also reports some values that only make sense looking back.
  *
  * @generated from enum qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason
  */
@@ -3774,6 +3777,55 @@ export enum ClusterNodeNotReadyReason {
    * @generated from enum value: CLUSTER_NODE_NOT_READY_REASON_PROCESS_EXITED = 7;
    */
   PROCESS_EXITED = 7,
+
+  /**
+   * The node's pod was deleted and created again on the same Kubernetes node,
+   * for example by a cluster restart.
+   * Reported only in the node status timeline, never in
+   * ClusterNodeInfo.not_ready_info.
+   *
+   * @generated from enum value: CLUSTER_NODE_NOT_READY_REASON_POD_RECREATED = 8;
+   */
+  POD_RECREATED = 8,
+
+  /**
+   * The node's pod was created again on a different Kubernetes node, for
+   * example after that node was drained for maintenance.
+   * Reported only in the node status timeline, never in
+   * ClusterNodeInfo.not_ready_info.
+   *
+   * @generated from enum value: CLUSTER_NODE_NOT_READY_REASON_POD_MOVED = 9;
+   */
+  POD_MOVED = 9,
+
+  /**
+   * The Kubernetes node the pod runs on was not ready.
+   * Reported only in the node status timeline, never in
+   * ClusterNodeInfo.not_ready_info.
+   *
+   * @generated from enum value: CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_NOT_READY = 10;
+   */
+  KUBERNETES_NODE_NOT_READY = 10,
+
+  /**
+   * The Kubernetes node the pod runs on was under memory, disk or process ID
+   * pressure.
+   * Reported only in the node status timeline, never in
+   * ClusterNodeInfo.not_ready_info.
+   *
+   * @generated from enum value: CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_UNDER_PRESSURE = 11;
+   */
+  KUBERNETES_NODE_UNDER_PRESSURE = 11,
+
+  /**
+   * The Kubernetes node the pod runs on was cordoned, so no new pods could be
+   * placed on it, usually before it is drained for maintenance.
+   * Reported only in the node status timeline, never in
+   * ClusterNodeInfo.not_ready_info.
+   *
+   * @generated from enum value: CLUSTER_NODE_NOT_READY_REASON_KUBERNETES_NODE_CORDONED = 12;
+   */
+  KUBERNETES_NODE_CORDONED = 12,
 }
 
 /**

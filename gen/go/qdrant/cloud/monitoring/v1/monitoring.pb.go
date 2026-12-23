@@ -8,6 +8,7 @@ package monitoringv1
 
 import (
 	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+	v1 "github.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/cluster/v1"
 	_ "github.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/common/v1"
 	_ "github.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/facade/mcp/v1"
 	_ "github.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/facade/v1"
@@ -89,6 +90,74 @@ func (Aggregator) EnumDescriptor() ([]byte, []int) {
 	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{0}
 }
 
+// ClusterNodeStatus is the status of a node during a window of a node status timeline.
+// When more than one applies to a window, the first in this order wins:
+// no data, restarted, down, ready.
+type ClusterNodeStatus int32
+
+const (
+	// The status is unspecified.
+	ClusterNodeStatus_CLUSTER_NODE_STATUS_UNSPECIFIED ClusterNodeStatus = 0
+	// The node was ready for the whole window.
+	ClusterNodeStatus_CLUSTER_NODE_STATUS_READY ClusterNodeStatus = 1
+	// The node's container restarted at least once in the window, or was in a
+	// restart loop (CrashLoopBackOff).
+	ClusterNodeStatus_CLUSTER_NODE_STATUS_RESTARTED ClusterNodeStatus = 2
+	// The node was not ready at some point in the window, without a container
+	// restart, for example because its pod was recreated or moved to another
+	// Kubernetes node.
+	ClusterNodeStatus_CLUSTER_NODE_STATUS_DOWN ClusterNodeStatus = 3
+	// No data was collected for the node in the window, for example before the
+	// node existed, beyond the 90-day metrics retention, or while a hybrid cloud
+	// environment was disconnected. Never a sign that the node was down.
+	ClusterNodeStatus_CLUSTER_NODE_STATUS_NO_DATA ClusterNodeStatus = 4
+)
+
+// Enum value maps for ClusterNodeStatus.
+var (
+	ClusterNodeStatus_name = map[int32]string{
+		0: "CLUSTER_NODE_STATUS_UNSPECIFIED",
+		1: "CLUSTER_NODE_STATUS_READY",
+		2: "CLUSTER_NODE_STATUS_RESTARTED",
+		3: "CLUSTER_NODE_STATUS_DOWN",
+		4: "CLUSTER_NODE_STATUS_NO_DATA",
+	}
+	ClusterNodeStatus_value = map[string]int32{
+		"CLUSTER_NODE_STATUS_UNSPECIFIED": 0,
+		"CLUSTER_NODE_STATUS_READY":       1,
+		"CLUSTER_NODE_STATUS_RESTARTED":   2,
+		"CLUSTER_NODE_STATUS_DOWN":        3,
+		"CLUSTER_NODE_STATUS_NO_DATA":     4,
+	}
+)
+
+func (x ClusterNodeStatus) Enum() *ClusterNodeStatus {
+	p := new(ClusterNodeStatus)
+	*p = x
+	return p
+}
+
+func (x ClusterNodeStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ClusterNodeStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[1].Descriptor()
+}
+
+func (ClusterNodeStatus) Type() protoreflect.EnumType {
+	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[1]
+}
+
+func (x ClusterNodeStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ClusterNodeStatus.Descriptor instead.
+func (ClusterNodeStatus) EnumDescriptor() ([]byte, []int) {
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{1}
+}
+
 // InferenceMetricsInterval defines the histogram bucket size for inference metrics.
 type InferenceMetricsInterval int32
 
@@ -130,11 +199,11 @@ func (x InferenceMetricsInterval) String() string {
 }
 
 func (InferenceMetricsInterval) Descriptor() protoreflect.EnumDescriptor {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[1].Descriptor()
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[2].Descriptor()
 }
 
 func (InferenceMetricsInterval) Type() protoreflect.EnumType {
-	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[1]
+	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[2]
 }
 
 func (x InferenceMetricsInterval) Number() protoreflect.EnumNumber {
@@ -143,7 +212,7 @@ func (x InferenceMetricsInterval) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use InferenceMetricsInterval.Descriptor instead.
 func (InferenceMetricsInterval) EnumDescriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{1}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{2}
 }
 
 // ClusterAlertState mirrors the backend state of a cluster alert. It is used both as
@@ -184,11 +253,11 @@ func (x ClusterAlertState) String() string {
 }
 
 func (ClusterAlertState) Descriptor() protoreflect.EnumDescriptor {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[2].Descriptor()
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[3].Descriptor()
 }
 
 func (ClusterAlertState) Type() protoreflect.EnumType {
-	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[2]
+	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[3]
 }
 
 func (x ClusterAlertState) Number() protoreflect.EnumNumber {
@@ -197,7 +266,7 @@ func (x ClusterAlertState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ClusterAlertState.Descriptor instead.
 func (ClusterAlertState) EnumDescriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{2}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{3}
 }
 
 // ClusterAlertType is the category of a cluster alert. Mirrors the backend alert types.
@@ -281,11 +350,11 @@ func (x ClusterAlertType) String() string {
 }
 
 func (ClusterAlertType) Descriptor() protoreflect.EnumDescriptor {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[3].Descriptor()
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[4].Descriptor()
 }
 
 func (ClusterAlertType) Type() protoreflect.EnumType {
-	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[3]
+	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[4]
 }
 
 func (x ClusterAlertType) Number() protoreflect.EnumNumber {
@@ -294,7 +363,7 @@ func (x ClusterAlertType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ClusterAlertType.Descriptor instead.
 func (ClusterAlertType) EnumDescriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{3}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{4}
 }
 
 // ClusterAlertSeverity is the tier used by the UI to render badge color and announce severity to
@@ -340,11 +409,11 @@ func (x ClusterAlertSeverity) String() string {
 }
 
 func (ClusterAlertSeverity) Descriptor() protoreflect.EnumDescriptor {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[4].Descriptor()
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[5].Descriptor()
 }
 
 func (ClusterAlertSeverity) Type() protoreflect.EnumType {
-	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[4]
+	return &file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes[5]
 }
 
 func (x ClusterAlertSeverity) Number() protoreflect.EnumNumber {
@@ -353,7 +422,7 @@ func (x ClusterAlertSeverity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ClusterAlertSeverity.Descriptor instead.
 func (ClusterAlertSeverity) EnumDescriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{4}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{5}
 }
 
 // GetClusterSummaryMetricsRequest is the request for the GetClusterSummaryMetrics function
@@ -684,6 +753,317 @@ func (x *GetClusterUsageMetricsResponse) GetGpuRam() []*Metric {
 	return nil
 }
 
+// GetClusterNodeStatusTimelineRequest is the request for the GetClusterNodeStatusTimeline function
+type GetClusterNodeStatusTimelineRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The identifier of the account (in GUID format).
+	// This is a required field.
+	AccountId string `protobuf:"bytes,1,opt,name=account_id,json=accountId,proto3" json:"account_id,omitempty"`
+	// The identifier for the cluster (in GUID format).
+	// This cluster should be part of the provided account.
+	// This is a required field.
+	ClusterId string `protobuf:"bytes,2,opt,name=cluster_id,json=clusterId,proto3" json:"cluster_id,omitempty"`
+	// Optional start time for the timeline.
+	// If omitted, defaults to 24 hours before until.
+	Since *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=since,proto3,oneof" json:"since,omitempty"`
+	// Optional end time for the timeline.
+	// If omitted, defaults to current time.
+	Until         *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=until,proto3,oneof" json:"until,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetClusterNodeStatusTimelineRequest) Reset() {
+	*x = GetClusterNodeStatusTimelineRequest{}
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetClusterNodeStatusTimelineRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetClusterNodeStatusTimelineRequest) ProtoMessage() {}
+
+func (x *GetClusterNodeStatusTimelineRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetClusterNodeStatusTimelineRequest.ProtoReflect.Descriptor instead.
+func (*GetClusterNodeStatusTimelineRequest) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetClusterNodeStatusTimelineRequest) GetAccountId() string {
+	if x != nil {
+		return x.AccountId
+	}
+	return ""
+}
+
+func (x *GetClusterNodeStatusTimelineRequest) GetClusterId() string {
+	if x != nil {
+		return x.ClusterId
+	}
+	return ""
+}
+
+func (x *GetClusterNodeStatusTimelineRequest) GetSince() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Since
+	}
+	return nil
+}
+
+func (x *GetClusterNodeStatusTimelineRequest) GetUntil() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Until
+	}
+	return nil
+}
+
+// GetClusterNodeStatusTimelineResponse is the response from the GetClusterNodeStatusTimeline function
+type GetClusterNodeStatusTimelineResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The length of one window, picked by the server from the length of the
+	// range: 1 minute up to 1 hour, 5 minutes up to 6 hours, 15 minutes up to
+	// 24 hours, 30 minutes up to 2 days, 1 hour up to 7 days, 6 hours up to
+	// 31 days, and 1 day beyond. Never shorter than 1 minute.
+	// Windows start on multiples of the step, so the same range returns the same
+	// windows on every call.
+	Step *durationpb.Duration `protobuf:"bytes,1,opt,name=step,proto3" json:"step,omitempty"`
+	// The timeline of each node in the cluster, sorted by node_id.
+	Nodes         []*ClusterNodeTimeline `protobuf:"bytes,2,rep,name=nodes,proto3" json:"nodes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetClusterNodeStatusTimelineResponse) Reset() {
+	*x = GetClusterNodeStatusTimelineResponse{}
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetClusterNodeStatusTimelineResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetClusterNodeStatusTimelineResponse) ProtoMessage() {}
+
+func (x *GetClusterNodeStatusTimelineResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetClusterNodeStatusTimelineResponse.ProtoReflect.Descriptor instead.
+func (*GetClusterNodeStatusTimelineResponse) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetClusterNodeStatusTimelineResponse) GetStep() *durationpb.Duration {
+	if x != nil {
+		return x.Step
+	}
+	return nil
+}
+
+func (x *GetClusterNodeStatusTimelineResponse) GetNodes() []*ClusterNodeTimeline {
+	if x != nil {
+		return x.Nodes
+	}
+	return nil
+}
+
+// ClusterNodeTimeline is the status over time of a single node.
+type ClusterNodeTimeline struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Unique identifier of the node, as in ClusterNodeMetrics.node_id.
+	NodeId string `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	// Consecutive segments covering the whole requested range, sorted by start.
+	// Neighboring windows with the same status and reason are merged into one
+	// segment, so a node that was ready for the whole range has a single segment.
+	Segments []*ClusterNodeStatusSegment `protobuf:"bytes,2,rep,name=segments,proto3" json:"segments,omitempty"`
+	// Number of times the node's container restarted since its pod was created.
+	// The count starts again from zero when Kubernetes recreates the pod, so it
+	// is not a count since the cluster was created.
+	// Not set when there is no recent sample for the node.
+	RestartsSincePodCreation *int32 `protobuf:"varint,3,opt,name=restarts_since_pod_creation,json=restartsSincePodCreation,proto3,oneof" json:"restarts_since_pod_creation,omitempty"`
+	// Why the node's container was last terminated, for example out of memory.
+	// Not set when the container has never been terminated since its pod was
+	// created, or when the cause is not one of the known reasons.
+	LastTerminationReason *v1.ClusterNodeNotReadyReason `protobuf:"varint,4,opt,name=last_termination_reason,json=lastTerminationReason,proto3,enum=qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason,oneof" json:"last_termination_reason,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *ClusterNodeTimeline) Reset() {
+	*x = ClusterNodeTimeline{}
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClusterNodeTimeline) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClusterNodeTimeline) ProtoMessage() {}
+
+func (x *ClusterNodeTimeline) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClusterNodeTimeline.ProtoReflect.Descriptor instead.
+func (*ClusterNodeTimeline) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ClusterNodeTimeline) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *ClusterNodeTimeline) GetSegments() []*ClusterNodeStatusSegment {
+	if x != nil {
+		return x.Segments
+	}
+	return nil
+}
+
+func (x *ClusterNodeTimeline) GetRestartsSincePodCreation() int32 {
+	if x != nil && x.RestartsSincePodCreation != nil {
+		return *x.RestartsSincePodCreation
+	}
+	return 0
+}
+
+func (x *ClusterNodeTimeline) GetLastTerminationReason() v1.ClusterNodeNotReadyReason {
+	if x != nil && x.LastTerminationReason != nil {
+		return *x.LastTerminationReason
+	}
+	return v1.ClusterNodeNotReadyReason(0)
+}
+
+// ClusterNodeStatusSegment is a period in which a node kept the same status and reason.
+type ClusterNodeStatusSegment struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The status of the node during the segment.
+	Status ClusterNodeStatus `protobuf:"varint,1,opt,name=status,proto3,enum=qdrant.cloud.monitoring.v1.ClusterNodeStatus" json:"status,omitempty"`
+	// The start of the segment (inclusive), on a step boundary unless it is the
+	// start of the requested range.
+	Start *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=start,proto3" json:"start,omitempty"`
+	// The end of the segment (exclusive), on a step boundary unless it is the end
+	// of the requested range.
+	End *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=end,proto3" json:"end,omitempty"`
+	// Why the node had this status, when it is known.
+	// For CLUSTER_NODE_STATUS_RESTARTED, the reason the container was last
+	// terminated at the end of the segment. For CLUSTER_NODE_STATUS_DOWN, the
+	// container's waiting reason, a pod recreation or move, or the condition of
+	// the Kubernetes node the pod ran on.
+	// Never set for CLUSTER_NODE_STATUS_READY and CLUSTER_NODE_STATUS_NO_DATA.
+	// Consumers that meet a value they do not know should render the status on
+	// its own.
+	Reason *v1.ClusterNodeNotReadyReason `protobuf:"varint,4,opt,name=reason,proto3,enum=qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason,oneof" json:"reason,omitempty"`
+	// Whether the segment starts or ends with a window cut by the edges of the
+	// requested range. A partial window at the end of the range may still change,
+	// because its data is still being collected.
+	Partial       bool `protobuf:"varint,5,opt,name=partial,proto3" json:"partial,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClusterNodeStatusSegment) Reset() {
+	*x = ClusterNodeStatusSegment{}
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClusterNodeStatusSegment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClusterNodeStatusSegment) ProtoMessage() {}
+
+func (x *ClusterNodeStatusSegment) ProtoReflect() protoreflect.Message {
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClusterNodeStatusSegment.ProtoReflect.Descriptor instead.
+func (*ClusterNodeStatusSegment) Descriptor() ([]byte, []int) {
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ClusterNodeStatusSegment) GetStatus() ClusterNodeStatus {
+	if x != nil {
+		return x.Status
+	}
+	return ClusterNodeStatus_CLUSTER_NODE_STATUS_UNSPECIFIED
+}
+
+func (x *ClusterNodeStatusSegment) GetStart() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Start
+	}
+	return nil
+}
+
+func (x *ClusterNodeStatusSegment) GetEnd() *timestamppb.Timestamp {
+	if x != nil {
+		return x.End
+	}
+	return nil
+}
+
+func (x *ClusterNodeStatusSegment) GetReason() v1.ClusterNodeNotReadyReason {
+	if x != nil && x.Reason != nil {
+		return *x.Reason
+	}
+	return v1.ClusterNodeNotReadyReason(0)
+}
+
+func (x *ClusterNodeStatusSegment) GetPartial() bool {
+	if x != nil {
+		return x.Partial
+	}
+	return false
+}
+
 // GetClusterLogsRequest is the request for the GetClusterLogs function
 type GetClusterLogsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -709,7 +1089,7 @@ type GetClusterLogsRequest struct {
 
 func (x *GetClusterLogsRequest) Reset() {
 	*x = GetClusterLogsRequest{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[4]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -721,7 +1101,7 @@ func (x *GetClusterLogsRequest) String() string {
 func (*GetClusterLogsRequest) ProtoMessage() {}
 
 func (x *GetClusterLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[4]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -734,7 +1114,7 @@ func (x *GetClusterLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetClusterLogsRequest.ProtoReflect.Descriptor instead.
 func (*GetClusterLogsRequest) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{4}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetClusterLogsRequest) GetAccountId() string {
@@ -783,7 +1163,7 @@ type GetClusterLogsResponse struct {
 
 func (x *GetClusterLogsResponse) Reset() {
 	*x = GetClusterLogsResponse{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[5]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -795,7 +1175,7 @@ func (x *GetClusterLogsResponse) String() string {
 func (*GetClusterLogsResponse) ProtoMessage() {}
 
 func (x *GetClusterLogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[5]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -808,7 +1188,7 @@ func (x *GetClusterLogsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetClusterLogsResponse.ProtoReflect.Descriptor instead.
 func (*GetClusterLogsResponse) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{5}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetClusterLogsResponse) GetItems() []*LogEntry {
@@ -840,7 +1220,7 @@ type GetClusterEventsRequest struct {
 
 func (x *GetClusterEventsRequest) Reset() {
 	*x = GetClusterEventsRequest{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[6]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -852,7 +1232,7 @@ func (x *GetClusterEventsRequest) String() string {
 func (*GetClusterEventsRequest) ProtoMessage() {}
 
 func (x *GetClusterEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[6]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -865,7 +1245,7 @@ func (x *GetClusterEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetClusterEventsRequest.ProtoReflect.Descriptor instead.
 func (*GetClusterEventsRequest) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{6}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetClusterEventsRequest) GetAccountId() string {
@@ -907,7 +1287,7 @@ type GetClusterEventsResponse struct {
 
 func (x *GetClusterEventsResponse) Reset() {
 	*x = GetClusterEventsResponse{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[7]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -919,7 +1299,7 @@ func (x *GetClusterEventsResponse) String() string {
 func (*GetClusterEventsResponse) ProtoMessage() {}
 
 func (x *GetClusterEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[7]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -932,7 +1312,7 @@ func (x *GetClusterEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetClusterEventsResponse.ProtoReflect.Descriptor instead.
 func (*GetClusterEventsResponse) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{7}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetClusterEventsResponse) GetItems() []*LogEntry {
@@ -968,7 +1348,7 @@ type GetClusterInferenceMetricsRequest struct {
 
 func (x *GetClusterInferenceMetricsRequest) Reset() {
 	*x = GetClusterInferenceMetricsRequest{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[8]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -980,7 +1360,7 @@ func (x *GetClusterInferenceMetricsRequest) String() string {
 func (*GetClusterInferenceMetricsRequest) ProtoMessage() {}
 
 func (x *GetClusterInferenceMetricsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[8]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -993,7 +1373,7 @@ func (x *GetClusterInferenceMetricsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetClusterInferenceMetricsRequest.ProtoReflect.Descriptor instead.
 func (*GetClusterInferenceMetricsRequest) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{8}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetClusterInferenceMetricsRequest) GetAccountId() string {
@@ -1049,7 +1429,7 @@ type GetClusterInferenceMetricsResponse struct {
 
 func (x *GetClusterInferenceMetricsResponse) Reset() {
 	*x = GetClusterInferenceMetricsResponse{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[9]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1061,7 +1441,7 @@ func (x *GetClusterInferenceMetricsResponse) String() string {
 func (*GetClusterInferenceMetricsResponse) ProtoMessage() {}
 
 func (x *GetClusterInferenceMetricsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[9]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1074,7 +1454,7 @@ func (x *GetClusterInferenceMetricsResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GetClusterInferenceMetricsResponse.ProtoReflect.Descriptor instead.
 func (*GetClusterInferenceMetricsResponse) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{9}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetClusterInferenceMetricsResponse) GetModels() []*ClusterInferenceModelMetrics {
@@ -1097,7 +1477,7 @@ type ClusterInferenceModelMetrics struct {
 
 func (x *ClusterInferenceModelMetrics) Reset() {
 	*x = ClusterInferenceModelMetrics{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[10]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1109,7 +1489,7 @@ func (x *ClusterInferenceModelMetrics) String() string {
 func (*ClusterInferenceModelMetrics) ProtoMessage() {}
 
 func (x *ClusterInferenceModelMetrics) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[10]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1122,7 +1502,7 @@ func (x *ClusterInferenceModelMetrics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClusterInferenceModelMetrics.ProtoReflect.Descriptor instead.
 func (*ClusterInferenceModelMetrics) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{10}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ClusterInferenceModelMetrics) GetInferenceModelId() string {
@@ -1166,7 +1546,7 @@ type ClusterNodeMetrics struct {
 
 func (x *ClusterNodeMetrics) Reset() {
 	*x = ClusterNodeMetrics{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[11]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1178,7 +1558,7 @@ func (x *ClusterNodeMetrics) String() string {
 func (*ClusterNodeMetrics) ProtoMessage() {}
 
 func (x *ClusterNodeMetrics) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[11]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1191,7 +1571,7 @@ func (x *ClusterNodeMetrics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClusterNodeMetrics.ProtoReflect.Descriptor instead.
 func (*ClusterNodeMetrics) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{11}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ClusterNodeMetrics) GetNodeId() string {
@@ -1271,7 +1651,7 @@ type ClusterMetricOverview struct {
 
 func (x *ClusterMetricOverview) Reset() {
 	*x = ClusterMetricOverview{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[12]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1283,7 +1663,7 @@ func (x *ClusterMetricOverview) String() string {
 func (*ClusterMetricOverview) ProtoMessage() {}
 
 func (x *ClusterMetricOverview) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[12]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1296,7 +1676,7 @@ func (x *ClusterMetricOverview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClusterMetricOverview.ProtoReflect.Descriptor instead.
 func (*ClusterMetricOverview) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{12}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ClusterMetricOverview) GetAvg() []*IntervalAverage {
@@ -1326,7 +1706,7 @@ type IntervalAverage struct {
 
 func (x *IntervalAverage) Reset() {
 	*x = IntervalAverage{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[13]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1338,7 +1718,7 @@ func (x *IntervalAverage) String() string {
 func (*IntervalAverage) ProtoMessage() {}
 
 func (x *IntervalAverage) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[13]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1351,7 +1731,7 @@ func (x *IntervalAverage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IntervalAverage.ProtoReflect.Descriptor instead.
 func (*IntervalAverage) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{13}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *IntervalAverage) GetInterval() *durationpb.Duration {
@@ -1381,7 +1761,7 @@ type ResourceValue struct {
 
 func (x *ResourceValue) Reset() {
 	*x = ResourceValue{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[14]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1393,7 +1773,7 @@ func (x *ResourceValue) String() string {
 func (*ResourceValue) ProtoMessage() {}
 
 func (x *ResourceValue) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[14]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1406,7 +1786,7 @@ func (x *ResourceValue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResourceValue.ProtoReflect.Descriptor instead.
 func (*ResourceValue) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{14}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ResourceValue) GetValue() float64 {
@@ -1450,7 +1830,7 @@ type ClusterNodeUsageMetrics struct {
 
 func (x *ClusterNodeUsageMetrics) Reset() {
 	*x = ClusterNodeUsageMetrics{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[15]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1462,7 +1842,7 @@ func (x *ClusterNodeUsageMetrics) String() string {
 func (*ClusterNodeUsageMetrics) ProtoMessage() {}
 
 func (x *ClusterNodeUsageMetrics) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[15]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1475,7 +1855,7 @@ func (x *ClusterNodeUsageMetrics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClusterNodeUsageMetrics.ProtoReflect.Descriptor instead.
 func (*ClusterNodeUsageMetrics) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{15}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ClusterNodeUsageMetrics) GetNodeId() string {
@@ -1554,7 +1934,7 @@ type Metric struct {
 
 func (x *Metric) Reset() {
 	*x = Metric{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[16]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1566,7 +1946,7 @@ func (x *Metric) String() string {
 func (*Metric) ProtoMessage() {}
 
 func (x *Metric) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[16]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1579,7 +1959,7 @@ func (x *Metric) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Metric.ProtoReflect.Descriptor instead.
 func (*Metric) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{16}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *Metric) GetTimestamp() *timestamppb.Timestamp {
@@ -1609,7 +1989,7 @@ type LogEntry struct {
 
 func (x *LogEntry) Reset() {
 	*x = LogEntry{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[17]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1621,7 +2001,7 @@ func (x *LogEntry) String() string {
 func (*LogEntry) ProtoMessage() {}
 
 func (x *LogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[17]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1634,7 +2014,7 @@ func (x *LogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogEntry.ProtoReflect.Descriptor instead.
 func (*LogEntry) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{17}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *LogEntry) GetTimestamp() *timestamppb.Timestamp {
@@ -1670,7 +2050,7 @@ type ListClusterAlertsRequest struct {
 
 func (x *ListClusterAlertsRequest) Reset() {
 	*x = ListClusterAlertsRequest{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[18]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1682,7 +2062,7 @@ func (x *ListClusterAlertsRequest) String() string {
 func (*ListClusterAlertsRequest) ProtoMessage() {}
 
 func (x *ListClusterAlertsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[18]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1695,7 +2075,7 @@ func (x *ListClusterAlertsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListClusterAlertsRequest.ProtoReflect.Descriptor instead.
 func (*ListClusterAlertsRequest) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{18}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListClusterAlertsRequest) GetAccountId() string {
@@ -1730,7 +2110,7 @@ type ListClusterAlertsResponse struct {
 
 func (x *ListClusterAlertsResponse) Reset() {
 	*x = ListClusterAlertsResponse{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[19]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1742,7 +2122,7 @@ func (x *ListClusterAlertsResponse) String() string {
 func (*ListClusterAlertsResponse) ProtoMessage() {}
 
 func (x *ListClusterAlertsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[19]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1755,7 +2135,7 @@ func (x *ListClusterAlertsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListClusterAlertsResponse.ProtoReflect.Descriptor instead.
 func (*ListClusterAlertsResponse) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{19}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListClusterAlertsResponse) GetAlerts() []*ClusterAlert {
@@ -1790,7 +2170,7 @@ type ClusterAlert struct {
 
 func (x *ClusterAlert) Reset() {
 	*x = ClusterAlert{}
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[20]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1802,7 +2182,7 @@ func (x *ClusterAlert) String() string {
 func (*ClusterAlert) ProtoMessage() {}
 
 func (x *ClusterAlert) ProtoReflect() protoreflect.Message {
-	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[20]
+	mi := &file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1815,7 +2195,7 @@ func (x *ClusterAlert) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClusterAlert.ProtoReflect.Descriptor instead.
 func (*ClusterAlert) Descriptor() ([]byte, []int) {
-	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{20}
+	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ClusterAlert) GetId() string {
@@ -1871,7 +2251,7 @@ var File_qdrant_cloud_monitoring_v1_monitoring_proto protoreflect.FileDescriptor
 
 const file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDesc = "" +
 	"\n" +
-	"+qdrant/cloud/monitoring/v1/monitoring.proto\x12\x1aqdrant.cloud.monitoring.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#qdrant/cloud/common/v1/common.proto\x1a,qdrant/cloud/facade/mcp/v1/mcp_options.proto\x1a+qdrant/cloud/facade/v1/facade_options.proto\"s\n" +
+	"+qdrant/cloud/monitoring/v1/monitoring.proto\x12\x1aqdrant.cloud.monitoring.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a%qdrant/cloud/cluster/v1/cluster.proto\x1a#qdrant/cloud/common/v1/common.proto\x1a,qdrant/cloud/facade/mcp/v1/mcp_options.proto\x1a+qdrant/cloud/facade/v1/facade_options.proto\"s\n" +
 	"\x1fGetClusterSummaryMetricsRequest\x12'\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12'\n" +
@@ -1906,7 +2286,35 @@ const file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDesc = "" +
 	"\x05nodes\x18\t \x03(\v23.qdrant.cloud.monitoring.v1.ClusterNodeUsageMetricsR\x05nodes\x12:\n" +
 	"\x03gpu\x18\n" +
 	" \x03(\v2\".qdrant.cloud.monitoring.v1.MetricB\x04\xe8\xb5\x18\x06R\x03gpu\x12A\n" +
-	"\agpu_ram\x18\v \x03(\v2\".qdrant.cloud.monitoring.v1.MetricB\x04\xe8\xb5\x18\x02R\x06gpuRam\"\xa1\x03\n" +
+	"\agpu_ram\x18\v \x03(\v2\".qdrant.cloud.monitoring.v1.MetricB\x04\xe8\xb5\x18\x02R\x06gpuRam\"\x90\x03\n" +
+	"#GetClusterNodeStatusTimelineRequest\x12'\n" +
+	"\n" +
+	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12'\n" +
+	"\n" +
+	"cluster_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\tclusterId\x125\n" +
+	"\x05since\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\x05since\x88\x01\x01\x125\n" +
+	"\x05until\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\x05until\x88\x01\x01:\x94\x01\xbaH\x90\x01\x1a\x8d\x01\n" +
+	"/get_cluster_node_status_timeline.until_gt_since\x12\x19until must be after since\x1a?!has(this.since) || !has(this.until) || this.until > this.sinceB\b\n" +
+	"\x06_sinceB\b\n" +
+	"\x06_until\"\xa4\x01\n" +
+	"$GetClusterNodeStatusTimelineResponse\x125\n" +
+	"\x04step\x18\x01 \x01(\v2\x19.google.protobuf.DurationB\x06\xbaH\x03\xc8\x01\x01R\x04step\x12E\n" +
+	"\x05nodes\x18\x02 \x03(\v2/.qdrant.cloud.monitoring.v1.ClusterNodeTimelineR\x05nodes\"\x83\x03\n" +
+	"\x13ClusterNodeTimeline\x12 \n" +
+	"\anode_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06nodeId\x12P\n" +
+	"\bsegments\x18\x02 \x03(\v24.qdrant.cloud.monitoring.v1.ClusterNodeStatusSegmentR\bsegments\x12K\n" +
+	"\x1brestarts_since_pod_creation\x18\x03 \x01(\x05B\a\xbaH\x04\x1a\x02(\x00H\x00R\x18restartsSincePodCreation\x88\x01\x01\x12o\n" +
+	"\x17last_termination_reason\x18\x04 \x01(\x0e22.qdrant.cloud.cluster.v1.ClusterNodeNotReadyReasonH\x01R\x15lastTerminationReason\x88\x01\x01B\x1e\n" +
+	"\x1c_restarts_since_pod_creationB\x1a\n" +
+	"\x18_last_termination_reason\"\xd3\x02\n" +
+	"\x18ClusterNodeStatusSegment\x12Q\n" +
+	"\x06status\x18\x01 \x01(\x0e2-.qdrant.cloud.monitoring.v1.ClusterNodeStatusB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\x06status\x128\n" +
+	"\x05start\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x05start\x124\n" +
+	"\x03end\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x03end\x12O\n" +
+	"\x06reason\x18\x04 \x01(\x0e22.qdrant.cloud.cluster.v1.ClusterNodeNotReadyReasonH\x00R\x06reason\x88\x01\x01\x12\x18\n" +
+	"\apartial\x18\x05 \x01(\bR\apartialB\t\n" +
+	"\a_reason\"\xa1\x03\n" +
 	"\x15GetClusterLogsRequest\x12'\n" +
 	"\n" +
 	"account_id\x18\x01 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\taccountId\x12'\n" +
@@ -2023,7 +2431,13 @@ const file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDesc = "" +
 	"\x0eAGGREGATOR_SUM\x10\x01\x12\x12\n" +
 	"\x0eAGGREGATOR_AVG\x10\x02\x12\x12\n" +
 	"\x0eAGGREGATOR_MAX\x10\x03\x12\x12\n" +
-	"\x0eAGGREGATOR_MIN\x10\x04*\xb5\x01\n" +
+	"\x0eAGGREGATOR_MIN\x10\x04*\xb9\x01\n" +
+	"\x11ClusterNodeStatus\x12#\n" +
+	"\x1fCLUSTER_NODE_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19CLUSTER_NODE_STATUS_READY\x10\x01\x12!\n" +
+	"\x1dCLUSTER_NODE_STATUS_RESTARTED\x10\x02\x12\x1c\n" +
+	"\x18CLUSTER_NODE_STATUS_DOWN\x10\x03\x12\x1f\n" +
+	"\x1bCLUSTER_NODE_STATUS_NO_DATA\x10\x04*\xb5\x01\n" +
 	"\x18InferenceMetricsInterval\x12*\n" +
 	"&INFERENCE_METRICS_INTERVAL_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1eINFERENCE_METRICS_INTERVAL_DAY\x10\x01\x12#\n" +
@@ -2053,7 +2467,7 @@ const file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDesc = "" +
 	"\"CLUSTER_ALERT_SEVERITY_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bCLUSTER_ALERT_SEVERITY_INFO\x10\x01\x12\"\n" +
 	"\x1eCLUSTER_ALERT_SEVERITY_WARNING\x10\x02\x12#\n" +
-	"\x1fCLUSTER_ALERT_SEVERITY_CRITICAL\x10\x032\xe2\x18\n" +
+	"\x1fCLUSTER_ALERT_SEVERITY_CRITICAL\x10\x032\xd6\x1d\n" +
 	"\x11MonitoringService\x12\xee\x04\n" +
 	"\x18GetClusterSummaryMetrics\x12;.qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsRequest\x1a<.qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsResponse\"\xd6\x03\x8a\xb5\x18\rread:clusters\xba\xb5\x18\x18\n" +
 	"\n" +
@@ -2105,7 +2519,13 @@ const file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDesc = "" +
 	"cluster_id\x12\n" +
 	"cluster_id\x8a\xb2\x19\x9e\x01\n" +
 	"wLists the alerts for a cluster in the account identified by the given ID. Sorted by last_firing_at (most recent first).\x12\x13List cluster alertsB\x0ecluster.alerts\xaa\xb8\x19\x15\n" +
-	"\x13list_cluster_alerts\x82\xd3\xe4\x93\x02F\x12D/api/monitoring/v1/accounts/{account_id}/cluster/{cluster_id}/alerts\x1a\x06µ\x18\x02\b\x01B\x96\x02\n" +
+	"\x13list_cluster_alerts\x82\xd3\xe4\x93\x02F\x12D/api/monitoring/v1/accounts/{account_id}/cluster/{cluster_id}/alerts\x12\xef\x04\n" +
+	"\x1cGetClusterNodeStatusTimeline\x12?.qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineRequest\x1a@.qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse\"\xcb\x03\x8a\xb5\x18\rread:clusters\xba\xb5\x18\x18\n" +
+	"\n" +
+	"cluster_id\x12\n" +
+	"cluster_id\x8a\xb2\x19\x99\x02\n" +
+	"\xe3\x01Gets the status of each node of a cluster over time, as a timeline of segments (ready, restarted, down, no data) with the reason when known. Use it to find when a node went down or restarted, and why, for example out of memory.\x12 Get cluster node status timelineB\x0fcluster.metrics\xaa\xb8\x19\"\n" +
+	" get_cluster_node_status_timeline\x82\xd3\xe4\x93\x02T\x12R/api/monitoring/v1/accounts/{account_id}/cluster/{cluster_id}/node-status-timeline\x1a\bµ\x18\x04\b\x01\x10\x01B\x96\x02\n" +
 	"\x1ecom.qdrant.cloud.monitoring.v1B\x0fMonitoringProtoP\x01ZXgithub.com/qdrant/qdrant-cloud-public-api/gen/go/qdrant/cloud/monitoring/v1;monitoringv1\xa2\x02\x03QCM\xaa\x02\x1aQdrant.Cloud.Monitoring.V1\xca\x02\x1aQdrant\\Cloud\\Monitoring\\V1\xe2\x02&Qdrant\\Cloud\\Monitoring\\V1\\GPBMetadata\xea\x02\x1dQdrant::Cloud::Monitoring::V1b\x06proto3"
 
 var (
@@ -2120,109 +2540,127 @@ func file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescGZIP() []byte {
 	return file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDescData
 }
 
-var file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_qdrant_cloud_monitoring_v1_monitoring_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_qdrant_cloud_monitoring_v1_monitoring_proto_goTypes = []any{
-	(Aggregator)(0),                            // 0: qdrant.cloud.monitoring.v1.Aggregator
-	(InferenceMetricsInterval)(0),              // 1: qdrant.cloud.monitoring.v1.InferenceMetricsInterval
-	(ClusterAlertState)(0),                     // 2: qdrant.cloud.monitoring.v1.ClusterAlertState
-	(ClusterAlertType)(0),                      // 3: qdrant.cloud.monitoring.v1.ClusterAlertType
-	(ClusterAlertSeverity)(0),                  // 4: qdrant.cloud.monitoring.v1.ClusterAlertSeverity
-	(*GetClusterSummaryMetricsRequest)(nil),    // 5: qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsRequest
-	(*GetClusterSummaryMetricsResponse)(nil),   // 6: qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsResponse
-	(*GetClusterUsageMetricsRequest)(nil),      // 7: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest
-	(*GetClusterUsageMetricsResponse)(nil),     // 8: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse
-	(*GetClusterLogsRequest)(nil),              // 9: qdrant.cloud.monitoring.v1.GetClusterLogsRequest
-	(*GetClusterLogsResponse)(nil),             // 10: qdrant.cloud.monitoring.v1.GetClusterLogsResponse
-	(*GetClusterEventsRequest)(nil),            // 11: qdrant.cloud.monitoring.v1.GetClusterEventsRequest
-	(*GetClusterEventsResponse)(nil),           // 12: qdrant.cloud.monitoring.v1.GetClusterEventsResponse
-	(*GetClusterInferenceMetricsRequest)(nil),  // 13: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest
-	(*GetClusterInferenceMetricsResponse)(nil), // 14: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsResponse
-	(*ClusterInferenceModelMetrics)(nil),       // 15: qdrant.cloud.monitoring.v1.ClusterInferenceModelMetrics
-	(*ClusterNodeMetrics)(nil),                 // 16: qdrant.cloud.monitoring.v1.ClusterNodeMetrics
-	(*ClusterMetricOverview)(nil),              // 17: qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	(*IntervalAverage)(nil),                    // 18: qdrant.cloud.monitoring.v1.IntervalAverage
-	(*ResourceValue)(nil),                      // 19: qdrant.cloud.monitoring.v1.ResourceValue
-	(*ClusterNodeUsageMetrics)(nil),            // 20: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics
-	(*Metric)(nil),                             // 21: qdrant.cloud.monitoring.v1.Metric
-	(*LogEntry)(nil),                           // 22: qdrant.cloud.monitoring.v1.LogEntry
-	(*ListClusterAlertsRequest)(nil),           // 23: qdrant.cloud.monitoring.v1.ListClusterAlertsRequest
-	(*ListClusterAlertsResponse)(nil),          // 24: qdrant.cloud.monitoring.v1.ListClusterAlertsResponse
-	(*ClusterAlert)(nil),                       // 25: qdrant.cloud.monitoring.v1.ClusterAlert
-	(*timestamppb.Timestamp)(nil),              // 26: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),                // 27: google.protobuf.Duration
+	(Aggregator)(0),                              // 0: qdrant.cloud.monitoring.v1.Aggregator
+	(ClusterNodeStatus)(0),                       // 1: qdrant.cloud.monitoring.v1.ClusterNodeStatus
+	(InferenceMetricsInterval)(0),                // 2: qdrant.cloud.monitoring.v1.InferenceMetricsInterval
+	(ClusterAlertState)(0),                       // 3: qdrant.cloud.monitoring.v1.ClusterAlertState
+	(ClusterAlertType)(0),                        // 4: qdrant.cloud.monitoring.v1.ClusterAlertType
+	(ClusterAlertSeverity)(0),                    // 5: qdrant.cloud.monitoring.v1.ClusterAlertSeverity
+	(*GetClusterSummaryMetricsRequest)(nil),      // 6: qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsRequest
+	(*GetClusterSummaryMetricsResponse)(nil),     // 7: qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsResponse
+	(*GetClusterUsageMetricsRequest)(nil),        // 8: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest
+	(*GetClusterUsageMetricsResponse)(nil),       // 9: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse
+	(*GetClusterNodeStatusTimelineRequest)(nil),  // 10: qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineRequest
+	(*GetClusterNodeStatusTimelineResponse)(nil), // 11: qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse
+	(*ClusterNodeTimeline)(nil),                  // 12: qdrant.cloud.monitoring.v1.ClusterNodeTimeline
+	(*ClusterNodeStatusSegment)(nil),             // 13: qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment
+	(*GetClusterLogsRequest)(nil),                // 14: qdrant.cloud.monitoring.v1.GetClusterLogsRequest
+	(*GetClusterLogsResponse)(nil),               // 15: qdrant.cloud.monitoring.v1.GetClusterLogsResponse
+	(*GetClusterEventsRequest)(nil),              // 16: qdrant.cloud.monitoring.v1.GetClusterEventsRequest
+	(*GetClusterEventsResponse)(nil),             // 17: qdrant.cloud.monitoring.v1.GetClusterEventsResponse
+	(*GetClusterInferenceMetricsRequest)(nil),    // 18: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest
+	(*GetClusterInferenceMetricsResponse)(nil),   // 19: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsResponse
+	(*ClusterInferenceModelMetrics)(nil),         // 20: qdrant.cloud.monitoring.v1.ClusterInferenceModelMetrics
+	(*ClusterNodeMetrics)(nil),                   // 21: qdrant.cloud.monitoring.v1.ClusterNodeMetrics
+	(*ClusterMetricOverview)(nil),                // 22: qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	(*IntervalAverage)(nil),                      // 23: qdrant.cloud.monitoring.v1.IntervalAverage
+	(*ResourceValue)(nil),                        // 24: qdrant.cloud.monitoring.v1.ResourceValue
+	(*ClusterNodeUsageMetrics)(nil),              // 25: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics
+	(*Metric)(nil),                               // 26: qdrant.cloud.monitoring.v1.Metric
+	(*LogEntry)(nil),                             // 27: qdrant.cloud.monitoring.v1.LogEntry
+	(*ListClusterAlertsRequest)(nil),             // 28: qdrant.cloud.monitoring.v1.ListClusterAlertsRequest
+	(*ListClusterAlertsResponse)(nil),            // 29: qdrant.cloud.monitoring.v1.ListClusterAlertsResponse
+	(*ClusterAlert)(nil),                         // 30: qdrant.cloud.monitoring.v1.ClusterAlert
+	(*timestamppb.Timestamp)(nil),                // 31: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),                  // 32: google.protobuf.Duration
+	(v1.ClusterNodeNotReadyReason)(0),            // 33: qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason
 }
 var file_qdrant_cloud_monitoring_v1_monitoring_proto_depIdxs = []int32{
-	16, // 0: qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsResponse.nodes:type_name -> qdrant.cloud.monitoring.v1.ClusterNodeMetrics
-	26, // 1: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest.since:type_name -> google.protobuf.Timestamp
-	26, // 2: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest.until:type_name -> google.protobuf.Timestamp
+	21, // 0: qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsResponse.nodes:type_name -> qdrant.cloud.monitoring.v1.ClusterNodeMetrics
+	31, // 1: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest.since:type_name -> google.protobuf.Timestamp
+	31, // 2: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest.until:type_name -> google.protobuf.Timestamp
 	0,  // 3: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest.aggregator:type_name -> qdrant.cloud.monitoring.v1.Aggregator
-	21, // 4: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.cpu:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 5: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.ram:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 6: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.ram_cache:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 7: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.ram_rss:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 8: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.ram_qdrant_rss:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 9: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.disk:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 10: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.rps:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 11: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.latency:type_name -> qdrant.cloud.monitoring.v1.Metric
-	20, // 12: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.nodes:type_name -> qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics
-	21, // 13: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.gpu:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 14: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.gpu_ram:type_name -> qdrant.cloud.monitoring.v1.Metric
-	26, // 15: qdrant.cloud.monitoring.v1.GetClusterLogsRequest.since:type_name -> google.protobuf.Timestamp
-	26, // 16: qdrant.cloud.monitoring.v1.GetClusterLogsRequest.until:type_name -> google.protobuf.Timestamp
-	22, // 17: qdrant.cloud.monitoring.v1.GetClusterLogsResponse.items:type_name -> qdrant.cloud.monitoring.v1.LogEntry
-	26, // 18: qdrant.cloud.monitoring.v1.GetClusterEventsRequest.since:type_name -> google.protobuf.Timestamp
-	26, // 19: qdrant.cloud.monitoring.v1.GetClusterEventsRequest.until:type_name -> google.protobuf.Timestamp
-	22, // 20: qdrant.cloud.monitoring.v1.GetClusterEventsResponse.items:type_name -> qdrant.cloud.monitoring.v1.LogEntry
-	26, // 21: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest.since:type_name -> google.protobuf.Timestamp
-	26, // 22: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest.until:type_name -> google.protobuf.Timestamp
-	1,  // 23: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest.interval:type_name -> qdrant.cloud.monitoring.v1.InferenceMetricsInterval
-	15, // 24: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsResponse.models:type_name -> qdrant.cloud.monitoring.v1.ClusterInferenceModelMetrics
-	21, // 25: qdrant.cloud.monitoring.v1.ClusterInferenceModelMetrics.values:type_name -> qdrant.cloud.monitoring.v1.Metric
-	17, // 26: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.cpu:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	17, // 27: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.ram:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	17, // 28: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.ram_cache:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	17, // 29: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.ram_rss:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	17, // 30: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.ram_qdrant_rss:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	17, // 31: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.disk:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	17, // 32: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.gpu:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	17, // 33: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.gpu_ram:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
-	18, // 34: qdrant.cloud.monitoring.v1.ClusterMetricOverview.avg:type_name -> qdrant.cloud.monitoring.v1.IntervalAverage
-	19, // 35: qdrant.cloud.monitoring.v1.ClusterMetricOverview.total:type_name -> qdrant.cloud.monitoring.v1.ResourceValue
-	27, // 36: qdrant.cloud.monitoring.v1.IntervalAverage.interval:type_name -> google.protobuf.Duration
-	21, // 37: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.cpu:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 38: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.ram:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 39: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.ram_cache:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 40: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.ram_rss:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 41: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.ram_qdrant_rss:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 42: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.disk:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 43: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.gpu:type_name -> qdrant.cloud.monitoring.v1.Metric
-	21, // 44: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.gpu_ram:type_name -> qdrant.cloud.monitoring.v1.Metric
-	26, // 45: qdrant.cloud.monitoring.v1.Metric.timestamp:type_name -> google.protobuf.Timestamp
-	26, // 46: qdrant.cloud.monitoring.v1.LogEntry.timestamp:type_name -> google.protobuf.Timestamp
-	2,  // 47: qdrant.cloud.monitoring.v1.ListClusterAlertsRequest.state:type_name -> qdrant.cloud.monitoring.v1.ClusterAlertState
-	25, // 48: qdrant.cloud.monitoring.v1.ListClusterAlertsResponse.alerts:type_name -> qdrant.cloud.monitoring.v1.ClusterAlert
-	3,  // 49: qdrant.cloud.monitoring.v1.ClusterAlert.type:type_name -> qdrant.cloud.monitoring.v1.ClusterAlertType
-	4,  // 50: qdrant.cloud.monitoring.v1.ClusterAlert.severity:type_name -> qdrant.cloud.monitoring.v1.ClusterAlertSeverity
-	26, // 51: qdrant.cloud.monitoring.v1.ClusterAlert.last_firing_at:type_name -> google.protobuf.Timestamp
-	2,  // 52: qdrant.cloud.monitoring.v1.ClusterAlert.state:type_name -> qdrant.cloud.monitoring.v1.ClusterAlertState
-	5,  // 53: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterSummaryMetrics:input_type -> qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsRequest
-	7,  // 54: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterUsageMetrics:input_type -> qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest
-	9,  // 55: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterLogs:input_type -> qdrant.cloud.monitoring.v1.GetClusterLogsRequest
-	11, // 56: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterEvents:input_type -> qdrant.cloud.monitoring.v1.GetClusterEventsRequest
-	13, // 57: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterInferenceMetrics:input_type -> qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest
-	23, // 58: qdrant.cloud.monitoring.v1.MonitoringService.ListClusterAlerts:input_type -> qdrant.cloud.monitoring.v1.ListClusterAlertsRequest
-	6,  // 59: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterSummaryMetrics:output_type -> qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsResponse
-	8,  // 60: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterUsageMetrics:output_type -> qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse
-	10, // 61: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterLogs:output_type -> qdrant.cloud.monitoring.v1.GetClusterLogsResponse
-	12, // 62: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterEvents:output_type -> qdrant.cloud.monitoring.v1.GetClusterEventsResponse
-	14, // 63: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterInferenceMetrics:output_type -> qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsResponse
-	24, // 64: qdrant.cloud.monitoring.v1.MonitoringService.ListClusterAlerts:output_type -> qdrant.cloud.monitoring.v1.ListClusterAlertsResponse
-	59, // [59:65] is the sub-list for method output_type
-	53, // [53:59] is the sub-list for method input_type
-	53, // [53:53] is the sub-list for extension type_name
-	53, // [53:53] is the sub-list for extension extendee
-	0,  // [0:53] is the sub-list for field type_name
+	26, // 4: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.cpu:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 5: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.ram:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 6: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.ram_cache:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 7: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.ram_rss:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 8: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.ram_qdrant_rss:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 9: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.disk:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 10: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.rps:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 11: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.latency:type_name -> qdrant.cloud.monitoring.v1.Metric
+	25, // 12: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.nodes:type_name -> qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics
+	26, // 13: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.gpu:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 14: qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse.gpu_ram:type_name -> qdrant.cloud.monitoring.v1.Metric
+	31, // 15: qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineRequest.since:type_name -> google.protobuf.Timestamp
+	31, // 16: qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineRequest.until:type_name -> google.protobuf.Timestamp
+	32, // 17: qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse.step:type_name -> google.protobuf.Duration
+	12, // 18: qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse.nodes:type_name -> qdrant.cloud.monitoring.v1.ClusterNodeTimeline
+	13, // 19: qdrant.cloud.monitoring.v1.ClusterNodeTimeline.segments:type_name -> qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment
+	33, // 20: qdrant.cloud.monitoring.v1.ClusterNodeTimeline.last_termination_reason:type_name -> qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason
+	1,  // 21: qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment.status:type_name -> qdrant.cloud.monitoring.v1.ClusterNodeStatus
+	31, // 22: qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment.start:type_name -> google.protobuf.Timestamp
+	31, // 23: qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment.end:type_name -> google.protobuf.Timestamp
+	33, // 24: qdrant.cloud.monitoring.v1.ClusterNodeStatusSegment.reason:type_name -> qdrant.cloud.cluster.v1.ClusterNodeNotReadyReason
+	31, // 25: qdrant.cloud.monitoring.v1.GetClusterLogsRequest.since:type_name -> google.protobuf.Timestamp
+	31, // 26: qdrant.cloud.monitoring.v1.GetClusterLogsRequest.until:type_name -> google.protobuf.Timestamp
+	27, // 27: qdrant.cloud.monitoring.v1.GetClusterLogsResponse.items:type_name -> qdrant.cloud.monitoring.v1.LogEntry
+	31, // 28: qdrant.cloud.monitoring.v1.GetClusterEventsRequest.since:type_name -> google.protobuf.Timestamp
+	31, // 29: qdrant.cloud.monitoring.v1.GetClusterEventsRequest.until:type_name -> google.protobuf.Timestamp
+	27, // 30: qdrant.cloud.monitoring.v1.GetClusterEventsResponse.items:type_name -> qdrant.cloud.monitoring.v1.LogEntry
+	31, // 31: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest.since:type_name -> google.protobuf.Timestamp
+	31, // 32: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest.until:type_name -> google.protobuf.Timestamp
+	2,  // 33: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest.interval:type_name -> qdrant.cloud.monitoring.v1.InferenceMetricsInterval
+	20, // 34: qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsResponse.models:type_name -> qdrant.cloud.monitoring.v1.ClusterInferenceModelMetrics
+	26, // 35: qdrant.cloud.monitoring.v1.ClusterInferenceModelMetrics.values:type_name -> qdrant.cloud.monitoring.v1.Metric
+	22, // 36: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.cpu:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	22, // 37: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.ram:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	22, // 38: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.ram_cache:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	22, // 39: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.ram_rss:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	22, // 40: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.ram_qdrant_rss:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	22, // 41: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.disk:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	22, // 42: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.gpu:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	22, // 43: qdrant.cloud.monitoring.v1.ClusterNodeMetrics.gpu_ram:type_name -> qdrant.cloud.monitoring.v1.ClusterMetricOverview
+	23, // 44: qdrant.cloud.monitoring.v1.ClusterMetricOverview.avg:type_name -> qdrant.cloud.monitoring.v1.IntervalAverage
+	24, // 45: qdrant.cloud.monitoring.v1.ClusterMetricOverview.total:type_name -> qdrant.cloud.monitoring.v1.ResourceValue
+	32, // 46: qdrant.cloud.monitoring.v1.IntervalAverage.interval:type_name -> google.protobuf.Duration
+	26, // 47: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.cpu:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 48: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.ram:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 49: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.ram_cache:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 50: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.ram_rss:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 51: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.ram_qdrant_rss:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 52: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.disk:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 53: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.gpu:type_name -> qdrant.cloud.monitoring.v1.Metric
+	26, // 54: qdrant.cloud.monitoring.v1.ClusterNodeUsageMetrics.gpu_ram:type_name -> qdrant.cloud.monitoring.v1.Metric
+	31, // 55: qdrant.cloud.monitoring.v1.Metric.timestamp:type_name -> google.protobuf.Timestamp
+	31, // 56: qdrant.cloud.monitoring.v1.LogEntry.timestamp:type_name -> google.protobuf.Timestamp
+	3,  // 57: qdrant.cloud.monitoring.v1.ListClusterAlertsRequest.state:type_name -> qdrant.cloud.monitoring.v1.ClusterAlertState
+	30, // 58: qdrant.cloud.monitoring.v1.ListClusterAlertsResponse.alerts:type_name -> qdrant.cloud.monitoring.v1.ClusterAlert
+	4,  // 59: qdrant.cloud.monitoring.v1.ClusterAlert.type:type_name -> qdrant.cloud.monitoring.v1.ClusterAlertType
+	5,  // 60: qdrant.cloud.monitoring.v1.ClusterAlert.severity:type_name -> qdrant.cloud.monitoring.v1.ClusterAlertSeverity
+	31, // 61: qdrant.cloud.monitoring.v1.ClusterAlert.last_firing_at:type_name -> google.protobuf.Timestamp
+	3,  // 62: qdrant.cloud.monitoring.v1.ClusterAlert.state:type_name -> qdrant.cloud.monitoring.v1.ClusterAlertState
+	6,  // 63: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterSummaryMetrics:input_type -> qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsRequest
+	8,  // 64: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterUsageMetrics:input_type -> qdrant.cloud.monitoring.v1.GetClusterUsageMetricsRequest
+	14, // 65: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterLogs:input_type -> qdrant.cloud.monitoring.v1.GetClusterLogsRequest
+	16, // 66: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterEvents:input_type -> qdrant.cloud.monitoring.v1.GetClusterEventsRequest
+	18, // 67: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterInferenceMetrics:input_type -> qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsRequest
+	28, // 68: qdrant.cloud.monitoring.v1.MonitoringService.ListClusterAlerts:input_type -> qdrant.cloud.monitoring.v1.ListClusterAlertsRequest
+	10, // 69: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterNodeStatusTimeline:input_type -> qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineRequest
+	7,  // 70: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterSummaryMetrics:output_type -> qdrant.cloud.monitoring.v1.GetClusterSummaryMetricsResponse
+	9,  // 71: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterUsageMetrics:output_type -> qdrant.cloud.monitoring.v1.GetClusterUsageMetricsResponse
+	15, // 72: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterLogs:output_type -> qdrant.cloud.monitoring.v1.GetClusterLogsResponse
+	17, // 73: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterEvents:output_type -> qdrant.cloud.monitoring.v1.GetClusterEventsResponse
+	19, // 74: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterInferenceMetrics:output_type -> qdrant.cloud.monitoring.v1.GetClusterInferenceMetricsResponse
+	29, // 75: qdrant.cloud.monitoring.v1.MonitoringService.ListClusterAlerts:output_type -> qdrant.cloud.monitoring.v1.ListClusterAlertsResponse
+	11, // 76: qdrant.cloud.monitoring.v1.MonitoringService.GetClusterNodeStatusTimeline:output_type -> qdrant.cloud.monitoring.v1.GetClusterNodeStatusTimelineResponse
+	70, // [70:77] is the sub-list for method output_type
+	63, // [63:70] is the sub-list for method input_type
+	63, // [63:63] is the sub-list for extension type_name
+	63, // [63:63] is the sub-list for extension extendee
+	0,  // [0:63] is the sub-list for field type_name
 }
 
 func init() { file_qdrant_cloud_monitoring_v1_monitoring_proto_init() }
@@ -2233,16 +2671,19 @@ func file_qdrant_cloud_monitoring_v1_monitoring_proto_init() {
 	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[2].OneofWrappers = []any{}
 	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[4].OneofWrappers = []any{}
 	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[6].OneofWrappers = []any{}
+	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[7].OneofWrappers = []any{}
 	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[8].OneofWrappers = []any{}
-	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[11].OneofWrappers = []any{}
-	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[18].OneofWrappers = []any{}
+	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[10].OneofWrappers = []any{}
+	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[12].OneofWrappers = []any{}
+	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[15].OneofWrappers = []any{}
+	file_qdrant_cloud_monitoring_v1_monitoring_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDesc), len(file_qdrant_cloud_monitoring_v1_monitoring_proto_rawDesc)),
-			NumEnums:      5,
-			NumMessages:   21,
+			NumEnums:      6,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

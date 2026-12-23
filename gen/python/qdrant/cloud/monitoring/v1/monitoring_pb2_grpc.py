@@ -45,6 +45,11 @@ class MonitoringServiceStub(object):
                 request_serializer=qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.ListClusterAlertsRequest.SerializeToString,
                 response_deserializer=qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.ListClusterAlertsResponse.FromString,
                 _registered_method=True)
+        self.GetClusterNodeStatusTimeline = channel.unary_unary(
+                '/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterNodeStatusTimeline',
+                request_serializer=qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.GetClusterNodeStatusTimelineRequest.SerializeToString,
+                response_deserializer=qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.GetClusterNodeStatusTimelineResponse.FromString,
+                _registered_method=True)
 
 
 class MonitoringServiceServicer(object):
@@ -108,6 +113,17 @@ class MonitoringServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetClusterNodeStatusTimeline(self, request, context):
+        """Gets the status of each node of a cluster over time, as a timeline of
+        segments (ready, restarted, down, no data) with the reason when known.
+        The server picks the step from the length of the requested range.
+        Required permissions:
+        - read:clusters
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_MonitoringServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -140,6 +156,11 @@ def add_MonitoringServiceServicer_to_server(servicer, server):
                     servicer.ListClusterAlerts,
                     request_deserializer=qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.ListClusterAlertsRequest.FromString,
                     response_serializer=qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.ListClusterAlertsResponse.SerializeToString,
+            ),
+            'GetClusterNodeStatusTimeline': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetClusterNodeStatusTimeline,
+                    request_deserializer=qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.GetClusterNodeStatusTimelineRequest.FromString,
+                    response_serializer=qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.GetClusterNodeStatusTimelineResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -305,6 +326,33 @@ class MonitoringService(object):
             '/qdrant.cloud.monitoring.v1.MonitoringService/ListClusterAlerts',
             qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.ListClusterAlertsRequest.SerializeToString,
             qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.ListClusterAlertsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetClusterNodeStatusTimeline(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/qdrant.cloud.monitoring.v1.MonitoringService/GetClusterNodeStatusTimeline',
+            qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.GetClusterNodeStatusTimelineRequest.SerializeToString,
+            qdrant_dot_cloud_dot_monitoring_dot_v1_dot_monitoring__pb2.GetClusterNodeStatusTimelineResponse.FromString,
             options,
             channel_credentials,
             insecure,
